@@ -21,20 +21,11 @@ import { ThemeBackground } from "@/components/ThemeBackground";
 import { useAppContext } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 
-function getMotivationMessage(completed: number, total: number): string {
-  if (total === 0) return "";
-  if (completed === 1) return "Great start! Keep going!";
-  if (completed === total - 1) return "One more task to unlock!";
-  if (completed === total) return "You did it! Apps unlocked!";
-  if (completed / total >= 0.5) return "More than halfway there!";
-  return "Nice work! Keep the momentum!";
-}
-
 function getHeaderMessage(completed: number, total: number): { title: string; sub: string } {
   if (total === 0) return { title: "Let's get started", sub: "Add your first task below" };
   if (completed === 0) return { title: "Ready to crush it?", sub: "No tasks done yet — you got this" };
-  if (completed === total) return { title: "All done!", sub: "Your apps are unlocked" };
-  if (completed / total >= 0.5) return { title: "Almost there!", sub: `${total - completed} task${total - completed !== 1 ? "s" : ""} left to unlock` };
+  if (completed === total) return { title: "All done!", sub: "Your apps are unlocked 🎉" };
+  if (completed / total >= 0.5) return { title: "Almost there!", sub: `${total - completed} left to unlock` };
   return { title: "Keep going!", sub: `${completed} of ${total} tasks done` };
 }
 
@@ -58,10 +49,6 @@ export default function TasksScreen() {
   const webTopPad = Platform.OS === "web" ? 67 : 0;
   const webBottomPad = Platform.OS === "web" ? 34 : 0;
 
-  const handleTaskComplete = (message: string) => {
-    setToastMessage(message);
-  };
-
   const styles = StyleSheet.create({
     container: {
       flex: 1,
@@ -70,22 +57,23 @@ export default function TasksScreen() {
     header: {
       paddingTop: insets.top + webTopPad + 12,
       paddingHorizontal: 20,
+      paddingBottom: 4,
     },
     dateText: {
-      fontSize: 12,
+      fontSize: 11,
       color: colors.mutedForeground,
       fontWeight: "600",
       textTransform: "uppercase",
-      letterSpacing: 0.8,
+      letterSpacing: 1,
     },
     titleRow: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       marginTop: 4,
-      marginBottom: 20,
+      marginBottom: 16,
     },
-    title: {
+    titleText: {
       fontSize: 26,
       fontWeight: "900",
       color: colors.foreground,
@@ -108,11 +96,11 @@ export default function TasksScreen() {
     },
     heroSection: {
       alignItems: "center",
-      paddingVertical: 24,
+      paddingVertical: 20,
       marginHorizontal: 16,
-      marginBottom: 16,
+      marginBottom: 12,
       backgroundColor: colors.card,
-      borderRadius: 20,
+      borderRadius: colors.radius + 4,
       borderWidth: 1,
       borderColor: colors.border,
       shadowColor: "#000",
@@ -122,22 +110,22 @@ export default function TasksScreen() {
       elevation: 3,
     },
     heroTitle: {
-      fontSize: 22,
+      fontSize: 20,
       fontWeight: "800",
       color: colors.foreground,
-      marginTop: 14,
+      marginTop: 12,
     },
     heroSub: {
-      fontSize: 14,
+      fontSize: 13,
       color: colors.mutedForeground,
-      marginTop: 4,
+      marginTop: 3,
     },
     unlockedBanner: {
       marginHorizontal: 16,
-      marginBottom: 12,
+      marginBottom: 10,
       backgroundColor: colors.success + "18",
       borderRadius: colors.radius,
-      padding: 14,
+      padding: 12,
       flexDirection: "row",
       alignItems: "center",
       gap: 10,
@@ -146,7 +134,7 @@ export default function TasksScreen() {
     },
     unlockedText: {
       flex: 1,
-      fontSize: 14,
+      fontSize: 13,
       fontWeight: "700",
       color: colors.success,
     },
@@ -165,16 +153,16 @@ export default function TasksScreen() {
       paddingHorizontal: 20,
       paddingBottom: 6,
       paddingTop: 4,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "space-between",
     },
     sectionTitle: {
-      fontSize: 12,
+      fontSize: 11,
       fontWeight: "700",
       color: colors.mutedForeground,
       textTransform: "uppercase",
-      letterSpacing: 0.8,
+      letterSpacing: 1,
+    },
+    gridPad: {
+      paddingHorizontal: 10,
     },
     fab: {
       position: "absolute",
@@ -194,12 +182,12 @@ export default function TasksScreen() {
     },
     empty: {
       alignItems: "center",
-      paddingTop: 50,
+      paddingTop: 40,
       paddingHorizontal: 40,
       gap: 8,
     },
     emptyTitle: {
-      fontSize: 17,
+      fontSize: 16,
       fontWeight: "700",
       color: colors.mutedForeground,
       textAlign: "center",
@@ -221,11 +209,13 @@ export default function TasksScreen() {
       <View style={styles.header}>
         <Text style={styles.dateText}>{today}</Text>
         <View style={styles.titleRow}>
-          <Text style={styles.title}>Daily Tasks</Text>
+          <Text style={styles.titleText}>Daily Tasks</Text>
           {streak > 0 && (
             <View style={styles.streakBadge}>
               <Feather name="zap" size={14} color={colors.warning} />
-              <Text style={styles.streakText}>{streak} day{streak !== 1 ? "s" : ""}</Text>
+              <Text style={styles.streakText}>
+                {streak} day{streak !== 1 ? "s" : ""}
+              </Text>
             </View>
           )}
         </View>
@@ -233,32 +223,37 @@ export default function TasksScreen() {
 
       <FlatList
         data={tasks}
+        numColumns={2}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <TaskCard task={item} onComplete={handleTaskComplete} />
+          <TaskCard task={item} onComplete={(msg) => setToastMessage(msg)} />
         )}
         showsVerticalScrollIndicator={false}
-        scrollEnabled={tasks.length > 0}
         contentContainerStyle={{
+          paddingHorizontal: 10,
           paddingBottom: insets.bottom + webBottomPad + 100,
           flexGrow: tasks.length === 0 ? 1 : undefined,
         }}
+        columnWrapperStyle={{ alignItems: "stretch" }}
         ListHeaderComponent={
           <>
             <View style={styles.heroSection}>
-              <ProgressRing completed={completedCount} total={tasks.length} size={120} strokeWidth={10} />
+              <ProgressRing
+                completed={completedCount}
+                total={tasks.length}
+                size={110}
+                strokeWidth={10}
+                overrideColor={colors.primary}
+              />
               <Text style={styles.heroTitle}>{title}</Text>
               <Text style={styles.heroSub}>{sub}</Text>
             </View>
 
             {allTasksCompleted && (
               <View style={styles.unlockedBanner}>
-                <Feather name="unlock" size={18} color={colors.success} />
+                <Feather name="unlock" size={16} color={colors.success} />
                 <Text style={styles.unlockedText}>All blocked apps are now unlocked!</Text>
-                <TouchableOpacity
-                  style={styles.viewBtn}
-                  onPress={() => router.push("/unlocked")}
-                >
+                <TouchableOpacity style={styles.viewBtn} onPress={() => router.push("/unlocked")}>
                   <Text style={styles.viewBtnText}>View</Text>
                 </TouchableOpacity>
               </View>
@@ -275,7 +270,7 @@ export default function TasksScreen() {
         }
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Feather name="clipboard" size={48} color={colors.border} />
+            <Feather name="clipboard" size={44} color={colors.border} />
             <Text style={styles.emptyTitle}>No tasks yet</Text>
             <Text style={styles.emptyBody}>
               Tap the + button to add tasks that will unlock your apps

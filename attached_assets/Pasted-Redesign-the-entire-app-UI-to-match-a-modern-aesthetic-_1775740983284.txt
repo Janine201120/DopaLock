@@ -1,0 +1,245 @@
+Redesign the entire app UI to match a modern, aesthetic, gamified mobile experience similar to a soft lifestyle/productivity app. The design should feel clean, rewarding, and visually engaging — like a mix between a habit tracker and a game.
+
+IMPORTANT:
+	•	Reduce overly strong pink tones
+	•	Avoid very dark or heavy UI
+	•	Keep everything soft, modern, and balanced
+
+⸻
+
+1. Overall Design Style
+	•	Rounded UI elements everywhere
+	•	Soft shadows (not harsh)
+	•	Light gradients
+	•	Smooth spacing
+	•	Clean but slightly playful
+
+The app should feel:
+	•	aesthetic
+	•	calm
+	•	motivating
+	•	slightly game-like
+
+⸻
+
+2. Theme System (Adjusted)
+
+🌸 Floral Theme (Default)
+
+Adjust it to be less pink-heavy:
+
+Colors:
+	•	Soft beige
+	•	Light lavender
+	•	Very subtle pink (not dominant)
+	•	Soft green accents
+
+Style:
+	•	Light, airy, clean
+	•	Minimal floral elements (not too many)
+	•	Elegant, not childish
+
+Decorations:
+	•	Small flowers or leaves in corners
+	•	Very low opacity
+
+⸻
+
+🌿 Forest / Dark Theme (Adjusted)
+
+Make it not too dark and not heavy
+
+Colors:
+	•	Dark green (soft, not black)
+	•	Deep blue
+	•	Grey-green backgrounds
+	•	Light glowing accents
+
+Style:
+	•	Calm and modern
+	•	Slight glow instead of strong contrast
+	•	Softer than typical dark mode
+
+⸻
+
+3. Tasks Screen
+	•	2-column grid layout
+	•	Each task = card
+
+Cards:
+	•	Soft colors (depending on theme)
+	•	Icon in center
+	•	Title below
+
+Completed:
+	•	Slightly desaturated (grey tone overlay)
+	•	Keep color visible
+	•	Add checkmark
+	•	Optional small image preview
+
+⸻
+
+Top Section:
+	•	Circular progress indicator
+	•	Smaller, elegant
+	•	Smooth animation
+
+⸻
+
+4. Blocked Apps Screen
+	•	2-column grid
+	•	Each app = card
+
+App Card:
+	•	App icon in center
+	•	Circular progress ring around it
+
+⸻
+
+Progress Ring:
+	•	Fills with tasks
+	•	Smooth animation
+
+⸻
+
+States:
+
+Locked:
+	•	Slight grey overlay
+	•	Lock icon
+
+In Progress:
+	•	partially filled ring
+	•	“X tasks left”
+
+Unlocked:
+	•	full color
+	•	full ring
+	•	soft glow
+	•	text: “Unlocked”
+
+⸻
+
+Top Section:
+	•	Status card:
+	•	“Apps are locked” OR
+	•	“All apps unlocked”
+
+⸻
+
+5. Progress Screen
+
+Make it feel like a game dashboard
+
+⸻
+
+Top Section:
+	•	Large streak display:
+	•	“🔥 5 Day Streak”
+	•	Subtitle:
+	•	“You’re doing great”
+
+⸻
+
+Level System:
+	•	Level card:
+	•	“Level 2 – Beginner”
+	•	Progress bar to next level
+
+⸻
+
+Stats (visual cards):
+	•	Tasks completed
+	•	Apps unlocked
+	•	Time earned
+
+⸻
+
+30-Day History:
+	•	Rounded squares
+	•	Green = success
+	•	Red = missed
+	•	Grey = no data
+
+⸻
+
+6. Rewards Screen
+
+⸻
+
+Top:
+	•	“Next Reward” card
+	•	Show:
+	•	“In 2 days”
+	•	but NOT exact reward
+
+⸻
+
+Upcoming Rewards:
+
+List:
+	•	2 days → Surprise reward
+	•	7 days → Theme
+	•	14 days → Boost
+	•	30 days → Special reward
+
+⸻
+
+Boost Section:
+
+“Your Boosts”
+	•	Task Skip
+	•	Streak Shield
+
+⸻
+
+7. Settings / Profile Screen
+
+⸻
+
+Profile Card:
+	•	Avatar
+	•	Name
+	•	🔥 Streak (large)
+	•	Level
+
+⸻
+
+Themes Section:
+	•	Show as cards with preview
+
+States:
+	•	Active (highlighted)
+	•	Available
+	•	Locked
+
+⸻
+
+Weekly Challenge (Friends)
+	•	Show comparison:
+	•	You vs Friend
+
+⸻
+
+Weekly Reward:
+	•	“Surprise reward”
+	•	Do NOT show what it is
+
+⸻
+
+8. Animations
+	•	Smooth transitions
+	•	Progress rings animate
+	•	Unlock = glow + small animation
+
+⸻
+
+9. Goal
+
+The app should feel:
+	•	rewarding
+	•	motivating
+	•	aesthetic
+	•	calm but engaging
+	•	not too colorful
+	•	not too dark

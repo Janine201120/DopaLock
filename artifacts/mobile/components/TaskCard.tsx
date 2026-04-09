@@ -29,7 +29,7 @@ const MOTIVATION = [
   "That's the spirit! ✨",
 ];
 
-const SPARKLE_COLORS = ["#e879a0", "#c084fc", "#f9a8d4", "#ddd6fe", "#f0abfc", "#e879a0"];
+const SPARKLE_COLORS = ["#9b8ec4", "#7ab89c", "#d4c5e8", "#a8d5c2", "#c4b8e8", "#8ec4a8"];
 const SPARKLE_COUNT = SPARKLE_COLORS.length;
 
 export function TaskCard({ task, onComplete }: Props) {
@@ -39,6 +39,7 @@ export function TaskCard({ task, onComplete }: Props) {
   const { completeTask, uncompleteTask, removeTask } = useAppContext();
 
   const scaleAnim = useRef(new Animated.Value(1)).current;
+  const checkAnim = useRef(new Animated.Value(task.completed ? 1 : 0)).current;
 
   // Floral sparkle
   const sparkleAnims = useRef(
@@ -87,7 +88,7 @@ export function TaskCard({ task, onComplete }: Props) {
       router.push(`/task/${task.id}`);
     } else {
       Animated.sequence([
-        Animated.timing(scaleAnim, { toValue: 0.96, duration: 80, useNativeDriver: true }),
+        Animated.timing(scaleAnim, { toValue: 0.93, duration: 80, useNativeDriver: true }),
         Animated.spring(scaleAnim, { toValue: 1, friction: 4, useNativeDriver: true }),
       ]).start();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -98,237 +99,234 @@ export function TaskCard({ task, onComplete }: Props) {
     }
   };
 
+  // Card background: for dark themes use card color, for light themes use icon's pastel bg
+  const cardBg = task.completed
+    ? themeVariant === "forest"
+      ? colors.muted
+      : colors.secondary
+    : themeVariant === "forest"
+    ? colors.card
+    : iconInfo.bg;
+
+  // Icon circle: semi-transparent white on light, slightly lighter on dark
+  const iconCircleBg = task.completed
+    ? colors.success + "22"
+    : themeVariant === "forest"
+    ? "rgba(255,255,255,0.08)"
+    : "rgba(255,255,255,0.65)";
+
   const styles = StyleSheet.create({
     wrapper: {
-      marginHorizontal: 16,
-      marginVertical: 5,
+      width: "50%",
+      padding: 6,
     },
     card: {
-      backgroundColor: colors.card,
+      backgroundColor: cardBg,
       borderRadius: colors.radius,
-      paddingVertical: 14,
-      paddingHorizontal: 14,
-      flexDirection: "row",
+      paddingTop: 18,
+      paddingBottom: 14,
+      paddingHorizontal: 12,
       alignItems: "center",
-      gap: 12,
+      minHeight: 140,
       borderWidth: 1.5,
-      borderColor: task.completed ? colors.success + "35" : colors.border,
-      shadowColor: task.completed ? colors.success : "#000",
+      borderColor: task.completed
+        ? colors.success + "30"
+        : themeVariant === "forest"
+        ? colors.border
+        : "transparent",
+      shadowColor: task.completed ? colors.success : iconInfo.color,
       shadowOffset: { width: 0, height: task.completed ? 1 : 3 },
-      shadowOpacity: task.completed ? 0.06 : 0.09,
+      shadowOpacity: task.completed ? 0.05 : 0.1,
       shadowRadius: task.completed ? 4 : 10,
       elevation: task.completed ? 1 : 3,
+      overflow: "visible",
+      position: "relative",
     },
     iconWrapper: {
       position: "relative",
-      width: 46,
-      height: 46,
+      width: 54,
+      height: 54,
       alignItems: "center",
       justifyContent: "center",
+      marginBottom: 10,
     },
     glowRing: {
       position: "absolute",
-      width: 46,
-      height: 46,
+      width: 54,
+      height: 54,
       borderRadius: colors.radius,
       backgroundColor: colors.primary,
     },
     iconCircle: {
-      width: 46,
-      height: 46,
-      borderRadius: Math.min(colors.radius, 14),
+      width: 54,
+      height: 54,
+      borderRadius: Math.min(colors.radius + 4, 18),
       alignItems: "center",
       justifyContent: "center",
-      flexShrink: 0,
+      backgroundColor: iconCircleBg,
     },
     sparkleDot: {
       position: "absolute",
-      width: 7,
-      height: 7,
-      borderRadius: 4,
+      width: 6,
+      height: 6,
+      borderRadius: 3,
     },
-    content: {
-      flex: 1,
-      minWidth: 0,
+    checkBadge: {
+      position: "absolute",
+      bottom: -4,
+      right: -4,
+      width: 22,
+      height: 22,
+      borderRadius: 11,
+      backgroundColor: colors.success,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 2,
+      borderColor: cardBg,
     },
     title: {
-      fontSize: 15,
-      fontWeight: task.completed ? "500" : "700",
-      color: task.completed ? colors.mutedForeground : colors.foreground,
-      textDecorationLine: task.completed ? "line-through" : "none",
-      lineHeight: 20,
-    },
-    badgeRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      marginTop: 5,
-      gap: 6,
-    },
-    badge: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 4,
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderRadius: 20,
-      backgroundColor: colors.secondary,
-    },
-    badgeText: {
-      fontSize: 11,
-      color: colors.mutedForeground,
-      fontWeight: "600",
-    },
-    completedBadge: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 4,
-      paddingHorizontal: 8,
-      paddingVertical: 3,
-      borderRadius: 20,
-      backgroundColor: colors.success + "18",
-    },
-    completedBadgeText: {
-      fontSize: 11,
-      color: colors.success,
+      fontSize: 13,
       fontWeight: "700",
+      textAlign: "center",
+      color: task.completed
+        ? colors.mutedForeground
+        : themeVariant === "forest"
+        ? colors.foreground
+        : iconInfo.color,
+      textDecorationLine: task.completed ? "line-through" : "none",
+      lineHeight: 18,
+      marginBottom: 4,
     },
-    rightSide: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 8,
-      flexShrink: 0,
-    },
-    thumbnail: {
-      width: 44,
-      height: 44,
-      borderRadius: 10,
-    },
-    photoHint: {
+    photoLabel: {
       flexDirection: "row",
       alignItems: "center",
       gap: 3,
-      backgroundColor: colors.primary + "12",
-      paddingHorizontal: 8,
-      paddingVertical: 5,
+      marginTop: 4,
+      backgroundColor: themeVariant === "forest"
+        ? "rgba(255,255,255,0.08)"
+        : "rgba(255,255,255,0.6)",
+      paddingHorizontal: 7,
+      paddingVertical: 3,
       borderRadius: 10,
     },
-    photoHintText: {
-      fontSize: 11,
-      color: colors.primary,
+    photoLabelText: {
+      fontSize: 10,
+      color: themeVariant === "forest" ? colors.mutedForeground : iconInfo.color,
       fontWeight: "700",
     },
-    deleteBtn: {
-      width: 28,
-      height: 28,
-      borderRadius: 14,
+    thumbnail: {
+      width: 38,
+      height: 38,
+      borderRadius: 8,
+      marginTop: 6,
+    },
+    removeBtn: {
+      position: "absolute",
+      top: 8,
+      right: 8,
+      width: 22,
+      height: 22,
+      borderRadius: 11,
+      backgroundColor: themeVariant === "forest"
+        ? "rgba(255,255,255,0.08)"
+        : "rgba(0,0,0,0.06)",
       alignItems: "center",
       justifyContent: "center",
-      backgroundColor: colors.muted,
     },
   });
 
   return (
     <Animated.View style={[styles.wrapper, { transform: [{ scale: scaleAnim }] }]}>
-      <TouchableOpacity style={styles.card} onPress={handlePress} activeOpacity={0.75}>
-        {/* Icon with micro-interaction */}
+      <TouchableOpacity style={styles.card} onPress={handlePress} activeOpacity={0.8}>
+        {/* Icon area with micro-interactions */}
+        <View style={styles.iconWrapper}>
+          {/* Forest glow ring */}
+          {themeVariant === "forest" && (
+            <Animated.View
+              style={[
+                styles.glowRing,
+                { transform: [{ scale: glowScale }], opacity: glowOpacity },
+              ]}
+            />
+          )}
+
+          <View style={styles.iconCircle}>
+            <Feather
+              name={task.completed ? "check" : (iconInfo.icon as any)}
+              size={24}
+              color={
+                task.completed
+                  ? colors.success
+                  : themeVariant === "forest"
+                  ? colors.accent
+                  : iconInfo.color
+              }
+            />
+          </View>
+
+          {/* Completion checkmark badge */}
+          {task.completed && (
+            <View style={styles.checkBadge}>
+              <Feather name="check" size={11} color={colors.successForeground} />
+            </View>
+          )}
+
+          {/* Floral sparkle dots */}
+          {themeVariant === "floral" &&
+            sparkleAnims.map((anim, i) => {
+              const angle = (i / SPARKLE_COUNT) * Math.PI * 2 - Math.PI / 2;
+              const tx = anim.interpolate({
+                inputRange: [0, 1],
+                outputRange: [0, Math.cos(angle) * 30],
+              });
+              const ty = anim.interpolate({
+                inputRange: [0, 1],
+                outputRange: [0, Math.sin(angle) * 30],
+              });
+              return (
+                <Animated.View
+                  key={i}
+                  style={[
+                    styles.sparkleDot,
+                    {
+                      backgroundColor: SPARKLE_COLORS[i],
+                      transform: [{ translateX: tx }, { translateY: ty }],
+                      opacity: sparkleFade,
+                    },
+                  ]}
+                />
+              );
+            })}
+        </View>
+
+        {/* Title */}
+        <Text style={styles.title} numberOfLines={2}>
+          {task.title}
+        </Text>
+
+        {/* Photo indicators */}
+        {task.requiresPhoto && !task.completed && (
+          <View style={styles.photoLabel}>
+            <Feather name="camera" size={9} color={themeVariant === "forest" ? colors.mutedForeground : iconInfo.color} />
+            <Text style={styles.photoLabelText}>Take a photo</Text>
+          </View>
+        )}
+
+        {task.completed && task.photoUri && (
+          <Image source={{ uri: task.photoUri }} style={styles.thumbnail} resizeMode="cover" />
+        )}
+
+        {/* Remove button */}
         <TouchableOpacity
-          onPress={handlePress}
-          activeOpacity={0.8}
+          style={styles.removeBtn}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            removeTask(task.id);
+          }}
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
         >
-          <View style={styles.iconWrapper}>
-            {/* Forest glow ring */}
-            {themeVariant === "forest" && (
-              <Animated.View
-                style={[
-                  styles.glowRing,
-                  { transform: [{ scale: glowScale }], opacity: glowOpacity },
-                ]}
-              />
-            )}
-
-            <View
-              style={[
-                styles.iconCircle,
-                { backgroundColor: task.completed ? colors.success : iconInfo.bg },
-              ]}
-            >
-              <Feather
-                name={task.completed ? "check" : (iconInfo.icon as any)}
-                size={20}
-                color={task.completed ? colors.successForeground : iconInfo.color}
-              />
-            </View>
-
-            {/* Floral sparkle dots */}
-            {themeVariant === "floral" &&
-              sparkleAnims.map((anim, i) => {
-                const angle = (i / SPARKLE_COUNT) * Math.PI * 2 - Math.PI / 2;
-                const tx = anim.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0, Math.cos(angle) * 32],
-                });
-                const ty = anim.interpolate({
-                  inputRange: [0, 1],
-                  outputRange: [0, Math.sin(angle) * 32],
-                });
-                return (
-                  <Animated.View
-                    key={i}
-                    style={[
-                      styles.sparkleDot,
-                      {
-                        backgroundColor: SPARKLE_COLORS[i],
-                        transform: [{ translateX: tx }, { translateY: ty }],
-                        opacity: sparkleFade,
-                      },
-                    ]}
-                  />
-                );
-              })}
-          </View>
+          <Feather name="x" size={11} color={colors.mutedForeground} />
         </TouchableOpacity>
-
-        <View style={styles.content}>
-          <Text style={styles.title} numberOfLines={2}>
-            {task.title}
-          </Text>
-          <View style={styles.badgeRow}>
-            {task.requiresPhoto && !task.completed && (
-              <View style={styles.badge}>
-                <Feather name="camera" size={10} color={colors.mutedForeground} />
-                <Text style={styles.badgeText}>Photo proof</Text>
-              </View>
-            )}
-            {task.completed && (
-              <View style={styles.completedBadge}>
-                <Feather name="check-circle" size={10} color={colors.success} />
-                <Text style={styles.completedBadgeText}>Done!</Text>
-              </View>
-            )}
-          </View>
-        </View>
-
-        <View style={styles.rightSide}>
-          {task.completed && task.photoUri ? (
-            <Image source={{ uri: task.photoUri }} style={styles.thumbnail} />
-          ) : task.requiresPhoto && !task.completed ? (
-            <View style={styles.photoHint}>
-              <Feather name="camera" size={12} color={colors.primary} />
-              <Text style={styles.photoHintText}>Tap</Text>
-            </View>
-          ) : null}
-          <TouchableOpacity
-            style={styles.deleteBtn}
-            onPress={() => {
-              Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-              removeTask(task.id);
-            }}
-            hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-          >
-            <Feather name="x" size={13} color={colors.mutedForeground} />
-          </TouchableOpacity>
-        </View>
       </TouchableOpacity>
     </Animated.View>
   );

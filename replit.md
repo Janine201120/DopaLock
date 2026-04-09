@@ -35,8 +35,8 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - Level system: Beginner → Consistent (7d) → Discipline Mode (21d) → Unstoppable (60d)
 - Reward system: milestones at 3/7/10/14/21/30 days unlock titles and themes
 - **Complete theme system** with 13 themes across 5 categories (Standard, Lifestyle, Nature, Fun, Seasonal)
-  - **Floral** (DEFAULT): warm pink `#fdf0f8` bg, soft pink + lavender, radius=22, sparkle micro-interaction on task complete
-  - **Forest** (Dark): charcoal `#0a1a0f` bg, neon green accents, radius=12, glow pulse on task complete
+  - **Floral** (DEFAULT): warm beige `#f7f2ec` bg + cream card `#fefcf8`, lavender primary `#9b8ec4`, sage accent `#7ab89c`, radius=20, sparkle micro-interaction on task complete
+  - **Forest** (Dark): soft dark forest `#1c2e22` bg + `#243a2a` card, muted green primary `#4db87a`, radius=12, glow pulse on task complete
   - Both Floral and Forest are **free/available from app start** (unlockDay=0)
   - All other themes unlock via streak milestones (2–30 days)
 - **ThemeBackground**: decorative SVG flowers (Floral) or leaf clusters (Forest) rendered at corners as low-opacity background
