@@ -25,35 +25,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    Promise.all([
-      AsyncStorage.getItem(THEME_KEY),
-      AsyncStorage.getItem(UNLOCKED_THEMES_KEY),
-    ]).then(([storedTheme, storedUnlocked]) => {
-      // Load stored unlocked themes (AppContext will override with correct progression)
-      if (storedUnlocked) {
-        try {
-          const parsed = JSON.parse(storedUnlocked) as ThemeName[];
-          setUnlockedThemesState(parsed);
-          // If stored theme is not in the unlocked list, fall back to default
-          if (storedTheme && !parsed.includes(storedTheme as ThemeName)) {
-            setThemeName("default");
-            AsyncStorage.setItem(THEME_KEY, "default");
-          } else if (storedTheme) {
-            setThemeName(storedTheme as ThemeName);
-          }
-        } catch {
-          setUnlockedThemesState(BASE_THEMES);
-          if (storedTheme) setThemeName(storedTheme as ThemeName);
-        }
-      } else {
-        // No stored unlocked themes yet — use base
-        setUnlockedThemesState(BASE_THEMES);
-        if (storedTheme && BASE_THEMES.includes(storedTheme as ThemeName)) {
-          setThemeName(storedTheme as ThemeName);
-        }
-      }
+    // Only restore the active theme name — unlocked list is always set by AppContext
+    // to avoid stale data (e.g. old seasonal unlocks) persisting across sessions
+    AsyncStorage.getItem(THEME_KEY).then((storedTheme) => {
+      if (storedTheme) setThemeName(storedTheme as ThemeName);
       setIsLoaded(true);
     });
+    // Clear any stale stored unlocked themes so AppContext always wins
+    AsyncStorage.removeItem(UNLOCKED_THEMES_KEY);
   }, []);
 
   const setTheme = async (name: ThemeName) => {
