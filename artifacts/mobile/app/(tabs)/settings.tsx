@@ -7,6 +7,7 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -90,12 +91,22 @@ export default function RewardsScreen() {
     scheduledRewards,
     claimReward,
     useBoost,
+    userName,
+    userAvatar,
+    userTitle,
+    updateUserName,
+    updateUserAvatar,
   } = useAppContext();
 
   const webTopPad = Platform.OS === "web" ? 67 : 0;
   const webBottomPad = Platform.OS === "web" ? 34 : 0;
 
   const [pendingReward, setPendingReward] = useState<(typeof scheduledRewards)[0] | null>(null);
+  const [editingName, setEditingName] = useState(false);
+  const [nameInput, setNameInput] = useState(userName);
+  const [showAvatarPicker, setShowAvatarPicker] = useState(false);
+
+  const AVATAR_OPTIONS = ["🌸", "🌿", "🦋", "🌙", "⭐", "🔥", "🎯", "💫", "🌈", "🦄", "🍀", "🌻", "🎀", "🧘", "🏆", "✨"];
 
   const pendingRewards = scheduledRewards.filter((r) => !r.claimed);
   const nextReward = pendingRewards[0];
@@ -131,6 +142,113 @@ export default function RewardsScreen() {
       alignItems: "center", justifyContent: "center",
       borderWidth: 1, borderColor: colors.border,
       marginTop: 4,
+    },
+    /* ── Profile card ──────────────────────────────── */
+    profileCard: {
+      marginHorizontal: 16,
+      marginBottom: 20,
+      borderRadius: colors.radius + 4,
+      padding: 16,
+      backgroundColor: colors.card,
+      borderWidth: 1,
+      borderColor: colors.border,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 14,
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.07,
+      shadowRadius: 8,
+      elevation: 2,
+    },
+    avatarBtn: {
+      width: 64,
+      height: 64,
+      borderRadius: 32,
+      backgroundColor: colors.primary + "18",
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 2,
+      borderColor: colors.primary + "30",
+    },
+    avatarEmoji: { fontSize: 30 },
+    profileInfo: { flex: 1 },
+    profileLabel: {
+      fontSize: 11,
+      fontWeight: "700",
+      color: colors.mutedForeground,
+      textTransform: "uppercase",
+      letterSpacing: 0.7,
+      marginBottom: 4,
+    },
+    profileNameRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 8,
+    },
+    profileName: {
+      fontSize: 20,
+      fontWeight: "900",
+      color: colors.foreground,
+    },
+    profileInput: {
+      fontSize: 20,
+      fontWeight: "900",
+      color: colors.foreground,
+      flex: 1,
+      padding: 0,
+      borderBottomWidth: 2,
+      borderBottomColor: colors.primary,
+    },
+    profileTitleBadge: {
+      marginTop: 6,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      backgroundColor: colors.primary + "15",
+      alignSelf: "flex-start",
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 10,
+    },
+    profileTitleText: {
+      fontSize: 11,
+      fontWeight: "700",
+      color: colors.primary,
+    },
+    editBtn: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      backgroundColor: colors.muted,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    avatarPickerRow: {
+      flexWrap: "wrap",
+      flexDirection: "row",
+      gap: 10,
+      paddingHorizontal: 16,
+      paddingBottom: 14,
+    },
+    avatarOption: {
+      width: 46,
+      height: 46,
+      borderRadius: 23,
+      backgroundColor: colors.muted,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    avatarOptionText: { fontSize: 24 },
+    avatarPickerLabel: {
+      paddingHorizontal: 20,
+      paddingTop: 4,
+      paddingBottom: 8,
+      fontSize: 11,
+      fontWeight: "700",
+      color: colors.mutedForeground,
+      textTransform: "uppercase",
+      letterSpacing: 0.7,
     },
     /* ── Next Reward card ─────────────────────────── */
     nextRewardCard: {
@@ -459,6 +577,90 @@ export default function RewardsScreen() {
             <Feather name="bell" size={18} color={colors.mutedForeground} />
           </TouchableOpacity>
         </View>
+
+        {/* ── Profile card ───────────────────────── */}
+        <Text style={styles.sectionLabel}>Profile</Text>
+        <View style={styles.profileCard}>
+          <TouchableOpacity
+            style={styles.avatarBtn}
+            onPress={() => {
+              Haptics.selectionAsync();
+              setShowAvatarPicker((v) => !v);
+            }}
+          >
+            <Text style={styles.avatarEmoji}>{userAvatar}</Text>
+          </TouchableOpacity>
+          <View style={styles.profileInfo}>
+            <Text style={styles.profileLabel}>Your name</Text>
+            <View style={styles.profileNameRow}>
+              {editingName ? (
+                <TextInput
+                  style={styles.profileInput}
+                  value={nameInput}
+                  onChangeText={setNameInput}
+                  autoFocus
+                  returnKeyType="done"
+                  onSubmitEditing={() => {
+                    updateUserName(nameInput);
+                    setEditingName(false);
+                  }}
+                  onBlur={() => {
+                    updateUserName(nameInput);
+                    setEditingName(false);
+                  }}
+                  maxLength={20}
+                  placeholder="Enter your name"
+                  placeholderTextColor={colors.mutedForeground}
+                />
+              ) : (
+                <Text style={styles.profileName}>{userName}</Text>
+              )}
+              <TouchableOpacity
+                style={styles.editBtn}
+                onPress={() => {
+                  if (editingName) {
+                    updateUserName(nameInput);
+                    setEditingName(false);
+                  } else {
+                    setNameInput(userName);
+                    setEditingName(true);
+                  }
+                }}
+              >
+                <Feather name={editingName ? "check" : "edit-2"} size={13} color={colors.mutedForeground} />
+              </TouchableOpacity>
+            </View>
+            <View style={styles.profileTitleBadge}>
+              <Feather name="star" size={10} color={colors.primary} />
+              <Text style={styles.profileTitleText}>{userTitle} · {streak}🔥</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* ── Avatar picker (expandable) ──────────── */}
+        {showAvatarPicker && (
+          <>
+            <Text style={styles.avatarPickerLabel}>Choose Avatar</Text>
+            <View style={styles.avatarPickerRow}>
+              {AVATAR_OPTIONS.map((emoji) => (
+                <TouchableOpacity
+                  key={emoji}
+                  style={[
+                    styles.avatarOption,
+                    userAvatar === emoji && { backgroundColor: colors.primary + "25", borderWidth: 2, borderColor: colors.primary },
+                  ]}
+                  onPress={() => {
+                    Haptics.selectionAsync();
+                    updateUserAvatar(emoji);
+                    setShowAvatarPicker(false);
+                  }}
+                >
+                  <Text style={styles.avatarOptionText}>{emoji}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+          </>
+        )}
 
         {/* ── Next Reward hero card ──────────────── */}
         {nextReward ? (

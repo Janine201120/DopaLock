@@ -1,0 +1,441 @@
+FINAL MASTER PROMPT – COMPLETE APP (STRICT DESIGN + FEATURES)
+
+Prompt:
+
+Build a highly polished, gamified productivity app UI exactly as described below.
+DO NOT simplify, DO NOT replace features, DO NOT use generic UI patterns.
+Follow every detail strictly.
+
+⸻
+
+1. GENERAL DESIGN RULES (VERY IMPORTANT)
+	•	Use rounded corners everywhere
+	•	Use soft shadows only (no harsh shadows)
+	•	Use light, calm color palettes
+	•	Avoid:
+	•	strong pink
+	•	pure black dark mode
+	•	UI must feel:
+	•	aesthetic
+	•	soft
+	•	slightly playful
+	•	premium
+
+⸻
+
+2. PROFILE SYSTEM (GLOBAL)
+
+User Profile must exist
+	•	User can enter:
+	•	name
+	•	optional avatar
+
+⸻
+
+Name usage (IMPORTANT)
+
+The user name MUST appear dynamically:
+
+Example:
+	•	“Good afternoon, Janine 🌸”
+	•	NOT static text
+
+⸻
+
+Profile location
+
+Create a Settings / Profile screen:
+
+Sections:
+	•	Profile (name + avatar)
+	•	Themes
+	•	Rewards
+	•	Boosts
+
+⸻
+
+3. THEME SYSTEM (STRICT)
+
+Default Themes (ALWAYS UNLOCKED)
+
+🌸 Floral Theme (DEFAULT)
+	•	This is the default theme on first app open
+
+Style:
+	•	Soft beige background
+	•	Light lavender accents
+	•	VERY subtle pink (not dominant)
+	•	Soft green highlights
+
+⸻
+
+Decorative elements (IMPORTANT):
+	•	Real visible flowers (not abstract shapes)
+	•	Small but clearly visible
+	•	Positioned:
+	•	corners
+	•	edges
+	•	Low opacity but noticeable
+
+⸻
+
+Cards:
+	•	Pastel colors:
+	•	beige
+	•	lavender
+	•	soft green
+	•	Each card slightly different tone
+
+⸻
+
+Animations:
+	•	Small sparkle
+	•	Soft glow
+	•	Light movement
+
+⸻
+
+🌿 Forest Theme (SECOND DEFAULT)
+	•	Available immediately
+
+Colors:
+	•	Dark green (not black)
+	•	Muted blue
+	•	Grey-green backgrounds
+
+⸻
+
+Style:
+	•	Calm
+	•	Slight glow (not neon)
+	•	Subtle leaf patterns
+
+⸻
+
+4. TASK SYSTEM (STRICT)
+
+Layout:
+	•	2-column grid ALWAYS
+	•	NEVER a list
+
+⸻
+
+Task creation:
+
+User enters:
+	•	title (e.g. “Laundry”)
+
+⸻
+
+Auto Doodle System (VERY IMPORTANT)
+
+System must automatically assign icons:
+
+Examples:
+	•	Laundry → laundry basket 🧺
+	•	Cooking → pan 🍳
+	•	Cleaning → broom 🧹
+	•	Shopping → bag 🛍️
+
+If unknown:
+→ use generic icon
+
+⸻
+
+Task Card Design:
+
+Each card contains:
+	•	centered icon (large)
+	•	task name
+	•	button:
+→ “Take Photo”
+
+⸻
+
+Task Completion (MANDATORY)
+
+Tasks can ONLY be completed by:
+	1.	Tap task
+	2.	Camera opens
+	3.	Take photo
+	4.	Confirm
+	5.	Task marked complete
+
+NO manual checkbox allowed
+
+⸻
+
+Completed State:
+	•	Slight grey overlay
+	•	Color still visible
+	•	Checkmark appears
+	•	Optional: show small image preview
+
+⸻
+
+5. TASK SCREEN (HOME)
+
+Header:
+	•	“Good afternoon, [NAME] 🌸”
+
+⸻
+
+Top Card:
+
+Left:
+	•	circular progress (tasks done)
+
+Right:
+	•	text:
+	•	“X/X tasks done”
+	•	“Keep going” or similar
+
+⸻
+
+Add Button:
+	•	Floating
+	•	Color adapts to theme
+	•	Soft gradient
+
+⸻
+
+6. BLOCKED APPS SCREEN
+
+IMPORTANT CHANGES:
+	•	REMOVE all “X” icons on app cards
+	•	They must NOT appear
+
+⸻
+
+Use REAL APP ICONS
+	•	Instagram, TikTok, etc.
+	•	NOT generic icons
+
+⸻
+
+Layout:
+	•	2-column grid
+
+⸻
+
+App Card:
+	•	app icon in center
+	•	circular progress ring around icon
+
+⸻
+
+Progress Ring:
+	•	fills based on tasks completed
+	•	smooth animation
+
+⸻
+
+States:
+
+Locked:
+	•	slight grey overlay
+	•	lock icon
+
+In Progress:
+	•	partially filled ring
+	•	text:
+→ “1 task left”
+
+Unlocked:
+	•	full color
+	•	full ring
+	•	soft glow
+	•	text:
+→ “Unlocked”
+
+⸻
+
+7. PROGRESS SCREEN (VERY IMPORTANT)
+
+Must match “game-like design”
+
+⸻
+
+Top:
+	•	🔥 Large streak:
+→ “🔥 3 Day Streak”
+	•	Subtitle:
+→ “You’re doing great”
+
+⸻
+
+Level System:
+	•	“Level 1 – Beginner”
+	•	Progress bar to next level
+
+⸻
+
+Stats:
+	•	Tasks done
+	•	Apps unlocked
+	•	Screen time this week (NEW!)
+
+⸻
+
+Add:
+
+📱 Weekly Screen Time
+	•	show:
+→ “Screen time this week: X hours”
+
+⸻
+
+30-Day History:
+	•	rounded squares
+	•	colors:
+	•	green = success
+	•	red = missed
+	•	grey = no data
+
+⸻
+
+FRIENDS COMPETITION (BOTTOM)
+
+Weekly Challenge:
+	•	Show:
+	•	“You: X days”
+	•	“Friend: X days”
+
+⸻
+
+Add Score:
+	•	show numeric comparison
+
+Example:
+	•	You: 5
+	•	Friend: 7
+
+⸻
+
+Reward:
+	•	“Win this week: Surprise reward”
+
+⸻
+
+8. REWARDS SYSTEM (STRICT LOGIC)
+
+Rewards must alternate between:
+	•	short term
+	•	long term
+
+⸻
+
+EXACT PATTERN:
+	•	4 days → reward
+	•	7 days → theme
+	•	14 days → reward
+	•	30 days → theme
+	•	then repeat shorter again
+
+⸻
+
+Rewards types:
+
+Functional:
+	•	Task Skip
+	•	Streak Shield
+	•	Extra time
+
+⸻
+
+Visual:
+	•	Themes
+
+⸻
+
+Reveal System:
+	•	DO NOT show reward before unlock
+	•	Show:
+→ “Reward unlocked”
+	•	THEN reveal
+
+⸻
+
+9. REWARDS SCREEN
+
+Top Card:
+	•	“Next Reward”
+	•	Show:
+→ “In X days”
+	•	Show:
+→ “Surprise reward”
+
+⸻
+
+Upcoming Rewards:
+	•	Mixed:
+	•	rewards
+	•	themes
+
+⸻
+
+NEW SECTION:
+
+“Your Rewards Collection”
+	•	Show all unlocked:
+	•	themes
+	•	boosts
+
+⸻
+
+10. THEMES PAGE
+
+IMPORTANT:
+
+Themes must be shown as:
+
+→ VISUAL CARDS
+
+⸻
+
+Each card:
+	•	looks like the theme
+	•	preview of colors + style
+
+⸻
+
+States:
+	•	Active → highlighted + glow
+	•	Available → normal
+	•	Locked → grey + condition
+
+⸻
+
+11. SETTINGS STRUCTURE
+
+Create a dedicated screen:
+
+Sections:
+	1.	Profile
+	2.	Themes
+	3.	Rewards Collection
+	4.	Boosts
+
+⸻
+
+12. MICRO INTERACTIONS
+	•	Progress rings animate
+	•	Task completion = small animation
+	•	Unlock = glow effect
+	•	Theme switch = smooth transition
+
+⸻
+
+FINAL GOAL
+
+The app must feel:
+	•	like a game
+	•	motivating
+	•	aesthetic
+	•	rewarding
+	•	personal
+
+NOT:
+	•	boring
+	•	generic
+	•	plain

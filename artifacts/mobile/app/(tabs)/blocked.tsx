@@ -105,7 +105,16 @@ function AppCell({
       width: ringSize - 20,
       height: ringSize - 20,
       borderRadius: (ringSize - 20) / 2,
-      backgroundColor: app.color + "18",
+      backgroundColor: isUnlocked ? app.color : progress > 0 ? app.color + "cc" : "#c4bec8",
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    lockedOverlay: {
+      position: "absolute",
+      width: ringSize - 20,
+      height: ringSize - 20,
+      borderRadius: (ringSize - 20) / 2,
+      backgroundColor: "rgba(0,0,0,0.35)",
       alignItems: "center",
       justifyContent: "center",
     },
@@ -136,18 +145,9 @@ function AppCell({
       fontWeight: "700",
       color: colors.success,
     },
-    removeBtn: {
-      position: "absolute",
-      top: 8,
-      right: 8,
-      width: 22,
-      height: 22,
-      borderRadius: 11,
-      backgroundColor: colors.muted,
-      alignItems: "center",
-      justifyContent: "center",
-    },
   });
+
+  const isLocked = progress === 0 && !isUnlocked;
 
   return (
     <View style={styles.cell}>
@@ -155,18 +155,6 @@ function AppCell({
       <View style={styles.pctBadge}>
         <Text style={styles.pctText}>{pct}%</Text>
       </View>
-
-      {/* Remove button */}
-      <TouchableOpacity
-        style={styles.removeBtn}
-        onPress={() => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          removeBlockedApp(app.id);
-        }}
-        hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-      >
-        <Feather name="x" size={11} color={colors.mutedForeground} />
-      </TouchableOpacity>
 
       {/* App icon + ring */}
       <View style={styles.ringContainer}>
@@ -199,9 +187,14 @@ function AppCell({
           <Feather
             name={app.icon as keyof typeof Feather.glyphMap}
             size={28}
-            color={isUnlocked ? app.color : colors.mutedForeground}
+            color="#ffffff"
           />
         </View>
+        {isLocked && (
+          <View style={styles.lockedOverlay}>
+            <Feather name="lock" size={16} color="rgba(255,255,255,0.9)" />
+          </View>
+        )}
       </View>
 
       <Text style={styles.appName}>{app.name}</Text>

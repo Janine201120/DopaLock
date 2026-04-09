@@ -42,7 +42,7 @@ export default function TasksScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { tasks, streak, allTasksCompleted, newReward, claimReward } = useAppContext();
+  const { tasks, streak, allTasksCompleted, newReward, claimReward, userName, userAvatar } = useAppContext();
   const [showAddTask, setShowAddTask] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -254,11 +254,11 @@ export default function TasksScreen() {
       {/* ── Greeting header ─────────────────────────── */}
       <View style={styles.header}>
         <View style={styles.avatarCircle}>
-          <Text style={styles.avatarText}>🧘</Text>
+          <Text style={styles.avatarText}>{userAvatar}</Text>
         </View>
         <View style={styles.greetingArea}>
           <View style={styles.greetingRow}>
-            <Text style={styles.greetingName}>{getGreeting()}, Lea!</Text>
+            <Text style={styles.greetingName}>{getGreeting()}, {userName}!</Text>
             <Text style={styles.greetingFlower}>🌸</Text>
           </View>
           <Text style={styles.greetingSub}>Let's earn your freedom</Text>

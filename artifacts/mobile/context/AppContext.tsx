@@ -80,6 +80,8 @@ type AppContextType = {
   scheduledRewards: ScheduledReward[];
   newReward: ScheduledReward | null;
   userTitle: string;
+  userName: string;
+  userAvatar: string;
   allTasksCompleted: boolean;
   totalTasksEver: number;
   boosts: Boosts;
@@ -96,6 +98,8 @@ type AppContextType = {
   claimReward: (day: number) => void;
   useBoost: (type: BoostType) => void;
   claimWeeklyReward: () => void;
+  updateUserName: (name: string) => void;
+  updateUserAvatar: (avatar: string) => void;
 };
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -112,6 +116,8 @@ const STORAGE_KEYS = {
   BOOSTS: "@focuslock:boosts",
   WEEKLY: "@focuslock:weekly",
   USER_TITLE: "@focuslock:user_title",
+  USER_NAME: "@focuslock:user_name",
+  USER_AVATAR: "@focuslock:user_avatar",
 };
 
 const DEFAULT_BLOCKED_APPS: BlockedApp[] = [
@@ -342,6 +348,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [boosts, setBoosts] = useState<Boosts>(DEFAULT_BOOSTS);
   const [weeklyCompetition, setWeeklyCompetition] = useState<WeeklyCompetition>(DEFAULT_WEEKLY);
   const [userTitle, setUserTitle] = useState("Beginner");
+  const [userName, setUserName] = useState("Lea");
+  const [userAvatar, setUserAvatar] = useState("🌸");
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
@@ -368,6 +376,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const [
         storedTasks, storedApps, storedStreak, storedHistory, lastReset,
         storedFriends, storedRewards, storedTotal, storedBoosts, storedWeekly, storedTitle,
+        storedUserName, storedUserAvatar,
       ] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.TASKS),
         AsyncStorage.getItem(STORAGE_KEYS.BLOCKED_APPS),
@@ -380,6 +389,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         AsyncStorage.getItem(STORAGE_KEYS.BOOSTS),
         AsyncStorage.getItem(STORAGE_KEYS.WEEKLY),
         AsyncStorage.getItem(STORAGE_KEYS.USER_TITLE),
+        AsyncStorage.getItem(STORAGE_KEYS.USER_NAME),
+        AsyncStorage.getItem(STORAGE_KEYS.USER_AVATAR),
       ]);
 
       const today = getTodayString();
@@ -397,6 +408,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         ? JSON.parse(storedWeekly)
         : DEFAULT_WEEKLY;
       const parsedTitle: string = storedTitle ?? "Beginner";
+      const parsedUserName: string = storedUserName ?? "Lea";
+      const parsedUserAvatar: string = storedUserAvatar ?? "🌸";
 
       let finalStreak = parsedStreak;
       let finalHistory = parsedHistory;
@@ -468,6 +481,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setBoosts(parsedBoosts);
       setWeeklyCompetition(finalWeekly);
       setUserTitle(parsedTitle);
+      setUserName(parsedUserName);
+      setUserAvatar(parsedUserAvatar);
 
       checkForNewRewards(finalStreak, parsedRewards);
     } catch (_e) {
@@ -630,6 +645,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [boosts],
   );
 
+  const updateUserName = useCallback(async (name: string) => {
+    const trimmed = name.trim() || "Lea";
+    setUserName(trimmed);
+    await AsyncStorage.setItem(STORAGE_KEYS.USER_NAME, trimmed);
+  }, []);
+
+  const updateUserAvatar = useCallback(async (avatar: string) => {
+    setUserAvatar(avatar);
+    await AsyncStorage.setItem(STORAGE_KEYS.USER_AVATAR, avatar);
+  }, []);
+
   const claimWeeklyReward = useCallback(async () => {
     const boostTypes: BoostType[] = ["task_skip", "streak_shield", "extra_time", "second_chance"];
     const randomBoost = boostTypes[Math.floor(Math.random() * boostTypes.length)];
@@ -658,6 +684,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         scheduledRewards,
         newReward,
         userTitle,
+        userName,
+        userAvatar,
         allTasksCompleted,
         totalTasksEver,
         boosts,
@@ -674,6 +702,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         claimReward,
         useBoost,
         claimWeeklyReward,
+        updateUserName,
+        updateUserAvatar,
       }}
     >
       {children}
