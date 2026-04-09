@@ -11,11 +11,18 @@ import {
   View,
 } from "react-native";
 
-import { type Task, DIFFICULTY_POINTS, useAppContext } from "@/context/AppContext";
+import { type Task, useAppContext } from "@/context/AppContext";
 import { type ThemeName } from "@/constants/colors";
 import { useTheme } from "@/context/ThemeContext";
 import { useColors } from "@/hooks/useColors";
-import { getIconInfoByName, getTaskIcon } from "@/utils/taskIcons";
+import {
+  classifyTask,
+  CATEGORY_ICON,
+  CATEGORY_LABEL,
+  CATEGORY_THEME_COLORS,
+  CATEGORY_POINTS,
+  type TaskCategory,
+} from "@/utils/taskIcons";
 
 type Props = {
   task: Task;
@@ -150,32 +157,34 @@ export function TaskCard({ task, onComplete }: Props) {
   const glowScale = useRef(new Animated.Value(0.7)).current;
   const glowOpacity = useRef(new Animated.Value(0)).current;
 
-  const iconInfo = task.icon
-    ? (getIconInfoByName(task.icon) ?? getTaskIcon(task.title))
-    : getTaskIcon(task.title);
+  const category: TaskCategory = task.category ?? classifyTask(task.title);
+  const iconName = CATEGORY_ICON[category];
+  const catLabel = CATEGORY_LABEL[category];
+  const catPts = CATEGORY_POINTS[category];
 
-  // Category-based slot: each task type gets a consistent palette slot
-  const CATEGORY_SLOT: Record<string, number> = {
-    Sleep: 6, Exercise: 3, Walk: 3, Food: 4, Clean: 7, Laundry: 7,
-    Study: 5, Work: 1, Hydrate: 7, Journal: 4, Shopping: 2,
-    Mindful: 6, Call: 1, Health: 0, Goal: 3, Music: 5, Pet: 4, Hygiene: 7,
+  // Fixed palette slot per category for card background
+  const CATEGORY_PALETTE_SLOT: Record<TaskCategory, number> = {
+    Selftime: 6,
+    Cleaning: 5,
+    Work: 1,
+    Goals: 3,
+    Health: 0,
   };
 
-  // Pick card color from theme-aware palette based on category, fallback to colorIndex
   const themePalette = THEME_CARD_PALETTES[themeName] ?? THEME_CARD_PALETTES.default;
-  const catSlot = CATEGORY_SLOT[iconInfo.label];
-  const paletteIdx = catSlot !== undefined ? catSlot : (task.colorIndex ?? 0);
+  const paletteIdx = CATEGORY_PALETTE_SLOT[category] ?? (task.colorIndex ?? 0);
   const palette = themePalette[paletteIdx % themePalette.length];
   const cardBg = task.completed ? colors.secondary : palette.bg;
   const cardTextColor = task.completed ? colors.mutedForeground : palette.color;
 
-  // Black Forest: doodle icons are dark/minimal on a crisp white circle
+  // Icon color: theme-aware per category
   const isForest = themeVariant === "forest";
+  const themeIconColor = CATEGORY_THEME_COLORS[themeName]?.[category] ?? palette.color;
   const iconColor = task.completed
     ? colors.success
     : isForest
       ? "#1A1A1A"
-      : palette.color;
+      : themeIconColor;
   const iconCircleBg = task.completed
     ? colors.success + "22"
     : isForest
@@ -330,21 +339,14 @@ export function TaskCard({ task, onComplete }: Props) {
   return (
     <Animated.View style={[styles.wrapper, { transform: [{ scale: scaleAnim }] }]}>
       <TouchableOpacity style={styles.card} onPress={handlePress} activeOpacity={0.8}>
-        {/* Difficulty badge */}
-        {!task.completed && task.difficulty && (() => {
-          const diffColors: Record<string, { bg: string; text: string }> = {
-            easy:   { bg: "#dcfce7", text: "#16a34a" },
-            medium: { bg: "#fef3c7", text: "#d97706" },
-            hard:   { bg: "#fee2e2", text: "#dc2626" },
-          };
-          const dc = diffColors[task.difficulty] ?? diffColors.medium;
-          const pts = task.points ?? DIFFICULTY_POINTS[task.difficulty];
-          return (
-            <View style={[styles.diffBadge, { backgroundColor: dc.bg }]}>
-              <Text style={[styles.diffBadgeText, { color: dc.text }]}>{pts}pt</Text>
-            </View>
-          );
-        })()}
+        {/* Category + points badge */}
+        {!task.completed && (
+          <View style={[styles.diffBadge, { backgroundColor: iconCircleBg }]}>
+            <Text style={[styles.diffBadgeText, { color: themeIconColor }]}>
+              {catLabel} · {catPts}pt
+            </Text>
+          </View>
+        )}
         {/* Icon area with micro-interactions */}
         <View style={styles.iconWrapper}>
           {/* Glow ring */}
@@ -357,7 +359,7 @@ export function TaskCard({ task, onComplete }: Props) {
 
           <View style={styles.iconCircle}>
             <Feather
-              name={task.completed ? "check" : (iconInfo.icon as any)}
+              name={task.completed ? "check" : (iconName as any)}
               size={isForest ? 22 : 24}
               strokeWidth={isForest ? 2.5 : 2}
               color={iconColor}

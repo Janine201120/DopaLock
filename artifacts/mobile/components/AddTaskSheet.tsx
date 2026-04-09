@@ -5,7 +5,6 @@ import {
   Keyboard,
   Modal,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   TextInput,
@@ -14,53 +13,56 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { type Difficulty, DIFFICULTY_POINTS, useAppContext } from "@/context/AppContext";
+import { useAppContext } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
-import { ICON_OPTIONS, getTaskIcon, type TaskIconInfo } from "@/utils/taskIcons";
+import {
+  classifyTask,
+  CATEGORY_ICON,
+  CATEGORY_LABEL,
+  CATEGORY_POINTS,
+  CATEGORY_EMOJI,
+  type TaskCategory,
+} from "@/utils/taskIcons";
 
 type Props = {
   visible: boolean;
   onClose: () => void;
 };
 
-type DifficultyOption = {
-  value: Difficulty;
-  label: string;
-  pts: number;
-  color: string;
-  bg: string;
-  emoji: string;
+const CATEGORY_BG: Record<TaskCategory, string> = {
+  Selftime: "#f3e8ff",
+  Cleaning: "#e0f2fe",
+  Work:     "#f1f5f9",
+  Goals:    "#eef2ff",
+  Health:   "#fee2e2",
 };
 
-const DIFFICULTY_OPTIONS: DifficultyOption[] = [
-  { value: "easy",   label: "Easy",   pts: 1, color: "#16a34a", bg: "#dcfce7", emoji: "🌱" },
-  { value: "medium", label: "Medium", pts: 2, color: "#d97706", bg: "#fef3c7", emoji: "⚡" },
-  { value: "hard",   label: "Hard",   pts: 3, color: "#dc2626", bg: "#fee2e2", emoji: "🔥" },
-];
+const CATEGORY_COLOR: Record<TaskCategory, string> = {
+  Selftime: "#7c3aed",
+  Cleaning: "#0284c7",
+  Work:     "#475569",
+  Goals:    "#4f46e5",
+  Health:   "#dc2626",
+};
 
 export function AddTaskSheet({ visible, onClose }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { addTask } = useAppContext();
   const [title, setTitle] = useState("");
-  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
-  const [selectedIcon, setSelectedIcon] = useState<TaskIconInfo>(ICON_OPTIONS[0]);
-  const [iconLockedByUser, setIconLockedByUser] = useState(false);
   const inputRef = useRef<TextInput>(null);
 
-  useEffect(() => {
-    if (!iconLockedByUser && title.trim()) {
-      const detected = getTaskIcon(title);
-      setSelectedIcon(detected);
-    }
-  }, [title, iconLockedByUser]);
+  const detectedCategory: TaskCategory = title.trim() ? classifyTask(title) : "Goals";
+  const iconName = CATEGORY_ICON[detectedCategory];
+  const catLabel = CATEGORY_LABEL[detectedCategory];
+  const catEmoji = CATEGORY_EMOJI[detectedCategory];
+  const catPts = CATEGORY_POINTS[detectedCategory];
+  const catBg = CATEGORY_BG[detectedCategory];
+  const catColor = CATEGORY_COLOR[detectedCategory];
 
   useEffect(() => {
     if (!visible) {
       setTitle("");
-      setDifficulty("medium");
-      setSelectedIcon(ICON_OPTIONS[0]);
-      setIconLockedByUser(false);
     }
   }, [visible]);
 
@@ -68,11 +70,8 @@ export function AddTaskSheet({ visible, onClose }: Props) {
     const trimmed = title.trim();
     if (!trimmed) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    addTask(trimmed, difficulty, selectedIcon.icon);
+    addTask(trimmed);
     setTitle("");
-    setDifficulty("medium");
-    setSelectedIcon(ICON_OPTIONS[0]);
-    setIconLockedByUser(false);
     onClose();
   };
 
@@ -131,70 +130,43 @@ export function AddTaskSheet({ visible, onClose }: Props) {
       backgroundColor: colors.background,
       marginBottom: 16,
     },
-    sectionLabel: {
-      fontSize: 12,
-      fontWeight: "700",
-      color: colors.mutedForeground,
-      textTransform: "uppercase",
-      letterSpacing: 0.8,
-      marginBottom: 10,
-    },
-    difficultyRow: {
+    categoryBadge: {
       flexDirection: "row",
-      gap: 8,
-      marginBottom: 18,
-    },
-    diffBtn: {
-      flex: 1,
       alignItems: "center",
-      paddingVertical: 12,
-      borderRadius: 14,
-      borderWidth: 2,
-      gap: 4,
-    },
-    diffEmoji: {
-      fontSize: 18,
-    },
-    diffLabel: {
-      fontSize: 12,
-      fontWeight: "800",
-    },
-    diffPts: {
-      fontSize: 10,
-      fontWeight: "700",
-    },
-    iconScroll: {
+      gap: 10,
+      borderRadius: 16,
+      padding: 14,
       marginBottom: 16,
-      marginHorizontal: -4,
     },
-    iconScrollContent: {
-      paddingHorizontal: 4,
-      gap: 8,
-      flexDirection: "row",
-    },
-    iconOption: {
-      alignItems: "center",
-      gap: 5,
-      paddingVertical: 6,
-      paddingHorizontal: 4,
-      borderRadius: 14,
-    },
-    iconOptionBubble: {
-      width: 44,
-      height: 44,
-      borderRadius: 14,
+    categoryIconCircle: {
+      width: 40,
+      height: 40,
+      borderRadius: 12,
       alignItems: "center",
       justifyContent: "center",
-      borderWidth: 2,
-      borderColor: "transparent",
+      backgroundColor: "rgba(255,255,255,0.7)",
     },
-    iconOptionLabel: {
-      fontSize: 10,
-      fontWeight: "700",
-      color: colors.mutedForeground,
+    categoryInfo: {
+      flex: 1,
     },
-    iconOptionLabelSelected: {
-      color: colors.foreground,
+    categoryName: {
+      fontSize: 15,
+      fontWeight: "800",
+    },
+    categorySub: {
+      fontSize: 12,
+      marginTop: 1,
+      opacity: 0.75,
+    },
+    ptsBadge: {
+      paddingHorizontal: 10,
+      paddingVertical: 5,
+      borderRadius: 10,
+      backgroundColor: "rgba(255,255,255,0.65)",
+    },
+    ptsText: {
+      fontSize: 13,
+      fontWeight: "800",
     },
     cameraNote: {
       flexDirection: "row",
@@ -238,8 +210,8 @@ export function AddTaskSheet({ visible, onClose }: Props) {
             <View style={styles.handle} />
 
             <View style={styles.titleRow}>
-              <View style={[styles.iconPreview, { backgroundColor: selectedIcon.bg }]}>
-                <Feather name={selectedIcon.icon as any} size={22} color={selectedIcon.color} />
+              <View style={[styles.iconPreview, { backgroundColor: catBg }]}>
+                <Feather name={iconName as any} size={22} color={catColor} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.sheetTitle}>New Task</Text>
@@ -260,7 +232,7 @@ export function AddTaskSheet({ visible, onClose }: Props) {
             <TextInput
               ref={inputRef}
               style={styles.input}
-              placeholder="e.g. Exercise for 20 minutes"
+              placeholder="e.g. Clean the kitchen"
               placeholderTextColor={colors.mutedForeground}
               value={title}
               onChangeText={setTitle}
@@ -269,76 +241,25 @@ export function AddTaskSheet({ visible, onClose }: Props) {
               onSubmitEditing={handleAdd}
             />
 
-            <Text style={styles.sectionLabel}>Difficulty & Points</Text>
-
-            <View style={styles.difficultyRow}>
-              {DIFFICULTY_OPTIONS.map((opt) => {
-                const selected = difficulty === opt.value;
-                return (
-                  <TouchableOpacity
-                    key={opt.value}
-                    style={[
-                      styles.diffBtn,
-                      {
-                        backgroundColor: selected ? opt.bg : colors.background,
-                        borderColor: selected ? opt.color : colors.border,
-                      },
-                    ]}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      setDifficulty(opt.value);
-                    }}
-                    activeOpacity={0.75}
-                  >
-                    <Text style={styles.diffEmoji}>{opt.emoji}</Text>
-                    <Text style={[styles.diffLabel, { color: selected ? opt.color : colors.mutedForeground }]}>
-                      {opt.label}
-                    </Text>
-                    <Text style={[styles.diffPts, { color: selected ? opt.color : colors.mutedForeground }]}>
-                      {opt.pts} {opt.pts === 1 ? "pt" : "pts"}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
+            {/* Live category + points preview */}
+            <View style={[styles.categoryBadge, { backgroundColor: catBg }]}>
+              <View style={styles.categoryIconCircle}>
+                <Feather name={iconName as any} size={18} color={catColor} />
+              </View>
+              <View style={styles.categoryInfo}>
+                <Text style={[styles.categoryName, { color: catColor }]}>
+                  {catEmoji} {catLabel}
+                </Text>
+                <Text style={[styles.categorySub, { color: catColor }]}>
+                  Auto-assigned · tap a category to see more
+                </Text>
+              </View>
+              <View style={styles.ptsBadge}>
+                <Text style={[styles.ptsText, { color: catColor }]}>
+                  {catPts} {catPts === 1 ? "pt" : "pts"}
+                </Text>
+              </View>
             </View>
-
-            <Text style={styles.sectionLabel}>Choose icon</Text>
-
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              style={styles.iconScroll}
-              contentContainerStyle={styles.iconScrollContent}
-            >
-              {ICON_OPTIONS.map((opt) => {
-                const isSelected = opt.icon === selectedIcon.icon;
-                return (
-                  <TouchableOpacity
-                    key={opt.icon}
-                    style={styles.iconOption}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      setSelectedIcon(opt);
-                      setIconLockedByUser(true);
-                    }}
-                    activeOpacity={0.7}
-                  >
-                    <View
-                      style={[
-                        styles.iconOptionBubble,
-                        { backgroundColor: opt.bg },
-                        isSelected && { borderColor: opt.color },
-                      ]}
-                    >
-                      <Feather name={opt.icon as any} size={18} color={opt.color} />
-                    </View>
-                    <Text style={[styles.iconOptionLabel, isSelected && styles.iconOptionLabelSelected]}>
-                      {opt.label}
-                    </Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </ScrollView>
 
             <View style={styles.cameraNote}>
               <Feather name="camera" size={14} color={colors.primary} />

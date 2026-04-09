@@ -9,7 +9,7 @@ import React, {
 
 import { type ThemeName } from "@/constants/colors";
 import { useTheme } from "@/context/ThemeContext";
-import { getTaskIcon } from "@/utils/taskIcons";
+import { type TaskCategory, classifyTask, CATEGORY_ICON, CATEGORY_POINTS } from "@/utils/taskIcons";
 
 export type Difficulty = "easy" | "medium" | "hard";
 
@@ -25,10 +25,13 @@ export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
   hard: "Hard",
 };
 
+export type { TaskCategory };
+
 export type Task = {
   id: string;
   title: string;
-  difficulty: Difficulty;
+  category: TaskCategory;
+  difficulty?: Difficulty;
   points: number;
   requiresPhoto: boolean;
   completed: boolean;
@@ -112,7 +115,7 @@ type AppContextType = {
   totalPoints: number;
   appLockedDueToNoPlan: boolean;
   eveningPlanDate: string | null;
-  addTask: (title: string, difficulty: Difficulty, icon?: string) => void;
+  addTask: (title: string) => void;
   removeTask: (id: string) => void;
   completeTask: (id: string, photoUri?: string) => void;
   uncompleteTask: (id: string) => void;
@@ -169,35 +172,35 @@ const DEFAULT_TASKS: Task[] = [
   {
     id: "default-1",
     title: "Make your bed",
-    difficulty: "easy",
-    points: 1,
+    category: "Cleaning",
+    points: CATEGORY_POINTS["Cleaning"],
     requiresPhoto: true,
     completed: false,
     createdAt: new Date().toISOString(),
-    icon: "moon",
+    icon: CATEGORY_ICON["Cleaning"],
     colorIndex: 0,
   },
   {
     id: "default-2",
     title: "Exercise for 20 minutes",
-    difficulty: "hard",
-    points: 3,
+    category: "Health",
+    points: CATEGORY_POINTS["Health"],
     requiresPhoto: true,
     completed: false,
     createdAt: new Date().toISOString(),
-    icon: "activity",
-    colorIndex: 2,
+    icon: CATEGORY_ICON["Health"],
+    colorIndex: 1,
   },
   {
     id: "default-3",
-    title: "Prepare a healthy meal",
-    difficulty: "medium",
-    points: 2,
+    title: "Read for 15 minutes",
+    category: "Selftime",
+    points: CATEGORY_POINTS["Selftime"],
     requiresPhoto: true,
     completed: false,
     createdAt: new Date().toISOString(),
-    icon: "coffee",
-    colorIndex: 1,
+    icon: CATEGORY_ICON["Selftime"],
+    colorIndex: 2,
   },
 ];
 
@@ -481,12 +484,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       // Migrate old tasks that don't have difficulty field
       const rawTasks: Task[] = storedTasks ? JSON.parse(storedTasks) : DEFAULT_TASKS;
-      const parsedTasks: Task[] = rawTasks.map((t) => ({
-        ...t,
-        difficulty: t.difficulty ?? "medium",
-        points: t.points ?? DIFFICULTY_POINTS[t.difficulty ?? "medium"],
-        requiresPhoto: true,
-      }));
+      const parsedTasks: Task[] = rawTasks.map((t) => {
+        const cat: TaskCategory = t.category ?? classifyTask(t.title);
+        return {
+          ...t,
+          category: cat,
+          icon: CATEGORY_ICON[cat],
+          points: CATEGORY_POINTS[cat],
+          requiresPhoto: true,
+        };
+      });
 
       const parsedApps: BlockedApp[] = storedApps ? JSON.parse(storedApps) : DEFAULT_BLOCKED_APPS;
       const parsedStreak: number = storedStreak ? JSON.parse(storedStreak) : 0;
@@ -530,7 +537,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         const allDone = parsedTasks.length > 0 && parsedTasks.every((t) => t.completed);
         const pointsEarned = parsedTasks
           .filter((t) => t.completed)
-          .reduce((sum, t) => sum + (t.points ?? DIFFICULTY_POINTS[t.difficulty ?? "medium"]), 0);
+          .reduce((sum, t) => sum + (t.points ?? 2), 0);
 
         const dayEntry: DayStats = {
           date: lastReset,
@@ -654,18 +661,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addTask = useCallback(
-    (title: string, difficulty: Difficulty, icon?: string) => {
-      const autoIcon = icon ?? getTaskIcon(title).icon;
-      const points = DIFFICULTY_POINTS[difficulty];
+    (title: string) => {
+      const category = classifyTask(title);
       const newTask: Task = {
         id: generateId(),
         title,
-        difficulty,
-        points,
+        category,
+        points: CATEGORY_POINTS[category],
         requiresPhoto: true,
         completed: false,
         createdAt: new Date().toISOString(),
-        icon: autoIcon,
+        icon: CATEGORY_ICON[category],
         colorIndex: tasks.length % 8,
       };
       saveTasks([...tasks, newTask]);
@@ -681,7 +687,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const completeTask = useCallback(
     async (id: string, photoUri?: string) => {
       const task = tasks.find((t) => t.id === id);
-      const taskPoints = task ? (task.points ?? DIFFICULTY_POINTS[task.difficulty ?? "medium"]) : 1;
+      const taskPoints = task ? (task.points ?? 2) : 1;
 
       const updated = tasks.map((t) =>
         t.id === id
@@ -718,7 +724,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const uncompleteTask = useCallback(
     (id: string) => {
       const task = tasks.find((t) => t.id === id);
-      const taskPoints = task ? (task.points ?? DIFFICULTY_POINTS[task.difficulty ?? "medium"]) : 1;
+      const taskPoints = task ? (task.points ?? 2) : 1;
 
       const updated = tasks.map((t) =>
         t.id === id

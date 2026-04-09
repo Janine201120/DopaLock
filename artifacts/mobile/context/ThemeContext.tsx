@@ -17,7 +17,10 @@ const ThemeContext = createContext<ThemeContextType | null>(null);
 const THEME_KEY = "@focuslock:theme";
 const UNLOCKED_THEMES_KEY = "@focuslock:unlocked_themes";
 
-const BASE_THEMES: ThemeName[] = ["default", "floral", "forest"];
+const BASE_THEMES: ThemeName[] = [
+  "default", "floral", "forest", "fruit", "cleangirl",
+  "soft", "minimal", "autumn", "summer", "christmas",
+];
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [themeName, setThemeName] = useState<ThemeName>("floral");
