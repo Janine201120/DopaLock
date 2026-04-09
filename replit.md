@@ -15,6 +15,37 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
+- **Mobile**: Expo (React Native) with Expo Router
+
+## Artifacts
+
+### FocusLock (Mobile App)
+- **Location**: `artifacts/mobile/`
+- **Type**: Expo (React Native) mobile-first app
+- **Purpose**: Productivity app that blocks distracting apps until daily tasks are completed
+
+**Features:**
+- Daily task checklist with photo proof requirement
+- Blocked apps management (simulated blocking)
+- Progress ring showing task completion
+- Day streak system
+- 30-day history / stats tracking
+- Unlock screen when all tasks are complete
+
+**State:** All state managed locally via AsyncStorage (no backend needed for MVP)
+
+**Key files:**
+- `artifacts/mobile/context/AppContext.tsx` — All app state (tasks, blocked apps, streak, history)
+- `artifacts/mobile/app/(tabs)/index.tsx` — Tasks tab
+- `artifacts/mobile/app/(tabs)/blocked.tsx` — Blocked apps management
+- `artifacts/mobile/app/(tabs)/stats.tsx` — Progress/streak stats
+- `artifacts/mobile/app/task/[id].tsx` — Task detail with camera/photo proof
+- `artifacts/mobile/app/unlocked.tsx` — Celebration unlock screen
+- `artifacts/mobile/constants/colors.ts` — Design tokens (indigo/navy theme)
+
+### API Server
+- **Location**: `artifacts/api-server/`
+- **Type**: Express 5 REST API
 
 ## Key Commands
 
