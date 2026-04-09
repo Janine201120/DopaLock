@@ -83,6 +83,8 @@ type AppContextType = {
   userTitle: string;
   userName: string;
   userAvatar: string;
+  userPhoto: string | null;
+  inviteCode: string;
   allTasksCompleted: boolean;
   totalTasksEver: number;
   boosts: Boosts;
@@ -101,6 +103,7 @@ type AppContextType = {
   claimWeeklyReward: () => void;
   updateUserName: (name: string) => void;
   updateUserAvatar: (avatar: string) => void;
+  updateUserPhoto: (uri: string | null) => void;
 };
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -119,7 +122,14 @@ const STORAGE_KEYS = {
   USER_TITLE: "@focuslock:user_title",
   USER_NAME: "@focuslock:user_name",
   USER_AVATAR: "@focuslock:user_avatar",
+  USER_PHOTO: "@focuslock:user_photo",
+  INVITE_CODE: "@focuslock:invite_code",
 };
+
+function generateInviteCode(): string {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+}
 
 const DEFAULT_BLOCKED_APPS: BlockedApp[] = [
   { id: "1", name: "Instagram", icon: "instagram", color: "#E1306C" },
@@ -354,6 +364,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [userTitle, setUserTitle] = useState("Beginner");
   const [userName, setUserName] = useState("Lea");
   const [userAvatar, setUserAvatar] = useState("🌸");
+  const [userPhoto, setUserPhoto] = useState<string | null>(null);
+  const [inviteCode, setInviteCode] = useState("");
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
@@ -380,7 +392,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const [
         storedTasks, storedApps, storedStreak, storedHistory, lastReset,
         storedFriends, storedRewards, storedTotal, storedBoosts, storedWeekly, storedTitle,
-        storedUserName, storedUserAvatar,
+        storedUserName, storedUserAvatar, storedUserPhoto, storedInviteCode,
       ] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.TASKS),
         AsyncStorage.getItem(STORAGE_KEYS.BLOCKED_APPS),
@@ -395,6 +407,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         AsyncStorage.getItem(STORAGE_KEYS.USER_TITLE),
         AsyncStorage.getItem(STORAGE_KEYS.USER_NAME),
         AsyncStorage.getItem(STORAGE_KEYS.USER_AVATAR),
+        AsyncStorage.getItem(STORAGE_KEYS.USER_PHOTO),
+        AsyncStorage.getItem(STORAGE_KEYS.INVITE_CODE),
       ]);
 
       const today = getTodayString();
@@ -491,6 +505,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       setUnlockedThemes(themeUnlocks);
 
+      const parsedUserPhoto: string | null = storedUserPhoto ?? null;
+      let parsedInviteCode: string = storedInviteCode ?? "";
+      if (!parsedInviteCode) {
+        parsedInviteCode = generateInviteCode();
+        await AsyncStorage.setItem(STORAGE_KEYS.INVITE_CODE, parsedInviteCode);
+      }
+
       setTasks(finalTasks);
       setBlockedApps(parsedApps);
       setStreak(finalStreak);
@@ -503,6 +524,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setUserTitle(parsedTitle);
       setUserName(parsedUserName);
       setUserAvatar(parsedUserAvatar);
+      setUserPhoto(parsedUserPhoto);
+      setInviteCode(parsedInviteCode);
 
       checkForNewRewards(finalStreak, parsedRewards);
     } catch (_e) {
@@ -677,6 +700,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     await AsyncStorage.setItem(STORAGE_KEYS.USER_AVATAR, avatar);
   }, []);
 
+  const updateUserPhoto = useCallback(async (uri: string | null) => {
+    setUserPhoto(uri);
+    if (uri) {
+      await AsyncStorage.setItem(STORAGE_KEYS.USER_PHOTO, uri);
+    } else {
+      await AsyncStorage.removeItem(STORAGE_KEYS.USER_PHOTO);
+    }
+  }, []);
+
   const claimWeeklyReward = useCallback(async () => {
     const boostTypes: BoostType[] = ["task_skip", "streak_shield", "extra_time", "second_chance"];
     const randomBoost = boostTypes[Math.floor(Math.random() * boostTypes.length)];
@@ -707,6 +739,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         userTitle,
         userName,
         userAvatar,
+        userPhoto,
+        inviteCode,
         allTasksCompleted,
         totalTasksEver,
         boosts,
@@ -725,6 +759,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         claimWeeklyReward,
         updateUserName,
         updateUserAvatar,
+        updateUserPhoto,
       }}
     >
       {children}

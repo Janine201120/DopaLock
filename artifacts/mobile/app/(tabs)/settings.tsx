@@ -1,8 +1,10 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import * as ImagePicker from "expo-image-picker";
 import React, { useState } from "react";
 import {
   Animated,
+  Image,
   Platform,
   ScrollView,
   StyleSheet,
@@ -95,9 +97,11 @@ export default function RewardsScreen() {
     useBoost,
     userName,
     userAvatar,
+    userPhoto,
     userTitle,
     updateUserName,
     updateUserAvatar,
+    updateUserPhoto,
   } = useAppContext();
 
   const webTopPad = Platform.OS === "web" ? 67 : 0;
@@ -107,6 +111,23 @@ export default function RewardsScreen() {
   const [editingName, setEditingName] = useState(false);
   const [nameInput, setNameInput] = useState(userName);
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
+
+  const pickProfilePhoto = async () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (Platform.OS !== "web") {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== "granted") return;
+    }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+    if (!result.canceled && result.assets[0]?.uri) {
+      updateUserPhoto(result.assets[0].uri);
+    }
+  };
 
   const AVATAR_OPTIONS = ["🌸", "🌿", "🦋", "🌙", "⭐", "🔥", "🎯", "💫", "🌈", "🦄", "🍀", "🌻", "🎀", "🧘", "🏆", "✨"];
 
@@ -583,15 +604,42 @@ export default function RewardsScreen() {
         {/* ── Profile card ───────────────────────── */}
         <Text style={styles.sectionLabel}>{t.profile_section}</Text>
         <View style={styles.profileCard}>
-          <TouchableOpacity
-            style={styles.avatarBtn}
-            onPress={() => {
-              Haptics.selectionAsync();
-              setShowAvatarPicker((v) => !v);
-            }}
-          >
-            <Text style={styles.avatarEmoji}>{userAvatar}</Text>
-          </TouchableOpacity>
+          <View style={{ alignItems: "center", gap: 6 }}>
+            <TouchableOpacity
+              style={styles.avatarBtn}
+              onPress={() => {
+                Haptics.selectionAsync();
+                setShowAvatarPicker((v) => !v);
+              }}
+            >
+              {userPhoto ? (
+                <Image
+                  source={{ uri: userPhoto }}
+                  style={{ width: 64, height: 64, borderRadius: 32 }}
+                  resizeMode="cover"
+                />
+              ) : (
+                <Text style={styles.avatarEmoji}>{userAvatar}</Text>
+              )}
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={pickProfilePhoto}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                gap: 4,
+                backgroundColor: colors.secondary,
+                paddingHorizontal: 8,
+                paddingVertical: 4,
+                borderRadius: 10,
+              }}
+            >
+              <Feather name="image" size={11} color={colors.primary} />
+              <Text style={{ fontSize: 10, color: colors.primary, fontWeight: "700" }}>
+                {userPhoto ? "Change Photo" : "Add Photo"}
+              </Text>
+            </TouchableOpacity>
+          </View>
           <View style={styles.profileInfo}>
             <Text style={styles.profileLabel}>Your name</Text>
             <View style={styles.profileNameRow}>

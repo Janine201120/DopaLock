@@ -1,0 +1,383 @@
+🚨 ULTRA FINAL MASTER PROMPT v3 (ABSOLUT STRICT)
+
+Prompt:
+
+Build a complete, polished, gamified productivity app EXACTLY as specified below.
+Do NOT simplify anything. Do NOT use placeholders.
+Every feature is mandatory.
+
+⸻
+
+1. TASK SYSTEM (HIGHEST PRIORITY)
+
+Completion (STRICT)
+
+Tasks can ONLY be completed by:
+	1.	Tap task
+	2.	Camera opens
+	3.	Take photo
+	4.	System validates image
+	5.	If correct → complete
+	6.	If incorrect → reject
+
+⸻
+
+🚨 FORBIDDEN:
+	•	❌ NO gallery uploads
+	•	❌ NO manual check
+	•	❌ NO bypass
+
+⸻
+
+IMAGE VALIDATION
+
+The system MUST attempt recognition:
+
+Examples:
+	•	“Bed” → detect made bed
+	•	“Laundry” → detect laundry basket/clothes
+	•	“Cleaning” → detect cleaning scene
+
+If mismatch:
+
+👉 show:
+“This doesn’t match your task. Try again.”
+
+⸻
+
+TASK DESIGN
+	•	ALWAYS 2-column grid
+	•	NEVER list
+
+⸻
+
+TASK COLORS (IMPORTANT FIX)
+
+Task cards MUST adapt to theme:
+
+Floral Theme:
+	•	pastel colors (pink, beige, lavender)
+
+Forest Theme:
+	•	slightly darker natural tones (green, brown, muted colors)
+
+Other Themes:
+	•	colors match theme (ocean = blue, fruit = bright, etc.)
+
+⸻
+
+IMPORTANT:
+
+👉 Even within a theme → tasks must NOT all have same color
+→ slight variations required
+
+⸻
+
+DOODLES (FIX)
+	•	Must match task meaning
+	•	Must match theme style
+
+Examples:
+	•	Laundry → 🧺
+	•	Cooking → 🍳
+	•	Cleaning → 🧹
+
+Style:
+	•	soft, aesthetic, not generic icons
+
+⸻
+
+2. BLOCKED APPS (CRITICAL FIX)
+
+🚨 USE REAL APP ICONS (STRICT)
+
+Use official assets:
+	•	Instagram → exact gradient camera icon
+	•	TikTok → official black note logo
+	•	YouTube → red play button
+	•	Twitter/X → correct logo
+
+⸻
+
+NOT ALLOWED:
+	•	❌ simplified versions
+	•	❌ custom icons
+	•	❌ placeholders
+
+⸻
+
+PROGRESS RING
+	•	animated
+	•	fills gradually
+	•	glows at 100%
+
+⸻
+
+3. FRIEND SYSTEM (VERY IMPORTANT – MUST BE REAL)
+
+🚨 INVITE SYSTEM REQUIRED
+
+User MUST be able to:
+	•	generate invite link
+	•	send to friend
+	•	friend installs app
+	•	both accounts connect
+
+⸻
+
+🚨 NO MANUAL INPUT
+
+Friend data must:
+	•	sync automatically
+	•	NEVER be manually entered
+
+⸻
+
+LIVE DATA
+
+Show:
+	•	You: X 🔥
+	•	Friend: X 🔥
+
+AND:
+	•	real-time updates
+
+⸻
+
+WEEKLY COMPETITION
+	•	resets every 7 days
+	•	winner gets reward
+
+⸻
+
+DISPLAY LOCATION
+	•	always visible on Progress screen
+
+⸻
+
+4. THEMES (STRICT VISUAL SYSTEM)
+
+GLOBAL RULE
+
+Themes must affect:
+	•	background
+	•	cards
+	•	tasks
+	•	doodles
+	•	decorations
+
+⸻
+
+🌸 FLORAL THEME
+
+MUST INCLUDE:
+	•	REAL flowers (clearly visible petals)
+	•	flower vines across ALL screens
+
+⸻
+
+🌿 FOREST THEME
+
+FIX:
+	•	NOT dark green
+	•	use:
+	•	soft forest green
+	•	natural tones
+
+⸻
+
+Decorations:
+	•	leaves
+	•	vines
+	•	organic shapes
+
+⸻
+
+🎨 THEME CARDS (VERY IMPORTANT)
+
+Each theme card MUST:
+
+👉 look like the theme itself
+
+NOT:
+❌ just colors
+
+BUT:
+✅ preview UI
+
+Examples:
+	•	Ocean → waves visible
+	•	Forest → leaves visible
+	•	Floral → flowers visible
+
+⸻
+
+🎁 SPECIAL THEMES
+
+Automatically gifted on:
+	•	Christmas
+	•	Easter
+
+(no unlock required)
+
+⸻
+
+5. PROGRESS SCREEN (IMPROVED)
+
+TOP
+
+🔥 “X Day Streak” (large)
+
+⸻
+
+REMOVE:
+
+❌ success rate
+
+⸻
+
+ADD:
+
+📱 Screen Time
+
+“Screen time this week: Xh Xm”
+
+⸻
+
+THEME INTEGRATION
+
+Background MUST reflect theme:
+	•	floral → flowers
+	•	forest → leaves
+
+⸻
+
+FRIEND SECTION
+
+Show:
+	•	You vs Friend
+	•	live score
+	•	reward preview
+
+⸻
+
+6. REWARD SYSTEM (STRICT + FINAL)
+
+PATTERN (DO NOT CHANGE)
+	•	4 days → reward
+	•	7 days → milestone boost
+	•	14 days → reward
+	•	30 days → theme
+
+Repeat
+
+⸻
+
+7. TYPES OF REWARDS (EXACT)
+
+🎁 STANDARD REWARDS
+	•	Task Skip (skip 1 task)
+	•	Streak Shield (protect streak for 1 day)
+	•	Extra Unlock Time (temporary app unlock)
+
+⸻
+
+🚀 MILESTONE BOOSTS (VERY IMPORTANT)
+
+Special rewards at milestones:
+
+Examples:
+	•	“Streak Shield+”
+→ restores streak if missed once
+	•	“Double Progress”
+→ next task counts as 2
+	•	“Instant Unlock”
+→ unlock apps immediately for 1 day
+
+⸻
+
+🎨 THEMES
+	•	given as rewards
+	•	NOT unlocked separately
+
+⸻
+
+RULE:
+
+👉 rewards MUST alternate
+👉 NOT all same type
+
+⸻
+
+8. REWARDS SCREEN
+
+MUST INCLUDE:
+	•	Next reward (time only)
+	•	Upcoming rewards
+
+⸻
+
+NEW:
+
+👉 “Your Collection”
+	•	unlocked themes
+	•	boosts
+
+⸻
+
+9. SETTINGS (STRICT REQUIREMENT)
+
+MUST BE SEPARATE PAGE
+
+Accessible via:
+
+👉 button on last tab
+
+⸻
+
+CONTENT:
+
+Profile:
+	•	edit name
+	•	upload profile picture (FROM GALLERY allowed here)
+
+⸻
+
+Language:
+	•	multiple languages (not only 2)
+
+Include:
+	•	English
+	•	German
+	•		•	scalable system
+
+⸻
+
+Themes
+
+Rewards
+
+⸻
+
+10. PROFILE IMAGE
+
+MUST SUPPORT:
+	•	upload from gallery
+	•	display in UI
+
+⸻
+
+11. MICRO INTERACTIONS
+	•	task complete → animation
+	•	unlock → glow
+	•	progress → smooth animation
+
+⸻
+
+🚨 FINAL GOAL
+
+The app MUST feel like:
+	•	a real product
+	•	addictive (positive)
+	•	motivating
+	•	personal
