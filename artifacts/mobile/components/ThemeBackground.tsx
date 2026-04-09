@@ -220,127 +220,140 @@ function SummerBackground() {
     <View style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}>
       <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
 
-        {/* ── SUN — golden, clearly visible, top area ── */}
-        <Circle cx={SX} cy={SY} r={SR + 22} fill={SUN_G} opacity="0.35" />
-        <Circle cx={SX} cy={SY} r={SR + 10} fill={SUN_G} opacity="0.55" />
-        <Circle cx={SX} cy={SY} r={SR}      fill={SUN_Y} opacity="0.95" />
+        {/* ── SUN — pastel golden, moderate size, slightly off top ── */}
+        <Circle cx={SX} cy={SY} r={SR + 18} fill={SUN_G} opacity="0.28" />
+        <Circle cx={SX} cy={SY} r={SR + 8}  fill={SUN_G} opacity="0.45" />
+        <Circle cx={SX} cy={SY} r={SR}      fill={SUN_Y} opacity="0.82" />
         {rayAngles.map((angle, i) => {
           const rad = (angle * Math.PI) / 180;
-          const x1 = SX + Math.cos(rad) * (SR + 5);
-          const y1 = SY + Math.sin(rad) * (SR + 5);
-          const x2 = SX + Math.cos(rad) * (SR + 20);
-          const y2 = SY + Math.sin(rad) * (SR + 20);
+          const x1 = SX + Math.cos(rad) * (SR + 4);
+          const y1 = SY + Math.sin(rad) * (SR + 4);
+          const x2 = SX + Math.cos(rad) * (SR + 16);
+          const y2 = SY + Math.sin(rad) * (SR + 16);
           return <Path key={i} d={`M${x1} ${y1} L${x2} ${y2}`}
-            stroke={RAY_C} strokeWidth="3.5" strokeLinecap="round" opacity="0.85" />;
+            stroke={RAY_C} strokeWidth="2.8" strokeLinecap="round" opacity="0.65" />;
         })}
 
-        {/* ── BIRDS — tiny V shapes near sun ── */}
-        {([[SX - 70, SY - 28], [SX - 48, SY - 44], [SX - 22, SY - 54]] as [number,number][]).map(([bx, by], i) => (
-          <Path key={i} d={`M ${bx} ${by} Q ${bx+7} ${by-9} ${bx+14} ${by}`}
-            stroke={BIRD_C} strokeWidth="1.8" fill="none" strokeLinecap="round"
-            opacity={0.62 - i * 0.06} />
+        {/* ── BIRDS — very tiny, upper area ── */}
+        {([[SX-68, SY-32], [SX-48, SY-46], [SX-26, SY-54]] as [number,number][]).map(([bx,by],i) => (
+          <Path key={i} d={`M${bx} ${by} Q${bx+5} ${by-7} ${bx+10} ${by}`}
+            stroke={BIRD_C} strokeWidth="1.4" fill="none" strokeLinecap="round"
+            opacity={0.48 - i*0.05} />
         ))}
 
-        {/* ── PALM FRONDS — top-right corner ── */}
-        <G opacity="0.70">
-          <Path d={`M ${W} 0 Q ${W-20} 55 ${W-60} 115`}
-            stroke={PALM_C} strokeWidth="5" strokeLinecap="round" fill="none" />
-          <Path d={palmLeaf(W - 5, 18, W - 92, 52, -28)} fill={PALM_C} opacity="0.80" />
-          <Path d={palmLeaf(W - 5, 18, W - 100, 88, -18)} fill={PALM_C} opacity="0.72" />
-          <Path d={palmLeaf(W - 5, 18, W - 52, 108, -38)} fill={PALM_C} opacity="0.76" />
-          <Path d={palmLeaf(W - 5, 18, W - 28, 128, -42)} fill={PALM_C} opacity="0.65" />
-          <Path d={palmLeaf(W - 5, 18, W - 118, 56, -14)} fill={PALM_C} opacity="0.62" />
+        {/* ── PALM — top-right corner, thin botanical lines, bleeds off edge ── */}
+        <G opacity="0.42">
+          <Path d={`M ${W+5} -5 Q ${W-15} 50 ${W-55} 110`}
+            stroke={PALM_C} strokeWidth="3.5" strokeLinecap="round" fill="none" />
+          <Path d={`M ${W+2} 0 Q ${W-50} 14 ${W-90} 20`}
+            stroke={PALM_C} strokeWidth="2.5" strokeLinecap="round" fill="none" />
+          <Path d={`M ${W+2} 0 Q ${W-40} 35 ${W-75} 65`}
+            stroke={PALM_C} strokeWidth="2.5" strokeLinecap="round" fill="none" />
+          <Path d={`M ${W+2} 0 Q ${W-20} 48 ${W-22} 90`}
+            stroke={PALM_C} strokeWidth="2.0" strokeLinecap="round" fill="none" />
+          <Path d={`M ${W+2} 0 Q ${W-60} 28 ${W-100} 52`}
+            stroke={PALM_C} strokeWidth="2.0" strokeLinecap="round" fill="none" />
         </G>
 
-        {/* ── SUN HAT — upper-left, clearly visible ── */}
-        <G transform={`translate(40, 82)`} opacity="0.90">
-          <Ellipse cx="0" cy="0" rx="46" ry="12" fill={HAT_C} stroke={HAT_B} strokeWidth="1.5" />
-          <Path d="M -28 -2 Q -26 -42 0 -46 Q 26 -42 28 -2 Z"
-            fill={HAT_C} stroke={HAT_B} strokeWidth="1.5" />
-          <Path d="M -28 -8 Q 0 -16 28 -8"
-            stroke={HAT_R} strokeWidth="7" strokeLinecap="round" fill="none" opacity="0.90" />
+        {/* ── SUN HAT — upper-left, bleeds off left edge ── */}
+        <G transform={`translate(14, 80)`} opacity="0.62">
+          <Ellipse cx="0" cy="0" rx="46" ry="12" fill={HAT_C} stroke={HAT_B} strokeWidth="1.2" />
+          <Path d="M -28 -2 Q -26 -40 0 -44 Q 26 -40 28 -2 Z"
+            fill={HAT_C} stroke={HAT_B} strokeWidth="1.2" />
+          <Path d="M -28 -7 Q 0 -14 28 -7"
+            stroke={HAT_R} strokeWidth="5.5" strokeLinecap="round" fill="none" opacity="0.88" />
         </G>
 
-        {/* ── STARFISH — left side, 3 coral shapes ── */}
-        <Path d={starPath(18, H * 0.44, 13, 5.5)} fill={STAR_C} opacity="0.68" />
-        <Path d={starPath(28, H * 0.52, 10, 4.2)} fill={STAR_C} opacity="0.52" />
-        <Path d={starPath(14, H * 0.60, 12, 5.0)} fill={STAR_C} opacity="0.60" />
+        {/* ── STARFISH — left edge, small, low opacity ── */}
+        <Path d={starPath(12, H * 0.44, 11, 4.5)} fill={STAR_C} opacity="0.50" />
+        <Path d={starPath(22, H * 0.52,  9, 3.6)} fill={STAR_C} opacity="0.38" />
+        <Path d={starPath(10, H * 0.59, 10, 4.0)} fill={STAR_C} opacity="0.44" />
 
-        {/* ── DRINK GLASS — right edge, big + visible, with ice ── */}
-        <G transform={`translate(${W - 20}, ${H * 0.38})`} opacity="0.80">
-          <Path d="M -16 -65 L -12 40 L 10 40 L 14 -65 Z"
-            fill={GLASS_C} opacity="0.40" />
-          <Path d="M -16 -65 L -12 40 L 10 40 L 14 -65 Z"
-            stroke={WAVE_D} strokeWidth="1.8" fill="none" opacity="0.92" />
-          <Rect x="-12" y="-46" width="12" height="11" rx="2" fill="#E0F4FF" opacity="0.88" />
-          <Rect x=" 1"  y="-52" width="11" height="13" rx="2" fill="#E0F4FF" opacity="0.80" />
-          <Rect x="-12" y="-26" width="11" height="10" rx="2" fill="#E0F4FF" opacity="0.72" />
-          <Rect x=" 0"  y="-23" width="10" height="9"  rx="2" fill="#E0F4FF" opacity="0.65" />
-          <Path d="M -12 8 Q -1 14 10 8 L 10 40 L -12 40 Z" fill={GLASS_C} opacity="0.55" />
-          <Circle cx="0" cy="-68" r="9"  fill={LEM_Y} />
-          <Circle cx="0" cy="-68" r="7"  fill={LEM_L} />
+        {/* ── DRINK GLASS — right edge, partially off-screen, sketch style ── */}
+        <G transform={`translate(${W + 4}, ${H * 0.36})`} opacity="0.52">
+          <Path d="M -20 -62 L -16 38 L 6 38 L 10 -62 Z"
+            fill={GLASS_C} opacity="0.35" />
+          <Path d="M -20 -62 L -16 38 L 6 38 L 10 -62 Z"
+            stroke={WAVE_D} strokeWidth="1.5" fill="none" opacity="0.88" />
+          <Rect x="-15" y="-42" width="11" height="10" rx="2" fill="#D8EFFF" opacity="0.80" />
+          <Rect x=" -2" y="-48" width="10" height="12" rx="2" fill="#D8EFFF" opacity="0.72" />
+          <Rect x="-15" y="-24" width="10" height="9"  rx="2" fill="#D8EFFF" opacity="0.65" />
+          <Path d="M -16 6 Q -5 12 6 6 L 6 38 L -16 38 Z" fill={GLASS_C} opacity="0.50" />
+          <Circle cx="-5" cy="-65" r="8"  fill={LEM_Y} opacity="0.90" />
+          <Circle cx="-5" cy="-65" r="6"  fill={LEM_L} opacity="0.92" />
           {[0,60,120,180,240,300].map((a, i) => {
             const rad2 = (a * Math.PI) / 180;
-            return <Path key={i} d={`M0 -68 L${Math.cos(rad2)*7} ${-68+Math.sin(rad2)*7}`}
-              stroke="#C8A018" strokeWidth="0.9" opacity="0.72" />;
+            return <Path key={i} d={`M-5 -65 L${-5+Math.cos(rad2)*6} ${-65+Math.sin(rad2)*6}`}
+              stroke="#C8A018" strokeWidth="0.8" opacity="0.65" />;
           })}
-          <Path d="M 7 40 L 12 -90" stroke={STRAW_P} strokeWidth="3" strokeLinecap="round" opacity="0.88" />
+          <Path d="M 4 38 L 10 -88" stroke={STRAW_P} strokeWidth="2.5" strokeLinecap="round" opacity="0.80" />
         </G>
 
-        {/* ── CORAL SQUIGGLE — decorative middle ── */}
+        {/* ── BOTANICAL LEAF — bottom-left, outline only, subtle ── */}
+        <G transform={`translate(-8, ${H * 0.68})`} opacity="0.42">
+          <Path d="M 20 60 Q 18 30 32 0"  stroke={PALM_C} strokeWidth="1.4" fill="none" strokeLinecap="round" />
+          <Path d="M 20 60 Q 38 38 50 14" stroke={PALM_C} strokeWidth="1.4" fill="none" strokeLinecap="round" />
+          <Path d="M 20 60 Q 8 40 10 16"  stroke={PALM_C} strokeWidth="1.2" fill="none" strokeLinecap="round" />
+          {/* Leaf shapes */}
+          <Path d={palmLeaf(32, 0, 48, -18, 12)}  fill="none" stroke={PALM_C} strokeWidth="1.0" opacity="0.80" />
+          <Path d={palmLeaf(50, 14, 64, -2, 10)}  fill="none" stroke={PALM_C} strokeWidth="1.0" opacity="0.72" />
+          <Path d={palmLeaf(10, 16, 26, 2, -10)}  fill="none" stroke={PALM_C} strokeWidth="1.0" opacity="0.65" />
+        </G>
+
+        {/* ── CORAL SQUIGGLE — thin, elegant, between sections ── */}
         <Path
-          d={`M ${W*0.28} ${H*0.608}
-              Q ${W*0.34} ${H*0.588} ${W*0.40} ${H*0.608}
-              Q ${W*0.46} ${H*0.628} ${W*0.52} ${H*0.608}
-              Q ${W*0.58} ${H*0.588} ${W*0.63} ${H*0.608}`}
-          stroke={CORAL} strokeWidth="3.2" fill="none" strokeLinecap="round" opacity="0.75" />
+          d={`M ${W*0.30} ${H*0.605}
+              Q ${W*0.36} ${H*0.588} ${W*0.42} ${H*0.605}
+              Q ${W*0.48} ${H*0.622} ${W*0.54} ${H*0.605}
+              Q ${W*0.60} ${H*0.588} ${W*0.65} ${H*0.605}`}
+          stroke={CORAL} strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.55" />
 
-        {/* ── BLUE WAVE SCENE — bottom ── */}
-        <Path d={`M 0 ${waveTop + 10}
-          Q ${W*0.13} ${waveTop - 14} ${W*0.28} ${waveTop + 10}
-          Q ${W*0.44} ${waveTop + 34} ${W*0.62} ${waveTop + 10}
-          Q ${W*0.78} ${waveTop - 12} ${W} ${waveTop + 10}
+        {/* ── BLUE WAVE — bottom, fills softly ── */}
+        <Path d={`M 0 ${waveTop + 8}
+          Q ${W*0.14} ${waveTop - 16} ${W*0.30} ${waveTop + 8}
+          Q ${W*0.46} ${waveTop + 32} ${W*0.64} ${waveTop + 8}
+          Q ${W*0.80} ${waveTop - 14} ${W} ${waveTop + 8}
           L ${W} ${H} L 0 ${H} Z`}
-          fill={WAVE_C} opacity="0.58" />
-        <Path d={`M 0 ${waveTop + 24}
-          Q ${W*0.19} ${waveTop + 4} ${W*0.38} ${waveTop + 24}
-          Q ${W*0.58} ${waveTop + 44} ${W*0.78} ${waveTop + 24}
-          Q ${W*0.90} ${waveTop + 12} ${W} ${waveTop + 24}
+          fill={WAVE_C} opacity="0.52" />
+        <Path d={`M 0 ${waveTop + 22}
+          Q ${W*0.20} ${waveTop + 2} ${W*0.40} ${waveTop + 22}
+          Q ${W*0.60} ${waveTop + 42} ${W*0.80} ${waveTop + 22}
+          Q ${W*0.92} ${waveTop + 10} ${W} ${waveTop + 22}
           L ${W} ${H} L 0 ${H} Z`}
-          fill={WAVE_C} opacity="0.42" />
-        <Path d={`M 0 ${waveTop + 10}
-          Q ${W*0.13} ${waveTop - 14} ${W*0.28} ${waveTop + 10}
-          Q ${W*0.44} ${waveTop + 34} ${W*0.62} ${waveTop + 10}
-          Q ${W*0.78} ${waveTop - 12} ${W} ${waveTop + 10}`}
-          stroke={WAVE_D} strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.72" />
+          fill={WAVE_C} opacity="0.38" />
+        <Path d={`M 0 ${waveTop + 8}
+          Q ${W*0.14} ${waveTop - 16} ${W*0.30} ${waveTop + 8}
+          Q ${W*0.46} ${waveTop + 32} ${W*0.64} ${waveTop + 8}
+          Q ${W*0.80} ${waveTop - 14} ${W} ${waveTop + 8}`}
+          stroke={WAVE_D} strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.65" />
 
-        {/* ── SEASHELL — bottom-left wave area ── */}
-        <G transform={`translate(26, ${waveTop + 48})`} opacity="0.75">
-          <Path d="M 0 10 Q 21 2 23 -14 Q 25 -30 12 -38 Q 0 -44 -12 -38 Q -25 -30 -23 -14 Q -21 2 0 10 Z"
-            fill="none" stroke={SHELL_C} strokeWidth="2.0" />
-          <Path d="M 0 10 Q 0 -16 0 -38"    stroke={SHELL_C} strokeWidth="1.3" fill="none" opacity="0.82" />
-          <Path d="M 0 10 Q 10 -10 12 -28"  stroke={SHELL_C} strokeWidth="1.1" fill="none" opacity="0.68" />
-          <Path d="M 0 10 Q -10 -10 -12 -28" stroke={SHELL_C} strokeWidth="1.1" fill="none" opacity="0.68" />
-          <Path d="M 0 10 Q 18 -4 18 -22"   stroke={SHELL_C} strokeWidth="1.0" fill="none" opacity="0.55" />
-          <Path d="M 0 10 Q -18 -4 -18 -22" stroke={SHELL_C} strokeWidth="1.0" fill="none" opacity="0.55" />
+        {/* ── SEASHELL — wave area, outline only ── */}
+        <G transform={`translate(24, ${waveTop + 46})`} opacity="0.65">
+          <Path d="M 0 10 Q 20 2 22 -12 Q 24 -28 12 -36 Q 0 -42 -12 -36 Q -24 -28 -22 -12 Q -20 2 0 10 Z"
+            fill="none" stroke={SHELL_C} strokeWidth="1.6" />
+          <Path d="M 0 10 Q 0 -14 0 -36"    stroke={SHELL_C} strokeWidth="1.0" fill="none" opacity="0.75" />
+          <Path d="M 0 10 Q 10 -8 12 -26"   stroke={SHELL_C} strokeWidth="0.9" fill="none" opacity="0.62" />
+          <Path d="M 0 10 Q -10 -8 -12 -26" stroke={SHELL_C} strokeWidth="0.9" fill="none" opacity="0.62" />
+          <Path d="M 0 10 Q 18 -2 18 -20"   stroke={SHELL_C} strokeWidth="0.8" fill="none" opacity="0.48" />
+          <Path d="M 0 10 Q -18 -2 -18 -20" stroke={SHELL_C} strokeWidth="0.8" fill="none" opacity="0.48" />
         </G>
 
-        {/* ── LEMON SLICE — center wave area ── */}
-        <G transform={`translate(${W*0.50}, ${waveTop + 54})`} opacity="0.82">
-          <Circle cx="0" cy="0" r="15" fill={LEM_Y} />
-          <Circle cx="0" cy="0" r="12" fill={LEM_L} />
+        {/* ── LEMON — wave area center, small ── */}
+        <G transform={`translate(${W*0.50}, ${waveTop + 52})`} opacity="0.75">
+          <Circle cx="0" cy="0" r="13" fill={LEM_Y} />
+          <Circle cx="0" cy="0" r="10" fill={LEM_L} />
           {[0,60,120,180,240,300].map((a, i) => {
             const rad2 = (a * Math.PI) / 180;
-            return <Path key={i} d={`M0 0 L${Math.cos(rad2)*12} ${Math.sin(rad2)*12}`}
-              stroke="#C8A018" strokeWidth="1.0" opacity="0.78" />;
+            return <Path key={i} d={`M0 0 L${Math.cos(rad2)*10} ${Math.sin(rad2)*10}`}
+              stroke="#C8A018" strokeWidth="0.9" opacity="0.70" />;
           })}
-          <Circle cx="0" cy="0" r="2.5" fill="#C8A018" opacity="0.88" />
+          <Circle cx="0" cy="0" r="2" fill="#C8A018" opacity="0.80" />
         </G>
 
         {/* ── STRAWS — wave area ── */}
-        <G transform={`translate(${W*0.55}, ${waveTop + 22})`} opacity="0.75">
-          <Path d="M -4 52 L -6 -28" stroke={WAVE_D}  strokeWidth="2.2" strokeLinecap="round" fill="none" />
-          <Path d="M  2 52 L  4 -28" stroke={STRAW_P} strokeWidth="2.2" strokeLinecap="round" fill="none" />
+        <G transform={`translate(${W*0.56}, ${waveTop + 20})`} opacity="0.65">
+          <Path d="M -3 50 L -5 -28" stroke={WAVE_D}  strokeWidth="1.8" strokeLinecap="round" fill="none" />
+          <Path d="M  3 50 L  5 -28" stroke={STRAW_P} strokeWidth="1.8" strokeLinecap="round" fill="none" />
         </G>
 
       </Svg>

@@ -276,79 +276,82 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
           <>
             <Rect x="0" y="0" width="300" height="120" fill="#FAF3E0" opacity="0.85" />
 
-            {/* Sun — golden, visible, top-center-right */}
-            <SvgCircle cx="195" cy="22" r="22" fill="#FAE080" opacity="0.50" />
-            <SvgCircle cx="195" cy="22" r="14" fill="#FAE080" opacity="0.70" />
-            <SvgCircle cx="195" cy="22" r="10" fill="#F5C518" opacity="0.95" />
-            {[0,30,60,90,120,150,180,210,240,270,300,330].map((a, i) => {
+            {/* Sun — pastel, moderate, top area */}
+            <SvgCircle cx="195" cy="14" r="20" fill="#FAE080" opacity="0.32" />
+            <SvgCircle cx="195" cy="14" r="13" fill="#FAE080" opacity="0.48" />
+            <SvgCircle cx="195" cy="14" r="9"  fill="#F5C518" opacity="0.80" />
+            {[0,30,60,90,120,150,180,210,240,270,300,330].map((a,i) => {
               const rad = (a * Math.PI) / 180;
               return <Path key={i}
-                d={`M ${195 + Math.cos(rad)*14} ${22 + Math.sin(rad)*14} L ${195 + Math.cos(rad)*22} ${22 + Math.sin(rad)*22}`}
-                stroke="#E8B010" strokeWidth="2.5" strokeLinecap="round" opacity="0.82" />;
+                d={`M ${195+Math.cos(rad)*12} ${14+Math.sin(rad)*12} L ${195+Math.cos(rad)*18} ${14+Math.sin(rad)*18}`}
+                stroke="#E8B010" strokeWidth="2.0" strokeLinecap="round" opacity="0.60" />;
             })}
 
-            {/* Birds */}
-            {([[155, 8],[170, 3],[183, 8]] as [number,number][]).map(([bx,by],i) => (
-              <Path key={i} d={`M${bx} ${by} Q${bx+4} ${by-5} ${bx+8} ${by}`}
-                stroke="#9A9080" strokeWidth="1.4" fill="none" strokeLinecap="round" opacity={0.55 - i*0.05} />
+            {/* Birds — tiny */}
+            {([[158, 5],[170, 1],[181, 5]] as [number,number][]).map(([bx,by],i) => (
+              <Path key={i} d={`M${bx} ${by} Q${bx+3} ${by-4} ${bx+7} ${by}`}
+                stroke="#9A9080" strokeWidth="1.1" fill="none" strokeLinecap="round" opacity={0.45-i*0.05} />
             ))}
 
-            {/* Palm fronds — top-right */}
-            <Path d="M 300 0 Q 285 30 268 60" stroke="#7AAB5A" strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.68" />
-            <Path d="M 298 4 Q 270 18 248 28" fill="#7AAB5A" opacity="0.72" stroke="none" />
-            <Path d="M 298 4 Q 278 36 268 60" fill="#7AAB5A" opacity="0.65" stroke="none" />
-            <Path d="M 298 4 Q 285 14 280 38" fill="#7AAB5A" opacity="0.70" stroke="none" />
+            {/* Palm — thin lines, top-right, bleeds off */}
+            <Path d="M 305 -2 Q 290 22 272 52" stroke="#7AAB5A" strokeWidth="2.8" strokeLinecap="round" fill="none" opacity="0.42" />
+            <Path d="M 303 0 Q 278 10 256 16"  stroke="#7AAB5A" strokeWidth="2.0" strokeLinecap="round" fill="none" opacity="0.38" />
+            <Path d="M 303 0 Q 284 24 270 46"  stroke="#7AAB5A" strokeWidth="2.0" strokeLinecap="round" fill="none" opacity="0.36" />
+            <Path d="M 303 0 Q 290 30 284 54"  stroke="#7AAB5A" strokeWidth="1.6" strokeLinecap="round" fill="none" opacity="0.32" />
 
-            {/* Hat — upper-left */}
-            <Ellipse cx="26" cy="50" rx="28" ry="8" fill="#F0DDB0" stroke="#C8A860" strokeWidth="1.0" opacity="0.90" />
-            <Path d="M 0 50 Q 2 26 26 22 Q 50 26 52 50 Z" fill="#F0DDB0" stroke="#C8A860" strokeWidth="1.0" opacity="0.90" />
-            <Path d="M 0 45 Q 26 37 52 45" stroke="#F4909A" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.88" />
+            {/* Hat — upper-left, bleeds off left */}
+            <Ellipse cx="10" cy="48" rx="28" ry="8" fill="#F0DDB0" stroke="#C8A860" strokeWidth="1.0" opacity="0.62" />
+            <Path d="M -14 48 Q -12 26 10 22 Q 32 26 34 48 Z" fill="#F0DDB0" stroke="#C8A860" strokeWidth="1.0" opacity="0.62" />
+            <Path d="M -14 43 Q 10 36 34 43" stroke="#F4909A" strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.58" />
 
-            {/* Starfish — left side */}
-            {([[10, 68, 9, 3.8],[18, 82, 7, 3.0]] as [number,number,number,number][]).map(([sx,sy,or2,ir2],i) => {
+            {/* Starfish — left edge, small */}
+            {([[8, 66, 8, 3.2],[15, 78, 6, 2.5]] as [number,number,number,number][]).map(([sx,sy,or2,ir2],i) => {
               const pts: string[] = [];
               for(let j=0;j<10;j++){const ang=((j*36)-90)*(Math.PI/180);const r=j%2===0?or2:ir2;pts.push(`${sx+Math.cos(ang)*r} ${sy+Math.sin(ang)*r}`);}
-              return <Path key={i} d={`M ${pts.join(' L ')} Z`} fill="#F4956A" opacity={[0.68, 0.52][i]} />;
+              return <Path key={i} d={`M ${pts.join(' L ')} Z`} fill="#F4956A" opacity={[0.50, 0.38][i]} />;
             })}
 
-            {/* Drink glass — right edge */}
-            <Path d="M 285 30 L 282 108 L 298 108 L 295 30 Z" fill="#C8E8F4" opacity="0.38" />
-            <Path d="M 285 30 L 282 108 L 298 108 L 295 30 Z" stroke="#90C8E4" strokeWidth="1.4" fill="none" opacity="0.88" />
-            <Rect x="283" y="48" width="9" height="8" rx="1.5" fill="#E0F4FF" opacity="0.85" />
-            <Rect x="289" y="44" width="8" height="10" rx="1.5" fill="#E0F4FF" opacity="0.78" />
-            <Path d="M 296 108 L 299 22" stroke="#F4A0A8" strokeWidth="2.2" strokeLinecap="round" opacity="0.85" />
+            {/* Drink glass — right edge, partially off, sketch */}
+            <Path d="M 293 28 L 290 108 L 306 108 L 303 28 Z" fill="#C8E8F4" opacity="0.30" />
+            <Path d="M 293 28 L 290 108 L 306 108 L 303 28 Z" stroke="#90C8E4" strokeWidth="1.2" fill="none" opacity="0.75" />
+            <Rect x="291" y="46" width="8" height="7" rx="1.5" fill="#D8EFFF" opacity="0.75" />
+            <Rect x="297" y="42" width="7" height="9" rx="1.5" fill="#D8EFFF" opacity="0.68" />
+            <Path d="M 303 108 L 307 18" stroke="#F4A0A8" strokeWidth="2.0" strokeLinecap="round" opacity="0.72" />
 
-            {/* Coral squiggle */}
-            <Path d="M 90 73 Q 102 67 114 73 Q 126 79 138 73 Q 150 67 162 73"
-              stroke="#E87878" strokeWidth="2.8" fill="none" strokeLinecap="round" opacity="0.72" />
+            {/* Botanical leaf — lower-left */}
+            <Path d="M 0 92 Q 6 74 16 58"  stroke="#7AAB5A" strokeWidth="1.2" fill="none" strokeLinecap="round" opacity="0.42" />
+            <Path d="M 0 92 Q 14 80 24 68" stroke="#7AAB5A" strokeWidth="1.2" fill="none" strokeLinecap="round" opacity="0.38" />
+            <Path d="M 0 92 Q -2 76 2 60"  stroke="#7AAB5A" strokeWidth="1.0" fill="none" strokeLinecap="round" opacity="0.35" />
+
+            {/* Coral squiggle — thin */}
+            <Path d="M 90 71 Q 101 65 112 71 Q 123 77 134 71 Q 145 65 156 71"
+              stroke="#E87878" strokeWidth="2.0" fill="none" strokeLinecap="round" opacity="0.52" />
 
             {/* Wave — fills bottom */}
-            <Path d="M 0 88 Q 38 76 75 88 Q 113 100 150 88 Q 188 76 225 88 Q 263 100 300 88 L 300 120 L 0 120 Z"
-              fill="#B8DFF0" opacity="0.55" />
-            <Path d="M 0 96 Q 45 84 90 96 Q 135 108 180 96 Q 225 84 270 96 Q 285 100 300 96 L 300 120 L 0 120 Z"
-              fill="#B8DFF0" opacity="0.40" />
-            <Path d="M 0 88 Q 38 76 75 88 Q 113 100 150 88 Q 188 76 225 88 Q 263 100 300 88"
-              stroke="#90C8E4" strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.70" />
+            <Path d="M 0 86 Q 40 74 80 86 Q 120 98 160 86 Q 200 74 240 86 Q 270 94 300 86 L 300 120 L 0 120 Z"
+              fill="#B8DFF0" opacity="0.50" />
+            <Path d="M 0 94 Q 45 82 90 94 Q 135 106 180 94 Q 220 82 265 94 L 300 94 L 300 120 L 0 120 Z"
+              fill="#B8DFF0" opacity="0.36" />
+            <Path d="M 0 86 Q 40 74 80 86 Q 120 98 160 86 Q 200 74 240 86 Q 270 94 300 86"
+              stroke="#90C8E4" strokeWidth="1.5" fill="none" strokeLinecap="round" opacity="0.62" />
 
-            {/* Seashell — wave area left */}
-            <Path d="M 28 118 Q 40 112 42 104 Q 44 96 36 92 Q 28 88 20 92 Q 12 96 14 104 Q 16 112 28 118 Z"
-              fill="none" stroke="#7EC8E8" strokeWidth="1.5" opacity="0.75" />
-            <Path d="M 28 118 Q 28 102 28 92" stroke="#7EC8E8" strokeWidth="1.0" fill="none" opacity="0.68" />
-            <Path d="M 28 118 Q 36 106 36 96" stroke="#7EC8E8" strokeWidth="0.9" fill="none" opacity="0.55" />
-            <Path d="M 28 118 Q 20 106 20 96" stroke="#7EC8E8" strokeWidth="0.9" fill="none" opacity="0.55" />
+            {/* Seashell — wave left */}
+            <Path d="M 22 116 Q 32 110 34 102 Q 36 94 28 90 Q 22 88 16 92 Q 10 96 12 104 Q 14 112 22 116 Z"
+              fill="none" stroke="#7EC8E8" strokeWidth="1.3" opacity="0.65" />
+            <Path d="M 22 116 Q 22 100 22 90" stroke="#7EC8E8" strokeWidth="0.9" fill="none" opacity="0.58" />
 
-            {/* Lemon — wave area center */}
-            <SvgCircle cx="160" cy="110" r="9" fill="#F5D050" opacity="0.85" />
-            <SvgCircle cx="160" cy="110" r="7" fill="#F8E870" opacity="0.90" />
+            {/* Lemon — small */}
+            <SvgCircle cx="158" cy="108" r="8" fill="#F5D050" opacity="0.78" />
+            <SvgCircle cx="158" cy="108" r="6" fill="#F8E870" opacity="0.82" />
             {[0,60,120,180,240,300].map((a,i) => {
               const rad = (a * Math.PI) / 180;
-              return <Path key={i} d={`M 160 110 L ${160+Math.cos(rad)*7} ${110+Math.sin(rad)*7}`}
-                stroke="#C8A018" strokeWidth="0.8" opacity="0.72" />;
+              return <Path key={i} d={`M 158 108 L ${158+Math.cos(rad)*6} ${108+Math.sin(rad)*6}`}
+                stroke="#C8A018" strokeWidth="0.7" opacity="0.65" />;
             })}
 
             {/* Straws */}
-            <Path d="M 172 120 L 170 90" stroke="#90C8E4" strokeWidth="1.8" strokeLinecap="round" opacity="0.70" />
-            <Path d="M 177 120 L 180 90" stroke="#F4A0A8" strokeWidth="1.8" strokeLinecap="round" opacity="0.70" />
+            <Path d="M 170 120 L 168 90" stroke="#90C8E4" strokeWidth="1.5" strokeLinecap="round" opacity="0.62" />
+            <Path d="M 175 120 L 178 90" stroke="#F4A0A8" strokeWidth="1.5" strokeLinecap="round" opacity="0.62" />
           </>
         );
       })();
