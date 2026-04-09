@@ -143,7 +143,7 @@ function FriendRow({ friend, myStreak, onRemove }: { friend: Friend; myStreak: n
 export default function StatsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { streak, history, tasks, friends, rewards, addFriend, removeFriend, totalTasksEver } = useAppContext();
+  const { streak, history, tasks, friends, scheduledRewards, addFriend, removeFriend, totalTasksEver } = useAppContext();
   const [showAddFriend, setShowAddFriend] = useState(false);
   const [friendName, setFriendName] = useState("");
   const [friendStreak, setFriendStreak] = useState("");
@@ -162,8 +162,8 @@ export default function StatsScreen() {
   const completedToday = tasks.filter((t) => t.completed).length;
   const successRate = history.length === 0 ? 0 : Math.round((history.filter((d) => d.unlocked).length / history.length) * 100);
 
-  const nextReward = rewards.find((r) => !r.claimed);
-  const daysToNextReward = nextReward ? nextReward.streakRequired - streak : null;
+  const nextReward = scheduledRewards.find((r) => !r.claimed);
+  const daysToNextReward = nextReward ? nextReward.day - streak : null;
 
   const leaderboard = [
     { id: "me", name: "You", streak, avatar: "🏆", isMe: true },
