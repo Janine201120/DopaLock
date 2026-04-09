@@ -386,8 +386,8 @@ export default function TasksScreen() {
 
       {appLockedDueToNoPlan && (
         <EveningGate
-          onPlanNow={() => setShowAddTask(true)}
-          tasksCount={tasks.length}
+          onPlanNow={() => setShowPlanTomorrow(true)}
+          tasksCount={tomorrowTasks.length}
         />
       )}
     </View>

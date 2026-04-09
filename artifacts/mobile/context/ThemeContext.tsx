@@ -17,13 +17,10 @@ const ThemeContext = createContext<ThemeContextType | null>(null);
 const THEME_KEY = "@focuslock:theme";
 const UNLOCKED_THEMES_KEY = "@focuslock:unlocked_themes";
 
-const BASE_THEMES: ThemeName[] = [
-  "default", "floral", "forest", "fruit", "cleangirl",
-  "soft", "minimal", "autumn", "summer", "christmas",
-];
+const BASE_THEMES: ThemeName[] = ["default"];
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [themeName, setThemeName] = useState<ThemeName>("floral");
+  const [themeName, setThemeName] = useState<ThemeName>("default");
   const [unlockedThemes, setUnlockedThemesState] = useState<ThemeName[]>(BASE_THEMES);
   const [isLoaded, setIsLoaded] = useState(false);
 
@@ -52,10 +49,10 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const setUnlockedThemes = async (themes: ThemeName[]) => {
     setUnlockedThemesState(themes);
     await AsyncStorage.setItem(UNLOCKED_THEMES_KEY, JSON.stringify(themes));
-    // If current theme was just locked, fallback to floral
+    // If current theme was just locked, fallback to default (Classic)
     if (!themes.includes(themeName)) {
-      setThemeName("floral");
-      await AsyncStorage.setItem(THEME_KEY, "floral");
+      setThemeName("default");
+      await AsyncStorage.setItem(THEME_KEY, "default");
     }
   };
 

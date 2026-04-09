@@ -30,21 +30,22 @@ type ThemeInfo = {
   name: string;
   emoji: string;
   description: string;
+  lockedDesc: string;
   unlockDay: number;
   preview: [string, string, string];
 };
 
 const ALL_THEMES: ThemeInfo[] = [
-  { id: "floral",    name: "Soft & Floral", emoji: "🌸", description: "Warm beige & lavender",    unlockDay: 0,  preview: ["#9b8ec4", "#7ab89c", "#f7f2ec"] },
-  { id: "forest",    name: "Black Forest",  emoji: "🌲", description: "Deep dark forest vibes",   unlockDay: 0,  preview: ["#3E7A5E", "#4E6F58", "#1E2F23"] },
-  { id: "default",   name: "Spring",        emoji: "🌷", description: "Fresh pastels & bloom",    unlockDay: 0,  preview: ["#16a34a", "#86efac", "#f0fdf4"] },
-  { id: "fruit",     name: "Fruity",        emoji: "🍓", description: "Bold fruity & fresh",      unlockDay: 0,  preview: ["#dc2626", "#fb7185", "#fff1f2"] },
-  { id: "cleangirl", name: "Clean Girl",    emoji: "✨", description: "Soft cream & gold doodles", unlockDay: 0,  preview: ["#b45309", "#fbbf24", "#fefce8"] },
-  { id: "soft",      name: "Space",         emoji: "🌌", description: "Deep galaxy aesthetic",    unlockDay: 0,  preview: ["#8b5cf6", "#c4b5fd", "#0f0520"] },
-  { id: "minimal",   name: "Minimal Dark",  emoji: "🌑", description: "Sleek & focused",          unlockDay: 0,  preview: ["#e4e4e7", "#71717a", "#09090b"] },
-  { id: "autumn",    name: "Autumn",        emoji: "🍂", description: "Warm amber & brown",       unlockDay: 0,  preview: ["#d97706", "#fbbf24", "#fffbeb"] },
-  { id: "summer",    name: "Summer",        emoji: "☀️", description: "Sun-kissed yellow",        unlockDay: 0,  preview: ["#ca8a04", "#fbbf24", "#fffbeb"] },
-  { id: "christmas", name: "Winter",        emoji: "❄️", description: "Frosty ice & snowflakes",  unlockDay: 0,  preview: ["#4a80c0", "#a8ccf0", "#f0f7ff"] },
+  { id: "default",   name: "Classic",       emoji: "🌷", description: "Fresh pastels & bloom",     lockedDesc: "Always available",            unlockDay: 0,   preview: ["#16a34a", "#86efac", "#f0fdf4"] },
+  { id: "floral",    name: "Soft & Floral", emoji: "🌸", description: "Warm beige & lavender",     lockedDesc: "Complete Day 1 to unlock",    unlockDay: 1,   preview: ["#9b8ec4", "#7ab89c", "#f7f2ec"] },
+  { id: "forest",    name: "Black Forest",  emoji: "🌲", description: "Deep dark forest vibes",    lockedDesc: "Complete Day 1 to unlock",    unlockDay: 1,   preview: ["#3E7A5E", "#4E6F58", "#1E2F23"] },
+  { id: "fruit",     name: "Fruity",        emoji: "🍓", description: "Bold fruity & fresh",       lockedDesc: "Earn as a reward to unlock",  unlockDay: 999, preview: ["#dc2626", "#fb7185", "#fff1f2"] },
+  { id: "cleangirl", name: "Clean Girl",    emoji: "✨", description: "Soft cream & gold doodles", lockedDesc: "Earn as a reward to unlock",  unlockDay: 999, preview: ["#b45309", "#fbbf24", "#fefce8"] },
+  { id: "soft",      name: "Space",         emoji: "🌌", description: "Deep galaxy aesthetic",     lockedDesc: "Earn as a reward to unlock",  unlockDay: 999, preview: ["#8b5cf6", "#c4b5fd", "#0f0520"] },
+  { id: "minimal",   name: "Minimal Dark",  emoji: "🌑", description: "Sleek & focused",           lockedDesc: "Earn as a reward to unlock",  unlockDay: 999, preview: ["#e4e4e7", "#71717a", "#09090b"] },
+  { id: "autumn",    name: "Autumn",        emoji: "🍂", description: "Warm amber & brown",        lockedDesc: "Earn as a reward to unlock",  unlockDay: 999, preview: ["#d97706", "#fbbf24", "#fffbeb"] },
+  { id: "summer",    name: "Summer",        emoji: "☀️", description: "Sun-kissed yellow",         lockedDesc: "Earn as a reward to unlock",  unlockDay: 999, preview: ["#ca8a04", "#fbbf24", "#fffbeb"] },
+  { id: "christmas", name: "Winter",        emoji: "❄️", description: "Frosty ice & snowflakes",   lockedDesc: "Earn as a reward to unlock",  unlockDay: 999, preview: ["#4a80c0", "#a8ccf0", "#f0f7ff"] },
 ];
 
 const BOOST_INFO: Record<BoostType, { name: string; emoji: string; description: string; color: string }> = {
@@ -1695,7 +1696,7 @@ export default function RewardsScreen() {
 
                 <Text style={styles.themeName}>{themeInfo.name}</Text>
                 <Text style={styles.themeDesc}>
-                  {isUnlocked ? themeInfo.description : "Earn as a reward to unlock"}
+                  {isUnlocked ? themeInfo.description : themeInfo.lockedDesc}
                 </Text>
               </TouchableOpacity>
             );

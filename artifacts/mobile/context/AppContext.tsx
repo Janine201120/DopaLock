@@ -622,13 +622,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           await AsyncStorage.setItem(STORAGE_KEYS.SCHEDULED_REWARDS, JSON.stringify(parsedRewards));
       }
 
-      // Unlock themes based on streak milestones
-      const themeUnlocks: ThemeName[] = ["default", "floral", "forest"];
-      for (const [theme, days] of Object.entries(THEME_UNLOCK_DAYS) as [ThemeName, number][]) {
-        if (!themeUnlocks.includes(theme) && finalStreak >= days) themeUnlocks.push(theme);
+      // Theme progression:
+      // - Classic (default): always unlocked
+      // - Flower (floral) + Forest: unlocked after first day completion (streak >= 1)
+      // - All others: reward-only or seasonal gifts
+      const themeUnlocks: ThemeName[] = ["default"];
+      if (finalStreak >= 1) {
+        themeUnlocks.push("floral", "forest");
       }
 
-      // Auto-gift seasonal themes based on current month
+      // Add themes unlocked through claimed rewards
+      for (const reward of parsedRewards) {
+        if (reward.claimed && reward.kind.type === "theme") {
+          const t = reward.kind.theme as ThemeName;
+          if (!themeUnlocks.includes(t)) themeUnlocks.push(t);
+        }
+      }
+
+      // Seasonal gift themes based on current month
       const now = new Date();
       const month = now.getMonth();
       const day = now.getDate();
