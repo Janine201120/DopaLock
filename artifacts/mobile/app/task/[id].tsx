@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import * as FileSystem from "expo-file-system";
 import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -21,6 +22,55 @@ import { useColors } from "@/hooks/useColors";
 
 type ValidationState = "idle" | "checking" | "accepted" | "rejected";
 
+const API_SERVER_BASE = process.env.EXPO_PUBLIC_DOMAIN
+  ? `https://${process.env.EXPO_PUBLIC_DOMAIN}:8080`
+  : "http://localhost:8080";
+
+async function uriToBase64(uri: string): Promise<{ base64: string; mimeType: string }> {
+  if (Platform.OS === "web") {
+    const response = await fetch(uri);
+    const blob = await response.blob();
+    const mimeType = blob.type || "image/jpeg";
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        const result = reader.result as string;
+        const base64 = result.split(",")[1] ?? "";
+        resolve({ base64, mimeType });
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(blob);
+    });
+  }
+
+  const base64 = await FileSystem.readAsStringAsync(uri, {
+    encoding: FileSystem.EncodingType.Base64,
+  });
+  const ext = uri.split(".").pop()?.toLowerCase() ?? "jpg";
+  const mimeType = ext === "png" ? "image/png" : ext === "webp" ? "image/webp" : "image/jpeg";
+  return { base64, mimeType };
+}
+
+async function validateTaskImage(
+  imageUri: string,
+  taskTitle: string,
+): Promise<{ valid: boolean; reason: string }> {
+  const { base64, mimeType } = await uriToBase64(imageUri);
+
+  const response = await fetch(`${API_SERVER_BASE}/api/validate-task`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ imageBase64: base64, mimeType, taskTitle }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Server error: ${response.status}`);
+  }
+
+  const data = (await response.json()) as { valid: boolean; reason: string };
+  return data;
+}
+
 export default function TaskDetailScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -29,6 +79,7 @@ export default function TaskDetailScreen() {
   const { tasks, completeTask } = useAppContext();
   const [photoUri, setPhotoUri] = useState<string | null>(null);
   const [validationState, setValidationState] = useState<ValidationState>("idle");
+  const [rejectionReason, setRejectionReason] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const pulseAnim = useRef(new Animated.Value(1)).current;
@@ -57,25 +108,17 @@ export default function TaskDetailScreen() {
     pulseAnim.setValue(1);
   };
 
-  const simulateImageValidation = (): Promise<boolean> => {
-    return new Promise((resolve) => {
-      // Simulate AI validation — 88% acceptance rate
-      setTimeout(() => {
-        resolve(Math.random() > 0.12);
-      }, 1800);
-    });
-  };
-
   const takePhoto = async () => {
     if (Platform.OS === "web") {
       const result = await ImagePicker.launchImageLibraryAsync({
         mediaTypes: ImagePicker.MediaTypeOptions.Images,
         allowsEditing: true,
-        quality: 0.8,
+        quality: 0.7,
       });
       if (!result.canceled && result.assets[0]) {
         setPhotoUri(result.assets[0].uri);
         setValidationState("idle");
+        setRejectionReason("");
         Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       }
       return;
@@ -90,12 +133,13 @@ export default function TaskDetailScreen() {
     const result = await ImagePicker.launchCameraAsync({
       allowsEditing: true,
       aspect: [4, 3],
-      quality: 0.8,
+      quality: 0.7,
     });
 
     if (!result.canceled && result.assets[0]) {
       setPhotoUri(result.assets[0].uri);
       setValidationState("idle");
+      setRejectionReason("");
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     }
   };
@@ -107,24 +151,34 @@ export default function TaskDetailScreen() {
     }
 
     setValidationState("checking");
+    setRejectionReason("");
     startPulse();
 
-    const accepted = await simulateImageValidation();
-    stopPulse();
+    try {
+      const result = await validateTaskImage(photoUri, task.title);
+      stopPulse();
 
-    if (!accepted) {
+      if (!result.valid) {
+        setValidationState("rejected");
+        setRejectionReason("This image does not match your task. Please try again.");
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        return;
+      }
+
+      setValidationState("accepted");
+      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setIsSubmitting(true);
+      completeTask(task.id, photoUri);
+      setTimeout(() => {
+        router.back();
+      }, 600);
+    } catch (err) {
+      stopPulse();
+      console.error("AI validation error:", err);
       setValidationState("rejected");
+      setRejectionReason("Validation service unavailable. Please check your connection and try again.");
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      return;
     }
-
-    setValidationState("accepted");
-    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    setIsSubmitting(true);
-    completeTask(task.id, photoUri);
-    setTimeout(() => {
-      router.back();
-    }, 600);
   };
 
   const webTopPad = Platform.OS === "web" ? 67 : 0;
@@ -269,7 +323,7 @@ export default function TaskDetailScreen() {
       marginBottom: 14,
       borderRadius: colors.radius,
       padding: 16,
-      alignItems: "center",
+      alignItems: "flex-start",
       gap: 8,
       flexDirection: "row",
     },
@@ -314,10 +368,10 @@ export default function TaskDetailScreen() {
 
   const validationMsg =
     validationState === "checking"
-      ? "Checking your photo..."
+      ? "AI is checking your photo..."
       : validationState === "accepted"
       ? "Photo verified! Great work! ✓"
-      : "This doesn't look like the task. Try again.";
+      : rejectionReason || "This image does not match your task. Please try again.";
 
   return (
     <View style={styles.container}>
@@ -365,7 +419,6 @@ export default function TaskDetailScreen() {
           )}
         </View>
 
-        {/* Validation feedback */}
         {validationState !== "idle" && (
           <Animated.View
             style={[
@@ -380,7 +433,6 @@ export default function TaskDetailScreen() {
           </Animated.View>
         )}
 
-        {/* Camera button */}
         {(!photoUri || validationState === "rejected") && (
           <TouchableOpacity style={styles.cameraBtn} onPress={takePhoto}>
             <Feather name="camera" size={20} color={colors.primaryForeground} />
@@ -396,7 +448,6 @@ export default function TaskDetailScreen() {
           </TouchableOpacity>
         )}
 
-        {/* Complete button — shown when photo is ready and not rejected */}
         {photoUri && validationState !== "rejected" && (
           <TouchableOpacity
             style={[
@@ -425,7 +476,7 @@ export default function TaskDetailScreen() {
               {validationState === "accepted"
                 ? "Completing..."
                 : validationState === "checking"
-                ? "Validating..."
+                ? "Validating with AI..."
                 : "Submit Photo ✓"}
             </Text>
           </TouchableOpacity>
