@@ -92,7 +92,7 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
     soft:      { h: "#1e0a3c", c1: "#1e1b4b", c2: "#3b1b8a", c3: "#1a0a40", c4: "#2d1069", ic: "#a78bfa", tx: "#c4b5fd", nb: "#0f0520", ni: "#8b5cf6", lc: "#7c5cbf", dark: true  },
     minimal:   { h: "#18181b", c1: "#27272a", c2: "#3f3f46", c3: "#52525b", c4: "#18181b", ic: "#a1a1aa", tx: "#d4d4d8", nb: "#09090b", ni: "#71717a", lc: "#71717a", dark: true  },
     autumn:    { h: "#fef3c7", c1: "#fed7aa", c2: "#d4a96a", c3: "#fef3c7", c4: "#e8c8a0", ic: "#d97706", tx: "#451a03", nb: "#fffbeb", ni: "#92400e", lc: "#92400e", dark: false },
-    summer:    { h: "#FDF8EC", c1: "#FCEFE3", c2: "#FADADD", c3: "#EAF4F4", c4: "#FFF1CC", ic: "#E6B8A2", tx: "#6b4030", nb: "#FDF8EC", ni: "#E6B8A2", lc: "#a06040", dark: false },
+    summer:    { h: "#FEFCE8", c1: "#FCEFE3", c2: "#FADADD", c3: "#EAF4F4", c4: "#FFF1CC", ic: "#E6B8A2", tx: "#6b4030", nb: "#FEFCE8", ni: "#E6B8A2", lc: "#a06040", dark: false },
     sunset:    { h: "#ffebd4", c1: "#fed7aa", c2: "#fda4af", c3: "#f5d0fe", c4: "#fecaca", ic: "#ea580c", tx: "#7c2d12", nb: "#fff7ed", ni: "#ea580c", lc: "#c2410c", dark: false },
     candy:     { h: "#fae8ff", c1: "#fce7f3", c2: "#d1fae5", c3: "#fef9c3", c4: "#dbeafe", ic: "#ec4899", tx: "#500724", nb: "#fdf4ff", ni: "#ec4899", lc: "#c026d3", dark: false },
     christmas: { h: "#dbeafe", c1: "#bfdbfe", c2: "#d1d5db", c3: "#bbf7d0", c4: "#e5e7eb", ic: "#1d4ed8", tx: "#1e3a8a", nb: "#f0f9ff", ni: "#1d4ed8", lc: "#1e40af", dark: false },
@@ -281,15 +281,15 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
         const rayA  = [175, 200, 225, 250];
         return (
           <>
-            <Rect x="0" y="0" width="300" height="120" fill="#FDF8EC" opacity="0.70" />
+            <Rect x="0" y="0" width="300" height="120" fill="#FEFCE8" opacity="0.80" />
 
-            {/* Sun — only atmosphere halos, no harsh disk */}
-            <SvgCircle cx={SX} cy={SY} r={SR + 80} fill={halo} opacity="0.08" />
-            <SvgCircle cx={SX} cy={SY} r={SR + 48} fill={halo} opacity="0.11" />
-            <SvgCircle cx={SX} cy={SY} r={SR + 22} fill={body} opacity="0.15" />
-            <SvgCircle cx={SX} cy={SY} r={SR}      fill={body} opacity="0.18" />
+            {/* Sun halos — top-right corner */}
+            <SvgCircle cx={SX} cy={SY} r={SR + 80} fill={halo} opacity="0.13" />
+            <SvgCircle cx={SX} cy={SY} r={SR + 48} fill={halo} opacity="0.18" />
+            <SvgCircle cx={SX} cy={SY} r={SR + 22} fill={body} opacity="0.22" />
+            <SvgCircle cx={SX} cy={SY} r={SR}      fill={body} opacity="0.28" />
 
-            {/* Rays — barely visible */}
+            {/* Rays */}
             {rayA.map((angle, i) => {
               const rad = (angle * Math.PI) / 180;
               const x1 = SX + Math.cos(rad) * SR;
@@ -297,55 +297,57 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
               const x2 = SX + Math.cos(rad) * (SR + 55 + i * 10);
               const y2 = SY + Math.sin(rad) * (SR + 55 + i * 10);
               return <Path key={i} d={`M${x1} ${y1} L${x2} ${y2}`}
-                stroke={rayC} strokeWidth="1.8" strokeLinecap="round" opacity={0.10 - i * 0.015} />;
+                stroke={rayC} strokeWidth="2.0" strokeLinecap="round" opacity={0.16 - i * 0.015} />;
             })}
 
-            {/* Sun hat — upper-left */}
-            <Ellipse cx="22" cy="52" rx="24" ry="6.5" fill="#F8F0C0" stroke="#DDD090" strokeWidth="0.8" opacity="0.38" />
-            <Path d="M 2 52 Q 4 32 22 29 Q 40 32 42 52 Z" fill="#F8F0C0" stroke="#DDD090" strokeWidth="0.8" opacity="0.38" />
-            <Path d="M 2 49 Q 22 44 42 49" stroke="#F0C8B0" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.38" />
+            {/* Sun hat — upper-left, clearly visible */}
+            <Ellipse cx="22" cy="52" rx="24" ry="7" fill="#F8F0C0" stroke="#CEC080" strokeWidth="1.0" opacity="0.60" />
+            <Path d="M 2 52 Q 4 30 22 27 Q 40 30 42 52 Z" fill="#F8F0C0" stroke="#CEC080" strokeWidth="1.0" opacity="0.60" />
+            <Path d="M 2 48 Q 22 43 42 48" stroke="#E8B898" strokeWidth="3.0" strokeLinecap="round" fill="none" opacity="0.60" />
 
             {/* Daisy — mid-right edge */}
             {[0, 45, 90, 135, 180, 225, 270, 315].map((a, i) => {
               const rad = (a * Math.PI) / 180;
-              const px = 291 + Math.cos(rad) * 7; const py = 64 + Math.sin(rad) * 7;
-              return <Ellipse key={i} cx={px} cy={py} rx="3.5" ry="5.5"
-                fill="#FFF8D0" stroke="#EEE8A0" strokeWidth="0.6" opacity="0.35"
+              const px = 291 + Math.cos(rad) * 8; const py = 66 + Math.sin(rad) * 8;
+              return <Ellipse key={i} cx={px} cy={py} rx="4" ry="6"
+                fill="#FFF8D0" stroke="#DADA90" strokeWidth="0.8" opacity="0.58"
                 transform={`rotate(${a} ${px} ${py})`} />;
             })}
-            <SvgCircle cx="291" cy="64" r="3" fill="#F8E090" stroke="#DDD070" strokeWidth="0.7" opacity="0.42" />
+            <SvgCircle cx="291" cy="66" r="3.5" fill="#F0D870" stroke="#C8C050" strokeWidth="0.8" opacity="0.65" />
 
             {/* Small daisy — upper center */}
             {[0, 60, 120, 180, 240, 300].map((a, i) => {
               const rad = (a * Math.PI) / 180;
-              const px = 130 + Math.cos(rad) * 5; const py = 14 + Math.sin(rad) * 5;
-              return <Ellipse key={i} cx={px} cy={py} rx="2.5" ry="4"
-                fill="#FFF8D0" stroke="#EEE8A0" strokeWidth="0.5" opacity="0.28"
+              const px = 132 + Math.cos(rad) * 6; const py = 16 + Math.sin(rad) * 6;
+              return <Ellipse key={i} cx={px} cy={py} rx="3" ry="4.5"
+                fill="#FFF8D0" stroke="#DADA90" strokeWidth="0.6" opacity="0.45"
                 transform={`rotate(${a} ${px} ${py})`} />;
             })}
-            <SvgCircle cx="130" cy="14" r="2.2" fill="#F8E090" opacity="0.32" />
+            <SvgCircle cx="132" cy="16" r="2.5" fill="#F0D870" opacity="0.50" />
 
             {/* Wave — bottom */}
-            <Path d="M 0 104 Q 38 96 75 104 Q 113 112 150 104 Q 188 96 225 104 Q 263 112 300 104"
-              stroke="#D8EEF0" strokeWidth="1.4" fill="none" strokeLinecap="round" opacity="0.42" />
+            <Path d="M 0 100 Q 38 90 75 100 Q 113 110 150 100 Q 188 90 225 100 Q 263 110 300 100"
+              stroke="#C8E6EC" strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.65" />
 
-            {/* Drink glass — thin line only, corner */}
-            <Path d="M286 72 L289 108 L299 108 L302 72 Z"
-              stroke={glC} strokeWidth="1.0" fill="none" opacity="0.65" />
-            <Path d="M289 92 Q294 95 299 92 L299 108 L289 108 Z"
+            {/* Drink glass — outline + subtle fill */}
+            <Path d="M285 70 L288 108 L299 108 L302 70 Z"
               fill={glC} opacity="0.30" />
-            <Path d="M296 108 L293 62"
-              stroke="#E6B8A2" strokeWidth="1.2" strokeLinecap="round" opacity="0.55" />
+            <Path d="M285 70 L288 108 L299 108 L302 70 Z"
+              stroke="#9ACCD8" strokeWidth="1.2" fill="none" opacity="0.75" />
+            <Path d="M288 90 Q293 93 299 90 L299 108 L288 108 Z"
+              fill={glC} opacity="0.45" />
+            <Path d="M296 108 L293 58"
+              stroke="#E6B8A2" strokeWidth="1.5" strokeLinecap="round" opacity="0.70" />
 
-            {/* Lemon — tiny, pastel, bottom-left */}
-            <SvgCircle cx="11" cy="113" r="13" fill={lemC} opacity="0.50" />
-            <SvgCircle cx="11" cy="113" r="10" fill="#F8EED4" opacity="0.55" />
+            {/* Lemon slice — bottom-left */}
+            <SvgCircle cx="12" cy="112" r="15" fill={lemC} opacity="0.58" />
+            <SvgCircle cx="12" cy="112" r="12" fill="#F8EED4" opacity="0.65" />
             {[0, 60, 120, 180, 240, 300].map((a, i) => {
               const rad = (a * Math.PI) / 180;
-              return <Path key={i} d={`M 11 113 L ${11 + Math.cos(rad)*10} ${113 + Math.sin(rad)*10}`}
-                stroke="#E6C890" strokeWidth="0.7" opacity="0.45" />;
+              return <Path key={i} d={`M 12 112 L ${12 + Math.cos(rad)*12} ${112 + Math.sin(rad)*12}`}
+                stroke="#D8B870" strokeWidth="0.9" opacity="0.65" />;
             })}
-            <SvgCircle cx="11" cy="113" r="2" fill="#E6C890" opacity="0.50" />
+            <SvgCircle cx="12" cy="112" r="2.2" fill="#D8B870" opacity="0.72" />
           </>
         );
       })();
