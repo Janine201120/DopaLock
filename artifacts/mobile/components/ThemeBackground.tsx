@@ -1,6 +1,6 @@
 import React from "react";
 import { Dimensions, StyleSheet, View } from "react-native";
-import Svg, { Circle, Ellipse, G, Path } from "react-native-svg";
+import Svg, { Circle, Ellipse, G, Path, Rect } from "react-native-svg";
 
 import { useTheme } from "@/context/ThemeContext";
 
@@ -173,142 +173,174 @@ function ForestBackground() {
   );
 }
 
-function SummerBackground() {
-  // Pastel, airy palette — nothing saturated
-  const sunHalo  = "#F5DEC8"; // very pale warm blush for glow
-  const sunBody  = "#F0CBA8"; // soft peach-warm sun body
-  const rayTone  = "#F0D0B0"; // barely-there ray color
-  const glassC   = "#DAEDF0"; // soft icy blue glass
-  const lemonC   = "#F5E8C0"; // very pale lemon
+function starPath(cx: number, cy: number, outerR: number, innerR: number): string {
+  const pts: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    const angle = (i * 36 - 90) * (Math.PI / 180);
+    const r = i % 2 === 0 ? outerR : innerR;
+    pts.push(`${cx + Math.cos(angle) * r} ${cy + Math.sin(angle) * r}`);
+  }
+  return `M ${pts.join(" L ")} Z`;
+}
 
+function palmLeaf(tx: number, ty: number, bx: number, by: number, bulge: number): string {
+  const mx = (tx + bx) / 2 + bulge;
+  const my = (ty + by) / 2;
+  return `M ${tx} ${ty} Q ${mx} ${my - 12} ${bx} ${by} Q ${mx} ${my + 12} ${tx} ${ty} Z`;
+}
+
+function SummerBackground() {
   const W = width;
   const H = height;
 
-  // Sun mostly off-screen, upper-right — only halos bleed in
-  const SX = W + 10;
-  const SY = -10;
-  const SR = 80;
+  const SUN_Y   = "#F5C518";
+  const SUN_G   = "#FAE080";
+  const RAY_C   = "#E8B010";
+  const HAT_C   = "#F0DDB0";
+  const HAT_B   = "#C8A860";
+  const HAT_R   = "#F4909A";
+  const PALM_C  = "#7AAB5A";
+  const BIRD_C  = "#9A9080";
+  const STAR_C  = "#F4956A";
+  const GLASS_C = "#C8E8F4";
+  const WAVE_C  = "#B8DFF0";
+  const WAVE_D  = "#90C8E4";
+  const SHELL_C = "#7EC8E8";
+  const LEM_Y   = "#F5D050";
+  const LEM_L   = "#F8E870";
+  const CORAL   = "#E87878";
+  const STRAW_P = "#F4A0A8";
 
-  // Light streaks fanning downward-left — very subtle
-  const rayAngles = [175, 195, 215, 235, 255];
+  const SX = W * 0.62; const SY = 78; const SR = 26;
+  const waveTop = H * 0.785;
+
+  const rayAngles = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
 
   return (
     <View style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}>
       <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
 
-        {/* ── SUN HALOS — atmosphere bleeding in from top-right ── */}
-        <Circle cx={SX} cy={SY} r={SR + 90} fill={sunHalo} opacity="0.12" />
-        <Circle cx={SX} cy={SY} r={SR + 55} fill={sunHalo} opacity="0.16" />
-        <Circle cx={SX} cy={SY} r={SR + 28} fill={sunBody} opacity="0.20" />
-        <Circle cx={SX} cy={SY} r={SR}      fill={sunBody} opacity="0.24" />
-
-        {/* Light rays — soft, barely-there streaks */}
+        {/* ── SUN — golden, clearly visible, top area ── */}
+        <Circle cx={SX} cy={SY} r={SR + 22} fill={SUN_G} opacity="0.35" />
+        <Circle cx={SX} cy={SY} r={SR + 10} fill={SUN_G} opacity="0.55" />
+        <Circle cx={SX} cy={SY} r={SR}      fill={SUN_Y} opacity="0.95" />
         {rayAngles.map((angle, i) => {
           const rad = (angle * Math.PI) / 180;
-          const x1 = SX + Math.cos(rad) * SR;
-          const y1 = SY + Math.sin(rad) * SR;
-          const x2 = SX + Math.cos(rad) * (SR + 100 + i * 18);
-          const y2 = SY + Math.sin(rad) * (SR + 100 + i * 18);
-          return (
-            <Path key={i}
-              d={`M${x1} ${y1} L${x2} ${y2}`}
-              stroke={rayTone}
-              strokeWidth={2.5 - i * 0.25}
-              strokeLinecap="round"
-              opacity={0.14 - i * 0.01}
-            />
-          );
+          const x1 = SX + Math.cos(rad) * (SR + 5);
+          const y1 = SY + Math.sin(rad) * (SR + 5);
+          const x2 = SX + Math.cos(rad) * (SR + 20);
+          const y2 = SY + Math.sin(rad) * (SR + 20);
+          return <Path key={i} d={`M${x1} ${y1} L${x2} ${y2}`}
+            stroke={RAY_C} strokeWidth="3.5" strokeLinecap="round" opacity="0.85" />;
         })}
 
-        {/* ── SUN HAT — upper-left, straw yellow, clearly visible ── */}
-        <G transform={`translate(32, 58)`} opacity="0.55">
-          <Ellipse cx="0" cy="0" rx="40" ry="11"
-            fill="#F8F0C0" stroke="#CEC080" strokeWidth="1.2" />
-          <Path d="M -22 0 Q -20 -34 0 -38 Q 20 -34 22 0 Z"
-            fill="#F8F0C0" stroke="#CEC080" strokeWidth="1.2" />
-          <Path d="M -22 -5 Q 0 -10 22 -5"
-            stroke="#E8B898" strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.85" />
+        {/* ── BIRDS — tiny V shapes near sun ── */}
+        {([[SX - 70, SY - 28], [SX - 48, SY - 44], [SX - 22, SY - 54]] as [number,number][]).map(([bx, by], i) => (
+          <Path key={i} d={`M ${bx} ${by} Q ${bx+7} ${by-9} ${bx+14} ${by}`}
+            stroke={BIRD_C} strokeWidth="1.8" fill="none" strokeLinecap="round"
+            opacity={0.62 - i * 0.06} />
+        ))}
+
+        {/* ── PALM FRONDS — top-right corner ── */}
+        <G opacity="0.70">
+          <Path d={`M ${W} 0 Q ${W-20} 55 ${W-60} 115`}
+            stroke={PALM_C} strokeWidth="5" strokeLinecap="round" fill="none" />
+          <Path d={palmLeaf(W - 5, 18, W - 92, 52, -28)} fill={PALM_C} opacity="0.80" />
+          <Path d={palmLeaf(W - 5, 18, W - 100, 88, -18)} fill={PALM_C} opacity="0.72" />
+          <Path d={palmLeaf(W - 5, 18, W - 52, 108, -38)} fill={PALM_C} opacity="0.76" />
+          <Path d={palmLeaf(W - 5, 18, W - 28, 128, -42)} fill={PALM_C} opacity="0.65" />
+          <Path d={palmLeaf(W - 5, 18, W - 118, 56, -14)} fill={PALM_C} opacity="0.62" />
         </G>
 
-        {/* ── DAISY — mid-right, clearly visible ── */}
-        {(() => {
-          const DX = W - 20; const DY = H * 0.40; const PR = 10; const CR = 4.5;
-          const petalAngles = [0, 45, 90, 135, 180, 225, 270, 315];
-          return (
-            <G transform={`translate(${DX}, ${DY})`} opacity="0.52">
-              {petalAngles.map((a, i) => {
-                const rad = (a * Math.PI) / 180;
-                const px = Math.cos(rad) * PR; const py = Math.sin(rad) * PR;
-                return (
-                  <Ellipse key={i}
-                    cx={px} cy={py} rx="5.5" ry="8"
-                    fill="#FFF8D0" stroke="#DADA90" strokeWidth="0.9"
-                    transform={`rotate(${a} ${px} ${py})`}
-                  />
-                );
-              })}
-              <Circle cx="0" cy="0" r={CR} fill="#F0D870" stroke="#C8C050" strokeWidth="1.0" />
-            </G>
-          );
-        })()}
-
-        {/* ── SECOND DAISY — upper center area ── */}
-        {(() => {
-          const DX = W * 0.30; const DY = 44; const PR = 7; const CR = 3.2;
-          const petalAngles = [0, 60, 120, 180, 240, 300];
-          return (
-            <G transform={`translate(${DX}, ${DY})`} opacity="0.40">
-              {petalAngles.map((a, i) => {
-                const rad = (a * Math.PI) / 180;
-                const px = Math.cos(rad) * PR; const py = Math.sin(rad) * PR;
-                return (
-                  <Ellipse key={i}
-                    cx={px} cy={py} rx="4" ry="6"
-                    fill="#FFF8D0" stroke="#DADA90" strokeWidth="0.7"
-                    transform={`rotate(${a} ${px} ${py})`}
-                  />
-                );
-              })}
-              <Circle cx="0" cy="0" r={CR} fill="#F0D870" stroke="#C8C050" strokeWidth="0.8" />
-            </G>
-          );
-        })()}
-
-        {/* ── WAVE — bottom, soft teal ── */}
-        <Path
-          d={`M 0 ${H - 30} Q ${W * 0.18} ${H - 50} ${W * 0.38} ${H - 30} Q ${W * 0.58} ${H - 10} ${W * 0.78} ${H - 30} Q ${W * 0.9} ${H - 42} ${W} ${H - 30}`}
-          stroke="#C8E6EC" strokeWidth="2.0" fill="none" strokeLinecap="round" opacity="0.65"
-        />
-        <Path
-          d={`M 0 ${H - 16} Q ${W * 0.22} ${H - 34} ${W * 0.44} ${H - 16} Q ${W * 0.66} ${H} ${W * 0.84} ${H - 16} Q ${W * 0.94} ${H - 26} ${W} ${H - 16}`}
-          stroke="#C8E6EC" strokeWidth="1.4" fill="none" strokeLinecap="round" opacity="0.45"
-        />
-
-        {/* ── DRINK GLASS — bottom-right, outline + soft fill ── */}
-        <G transform={`translate(${W - 14}, ${H - 88})`} opacity="0.50">
-          <Path d="M -11 -38 L -7 30 L 7 30 L 11 -38 Z"
-            fill={glassC} opacity="0.35" />
-          <Path d="M -11 -38 L -7 30 L 7 30 L 11 -38 Z"
-            stroke="#9ACCD8" strokeWidth="1.4" fill="none" opacity="0.90" />
-          <Path d="M -7 6 Q 0 10 7 6 L 7 30 L -7 30 Z"
-            fill={glassC} opacity="0.50" />
-          <Path d="M 3 30 L 0 -55"
-            stroke="#E6B8A2" strokeWidth="1.8" strokeLinecap="round" opacity="0.80" />
+        {/* ── SUN HAT — upper-left, clearly visible ── */}
+        <G transform={`translate(40, 82)`} opacity="0.90">
+          <Ellipse cx="0" cy="0" rx="46" ry="12" fill={HAT_C} stroke={HAT_B} strokeWidth="1.5" />
+          <Path d="M -28 -2 Q -26 -42 0 -46 Q 26 -42 28 -2 Z"
+            fill={HAT_C} stroke={HAT_B} strokeWidth="1.5" />
+          <Path d="M -28 -8 Q 0 -16 28 -8"
+            stroke={HAT_R} strokeWidth="7" strokeLinecap="round" fill="none" opacity="0.90" />
         </G>
 
-        {/* ── LEMON SLICE — bottom-left ── */}
-        <G transform={`translate(16, ${H - 40})`} opacity="0.46">
-          <Circle cx="0" cy="0" r="22" fill={lemonC} />
-          <Circle cx="0" cy="0" r="18" fill="#F8EED4" />
-          {[0, 60, 120, 180, 240, 300].map((a, i) => {
-            const rad = (a * Math.PI) / 180;
-            return (
-              <Path key={i}
-                d={`M 0 0 L ${Math.cos(rad)*18} ${Math.sin(rad)*18}`}
-                stroke="#D8B870" strokeWidth="1.0" opacity="0.70" />
-            );
+        {/* ── STARFISH — left side, 3 coral shapes ── */}
+        <Path d={starPath(18, H * 0.44, 13, 5.5)} fill={STAR_C} opacity="0.68" />
+        <Path d={starPath(28, H * 0.52, 10, 4.2)} fill={STAR_C} opacity="0.52" />
+        <Path d={starPath(14, H * 0.60, 12, 5.0)} fill={STAR_C} opacity="0.60" />
+
+        {/* ── DRINK GLASS — right edge, big + visible, with ice ── */}
+        <G transform={`translate(${W - 20}, ${H * 0.38})`} opacity="0.80">
+          <Path d="M -16 -65 L -12 40 L 10 40 L 14 -65 Z"
+            fill={GLASS_C} opacity="0.40" />
+          <Path d="M -16 -65 L -12 40 L 10 40 L 14 -65 Z"
+            stroke={WAVE_D} strokeWidth="1.8" fill="none" opacity="0.92" />
+          <Rect x="-12" y="-46" width="12" height="11" rx="2" fill="#E0F4FF" opacity="0.88" />
+          <Rect x=" 1"  y="-52" width="11" height="13" rx="2" fill="#E0F4FF" opacity="0.80" />
+          <Rect x="-12" y="-26" width="11" height="10" rx="2" fill="#E0F4FF" opacity="0.72" />
+          <Rect x=" 0"  y="-23" width="10" height="9"  rx="2" fill="#E0F4FF" opacity="0.65" />
+          <Path d="M -12 8 Q -1 14 10 8 L 10 40 L -12 40 Z" fill={GLASS_C} opacity="0.55" />
+          <Circle cx="0" cy="-68" r="9"  fill={LEM_Y} />
+          <Circle cx="0" cy="-68" r="7"  fill={LEM_L} />
+          {[0,60,120,180,240,300].map((a, i) => {
+            const rad2 = (a * Math.PI) / 180;
+            return <Path key={i} d={`M0 -68 L${Math.cos(rad2)*7} ${-68+Math.sin(rad2)*7}`}
+              stroke="#C8A018" strokeWidth="0.9" opacity="0.72" />;
           })}
-          <Circle cx="0" cy="0" r="3" fill="#D8B870" opacity="0.80" />
+          <Path d="M 7 40 L 12 -90" stroke={STRAW_P} strokeWidth="3" strokeLinecap="round" opacity="0.88" />
+        </G>
+
+        {/* ── CORAL SQUIGGLE — decorative middle ── */}
+        <Path
+          d={`M ${W*0.28} ${H*0.608}
+              Q ${W*0.34} ${H*0.588} ${W*0.40} ${H*0.608}
+              Q ${W*0.46} ${H*0.628} ${W*0.52} ${H*0.608}
+              Q ${W*0.58} ${H*0.588} ${W*0.63} ${H*0.608}`}
+          stroke={CORAL} strokeWidth="3.2" fill="none" strokeLinecap="round" opacity="0.75" />
+
+        {/* ── BLUE WAVE SCENE — bottom ── */}
+        <Path d={`M 0 ${waveTop + 10}
+          Q ${W*0.13} ${waveTop - 14} ${W*0.28} ${waveTop + 10}
+          Q ${W*0.44} ${waveTop + 34} ${W*0.62} ${waveTop + 10}
+          Q ${W*0.78} ${waveTop - 12} ${W} ${waveTop + 10}
+          L ${W} ${H} L 0 ${H} Z`}
+          fill={WAVE_C} opacity="0.58" />
+        <Path d={`M 0 ${waveTop + 24}
+          Q ${W*0.19} ${waveTop + 4} ${W*0.38} ${waveTop + 24}
+          Q ${W*0.58} ${waveTop + 44} ${W*0.78} ${waveTop + 24}
+          Q ${W*0.90} ${waveTop + 12} ${W} ${waveTop + 24}
+          L ${W} ${H} L 0 ${H} Z`}
+          fill={WAVE_C} opacity="0.42" />
+        <Path d={`M 0 ${waveTop + 10}
+          Q ${W*0.13} ${waveTop - 14} ${W*0.28} ${waveTop + 10}
+          Q ${W*0.44} ${waveTop + 34} ${W*0.62} ${waveTop + 10}
+          Q ${W*0.78} ${waveTop - 12} ${W} ${waveTop + 10}`}
+          stroke={WAVE_D} strokeWidth="2.2" fill="none" strokeLinecap="round" opacity="0.72" />
+
+        {/* ── SEASHELL — bottom-left wave area ── */}
+        <G transform={`translate(26, ${waveTop + 48})`} opacity="0.75">
+          <Path d="M 0 10 Q 21 2 23 -14 Q 25 -30 12 -38 Q 0 -44 -12 -38 Q -25 -30 -23 -14 Q -21 2 0 10 Z"
+            fill="none" stroke={SHELL_C} strokeWidth="2.0" />
+          <Path d="M 0 10 Q 0 -16 0 -38"    stroke={SHELL_C} strokeWidth="1.3" fill="none" opacity="0.82" />
+          <Path d="M 0 10 Q 10 -10 12 -28"  stroke={SHELL_C} strokeWidth="1.1" fill="none" opacity="0.68" />
+          <Path d="M 0 10 Q -10 -10 -12 -28" stroke={SHELL_C} strokeWidth="1.1" fill="none" opacity="0.68" />
+          <Path d="M 0 10 Q 18 -4 18 -22"   stroke={SHELL_C} strokeWidth="1.0" fill="none" opacity="0.55" />
+          <Path d="M 0 10 Q -18 -4 -18 -22" stroke={SHELL_C} strokeWidth="1.0" fill="none" opacity="0.55" />
+        </G>
+
+        {/* ── LEMON SLICE — center wave area ── */}
+        <G transform={`translate(${W*0.50}, ${waveTop + 54})`} opacity="0.82">
+          <Circle cx="0" cy="0" r="15" fill={LEM_Y} />
+          <Circle cx="0" cy="0" r="12" fill={LEM_L} />
+          {[0,60,120,180,240,300].map((a, i) => {
+            const rad2 = (a * Math.PI) / 180;
+            return <Path key={i} d={`M0 0 L${Math.cos(rad2)*12} ${Math.sin(rad2)*12}`}
+              stroke="#C8A018" strokeWidth="1.0" opacity="0.78" />;
+          })}
+          <Circle cx="0" cy="0" r="2.5" fill="#C8A018" opacity="0.88" />
+        </G>
+
+        {/* ── STRAWS — wave area ── */}
+        <G transform={`translate(${W*0.55}, ${waveTop + 22})`} opacity="0.75">
+          <Path d="M -4 52 L -6 -28" stroke={WAVE_D}  strokeWidth="2.2" strokeLinecap="round" fill="none" />
+          <Path d="M  2 52 L  4 -28" stroke={STRAW_P} strokeWidth="2.2" strokeLinecap="round" fill="none" />
         </G>
 
       </Svg>

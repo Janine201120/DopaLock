@@ -200,7 +200,7 @@ const themes: Record<ThemeName, Palette> = {
   // Boys: cool blue, grey, green tones
   christmas: make("#1d4ed8", "#60a5fa", "#f0f9ff", "#dbeafe", "#1e3a8a"),
 
-  summer: make("#E6B8A2", "#FCEFE3", "#FEFCE8", "#FFF1CC", "#6b4030"),
+  summer: make("#D4956A", "#FCEFE3", "#FAF3E0", "#FFF1CC", "#5a3018"),
   autumn: make("#92400e", "#d97706", "#fffbeb", "#fef3c7", "#451a03"),
 };
 
