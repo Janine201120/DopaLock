@@ -87,38 +87,37 @@ function FloralCardAccent() {
 }
 
 function ForestBackground() {
-  const leafDark = "#2d7a4f";
-  const leafLight = "#4aab72";
+  const leafGlow  = "#4ade80";
+  const leafDeep  = "#166534";
+  const leafMid   = "#22c55e";
   return (
     <View style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}>
       <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
-        {/* Top-right leaf branch */}
-        <G transform={`translate(${width + 10}, -10)`} opacity="0.22">
-          <Path d="M -10 0 Q -30 40 -20 80 Q -10 110 -30 130" stroke={leafDark} strokeWidth="1.8" fill="none" strokeLinecap="round" />
-          <Ellipse cx="-36" cy="35" rx="8" ry="20" fill={leafDark} transform="rotate(-30, -36, 35)" />
-          <Ellipse cx="-24" cy="60" rx="7" ry="18" fill={leafLight} transform="rotate(20, -24, 60)" />
-          <Ellipse cx="-38" cy="85" rx="9" ry="22" fill={leafDark} transform="rotate(-15, -38, 85)" />
-          <Path d="M -22 56 Q -6 46 -2 30" stroke={leafDark} strokeWidth="1.2" fill="none" strokeLinecap="round" />
-          <Ellipse cx="-2" cy="30" rx="6" ry="15" fill={leafLight} transform="rotate(25, -2, 30)" />
-          <Path d="M -28 78 Q -44 68 -42 52" stroke={leafDark} strokeWidth="1.1" fill="none" strokeLinecap="round" />
-          <Ellipse cx="-42" cy="52" rx="6" ry="14" fill={leafDark} transform="rotate(-35, -42, 52)" />
+        {/* Top-right dark leaf cluster */}
+        <G transform={`translate(${width + 10}, -10)`} opacity="0.30">
+          <Path d="M -10 0 Q -30 40 -20 80 Q -10 110 -30 130" stroke={leafDeep} strokeWidth="2" fill="none" strokeLinecap="round" />
+          <Ellipse cx="-36" cy="35"  rx="10" ry="24" fill={leafDeep} transform="rotate(-30, -36, 35)"  />
+          <Ellipse cx="-24" cy="60"  rx="9"  ry="22" fill={leafMid}  transform="rotate(20, -24, 60)"   />
+          <Ellipse cx="-38" cy="88"  rx="11" ry="26" fill={leafDeep} transform="rotate(-15, -38, 88)"  />
+          <Path d="M -22 56 Q -6 46 -2 30" stroke={leafDeep} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          <Ellipse cx="-2" cy="30" rx="7" ry="17" fill={leafMid} transform="rotate(25, -2, 30)" />
         </G>
 
-        {/* Bottom-left leaf branch */}
-        <G transform={`translate(-10, ${height + 10})`} opacity="0.20">
-          <Path d="M 0 0 Q 20 -30 10 -70 Q 0 -100 20 -120" stroke={leafDark} strokeWidth="1.8" fill="none" strokeLinecap="round" />
-          <Ellipse cx="24" cy="-45" rx="7" ry="19" fill={leafLight} transform="rotate(30, 24, -45)" />
-          <Ellipse cx="16" cy="-75" rx="8" ry="20" fill={leafDark} transform="rotate(-20, 16, -75)" />
-          <Ellipse cx="26" cy="-100" rx="7" ry="17" fill={leafLight} transform="rotate(15, 26, -100)" />
-          <Path d="M 8 -62 Q 24 -52 30 -38" stroke={leafDark} strokeWidth="1.1" fill="none" strokeLinecap="round" />
-          <Ellipse cx="30" cy="-38" rx="6" ry="14" fill={leafDark} transform="rotate(40, 30, -38)" />
+        {/* Bottom-left dark leaf branch */}
+        <G transform={`translate(-10, ${height + 10})`} opacity="0.28">
+          <Path d="M 0 0 Q 20 -30 10 -70 Q 0 -100 20 -120" stroke={leafDeep} strokeWidth="2" fill="none" strokeLinecap="round" />
+          <Ellipse cx="24" cy="-45"  rx="9"  ry="23" fill={leafMid}  transform="rotate(30, 24, -45)"  />
+          <Ellipse cx="16" cy="-78"  rx="10" ry="25" fill={leafDeep} transform="rotate(-20, 16, -78)" />
+          <Ellipse cx="26" cy="-104" rx="9"  ry="21" fill={leafMid}  transform="rotate(15, 26, -104)" />
+          <Path d="M 8 -62 Q 24 -52 30 -38" stroke={leafDeep} strokeWidth="1.4" fill="none" strokeLinecap="round" />
+          <Ellipse cx="30" cy="-38" rx="7" ry="17" fill={leafDeep} transform="rotate(40, 30, -38)" />
         </G>
 
-        {/* Scattered accent dots */}
-        <Circle cx={width * 0.22} cy={height * 0.18} r="4" fill={leafLight} opacity="0.22" />
-        <Circle cx={width * 0.82} cy={height * 0.42} r="3.5" fill={leafDark} opacity="0.18" />
-        <Circle cx={width * 0.60} cy={height * 0.75} r="4.5" fill={leafLight} opacity="0.20" />
-        <Circle cx={width * 0.12} cy={height * 0.55} r="3" fill={leafDark} opacity="0.16" />
+        {/* Glowing accent dots — tiny bright green pops in the darkness */}
+        <Circle cx={width * 0.22} cy={height * 0.18} r="4" fill={leafGlow} opacity="0.18" />
+        <Circle cx={width * 0.80} cy={height * 0.40} r="3" fill={leafGlow} opacity="0.15" />
+        <Circle cx={width * 0.55} cy={height * 0.72} r="4" fill={leafGlow} opacity="0.16" />
+        <Circle cx={width * 0.10} cy={height * 0.50} r="2.5" fill={leafGlow} opacity="0.14" />
       </Svg>
     </View>
   );

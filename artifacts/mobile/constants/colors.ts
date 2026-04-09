@@ -75,9 +75,10 @@ const make = (
 });
 
 const themes: Record<ThemeName, Palette> = {
-  default: make("#4f46e5", "#818cf8", "#f8fafc", "#eef2ff", "#0f172a"),
+  // Spring — fresh pastels, soft green (replaces Classic)
+  default: make("#16a34a", "#86efac", "#f0fdf4", "#dcfce7", "#14532d"),
 
-  // Floral: soft beige + lavender + sage green — less pink, more elegant
+  // Floral: soft beige + lavender + sage green
   floral: {
     text: "#2d2443",
     tint: "#9b8ec4",
@@ -104,33 +105,34 @@ const themes: Record<ThemeName, Palette> = {
     variant: "floral",
   },
 
-  // Forest: soft natural green — airy, botanical, earthy
+  // Black Forest: dark deep green — moody but botanical
   forest: {
-    text: "#1a3a27",
-    tint: "#2d7a4f",
-    background: "#eaf2ea",
-    foreground: "#1a3a27",
-    card: "#f5faf5",
-    cardForeground: "#1a3a27",
-    primary: "#2d7a4f",
-    primaryForeground: "#ffffff",
-    secondary: "#d4e8d8",
-    secondaryForeground: "#1a3a27",
-    muted: "#d4e8d8",
-    mutedForeground: "#5a7a65",
-    accent: "#4aab72",
-    accentForeground: "#ffffff",
-    destructive: "#e17070",
+    text: "#d4e8d8",
+    tint: "#4ade80",
+    background: "#0e1a12",
+    foreground: "#d4e8d8",
+    card: "#162a1c",
+    cardForeground: "#d4e8d8",
+    primary: "#4ade80",
+    primaryForeground: "#0e1a12",
+    secondary: "#1f3a27",
+    secondaryForeground: "#a8d4b4",
+    muted: "#1f3a27",
+    mutedForeground: "#6b9a7a",
+    accent: "#22c55e",
+    accentForeground: "#0e1a12",
+    destructive: "#f87171",
     destructiveForeground: "#ffffff",
-    success: "#2d7a4f",
-    successForeground: "#ffffff",
-    warning: "#c4853a",
-    warningForeground: "#ffffff",
-    border: "#c5dec9",
-    input: "#d4e8d8",
+    success: "#4ade80",
+    successForeground: "#0e1a12",
+    warning: "#fbbf24",
+    warningForeground: "#0e1a12",
+    border: "#1f3a27",
+    input: "#1f3a27",
     variant: "forest",
   },
 
+  // Minimal Dark: sleek, clean, no-nonsense
   minimal: {
     text: "#fafafa",
     tint: "#e4e4e7",
@@ -160,27 +162,52 @@ const themes: Record<ThemeName, Palette> = {
   ocean: make("#0284c7", "#38bdf8", "#f0f9ff", "#e0f2fe", "#0c4a6e"),
   sunset: make("#ea580c", "#fb923c", "#fff7ed", "#ffedd5", "#7c2d12"),
   cleangirl: make("#b45309", "#fbbf24", "#fefce8", "#fef9c3", "#713f12"),
-  soft: make("#7c3aed", "#a78bfa", "#faf5ff", "#ede9fe", "#3b0764"),
+
+  // Space: deep cosmic dark purple
+  soft: {
+    text: "#e9d5ff",
+    tint: "#8b5cf6",
+    background: "#0f0520",
+    foreground: "#e9d5ff",
+    card: "#1e1040",
+    cardForeground: "#e9d5ff",
+    primary: "#8b5cf6",
+    primaryForeground: "#ffffff",
+    secondary: "#2d1b5e",
+    secondaryForeground: "#c4b5fd",
+    muted: "#2d1b5e",
+    mutedForeground: "#a78bfa",
+    accent: "#c4b5fd",
+    accentForeground: "#0f0520",
+    destructive: "#f87171",
+    destructiveForeground: "#ffffff",
+    success: "#4ade80",
+    successForeground: "#ffffff",
+    warning: "#fbbf24",
+    warningForeground: "#ffffff",
+    border: "#2d1b5e",
+    input: "#2d1b5e",
+    variant: "standard",
+  },
+
   fruit: make("#dc2626", "#fb7185", "#fff1f2", "#ffe4e6", "#7f1d1d"),
   candy: {
     ...make("#ec4899", "#f0abfc", "#fdf4ff", "#fae8ff", "#500724"),
     mutedForeground: "#a21caf",
     variant: "standard",
   },
-  christmas: {
-    ...make("#dc2626", "#4ade80", "#fef2f2", "#fee2e2", "#450a0a"),
-    accent: "#16a34a",
-    accentForeground: "#ffffff",
-    variant: "standard",
-  },
+
+  // Boys: cool blue, grey, green tones
+  christmas: make("#1d4ed8", "#60a5fa", "#f0f9ff", "#dbeafe", "#1e3a8a"),
+
   summer: make("#ca8a04", "#fbbf24", "#fffbeb", "#fef3c7", "#78350f"),
   autumn: make("#92400e", "#d97706", "#fffbeb", "#fef3c7", "#451a03"),
 };
 
 export const THEME_RADII: Record<ThemeName, number> = {
-  default: 14,
+  default: 16,
   floral: 20,
-  forest: 12,
+  forest: 10,
   minimal: 8,
   ocean: 14,
   sunset: 14,
@@ -188,7 +215,7 @@ export const THEME_RADII: Record<ThemeName, number> = {
   soft: 18,
   fruit: 14,
   candy: 20,
-  christmas: 14,
+  christmas: 12,
   summer: 14,
   autumn: 14,
 };

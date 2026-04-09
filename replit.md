@@ -34,11 +34,20 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - Day streak system with automatic daily reset
 - Level system: Beginner → Consistent (7d) → Discipline Mode (21d) → Unstoppable (60d)
 - Reward system: milestones at **4/7/14/30 days** (exact pattern, repeating) unlock boosts, titles, and themes
-- **Complete theme system** with 13 themes across 5 categories (Standard, Lifestyle, Nature, Fun, Seasonal)
-  - **Floral** (DEFAULT): warm beige `#f7f2ec` bg + cream card `#fefcf8`, lavender primary `#9b8ec4`, sage accent `#7ab89c`, radius=20, sparkle micro-interaction on task complete
-  - **Forest** (Dark): soft dark forest `#1c2e22` bg + `#243a2a` card, muted green primary `#4db87a`, radius=12, glow pulse on task complete
-  - Both Floral and Forest are **free/available from app start** (unlockDay=0)
-  - All other themes unlock via streak milestones (2–30 days)
+- **Complete theme system** with 13 themes — ALL unlocked from the start:
+  - **Floral** 🌸: beige bg, lavender primary, sage accent — petal decorations
+  - **Black Forest** 🌲: deep dark green bg `#0e1a12`, glowing green primary — dark mode
+  - **Spring** 🌷: fresh mint bg `#f0fdf4`, green primary `#16a34a` — replaces Classic
+  - **Fruity** 🍓: light red/pink, fruity accent colors
+  - **Clean Girl** ✨: warm gold aesthetic, cream cards
+  - **Ocean** 🌊: blue gradient bg, aqua/sky/deep blue cards
+  - **Space** 🌌: deep dark cosmic `#0f0520` bg, purple primary — dark mode
+  - **Minimal Dark** 🌑: pure dark grey bg, clean no-decorations
+  - **Autumn** 🍂: warm amber & falling leaves
+  - **Summer** ☀️: sunburst rays, yellow/blue/peach cards
+  - **Sunset** 🌅: orange→pink→purple gradient bands
+  - **Candy** 🍬: playful pink bubbles, multicolor cards
+  - **Boys** 🧢: cool blue/grey/green tones — replaces Christmas
 - **Multi-language system**: English + German (Deutsch) support via `LanguageContext`; language toggle in Rewards screen with 🇬🇧/🇩🇪 flag buttons; 70+ translated keys covering all screens; persisted to AsyncStorage
 - **ThemeBackground**: decorative SVG flowers with real petals (Floral, using Ellipse elements rotated around center) or leaf clusters (Forest) rendered at corners as low-opacity background
 - **Progress screen**: Shows "Screen time this week" (estimated from unlocked days) instead of "Success Rate"; "0% Success Rate" has been removed

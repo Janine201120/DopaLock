@@ -1,0 +1,210 @@
+ULTRA DETAILED THEME DESIGN INSTRUCTION (FOR REPLIT)
+
+Prompt:
+
+Redesign ALL themes so that they follow EXACTLY the same layout as the current Tasks screen UI.
+DO NOT change layout, spacing, or structure — ONLY change visual style (colors, background, decorations).
+
+The screen must always look like:
+	•	Header with greeting
+	•	Circular progress
+	•	2-column task grid
+	•	Bottom navigation
+
+Only the theme styling changes, NOT the layout.
+
+⸻
+
+🚨 GLOBAL RULES (VERY IMPORTANT)
+	•	NEVER change layout
+	•	NEVER change component positions
+	•	ONLY change:
+	•	colors
+	•	background
+	•	decorations
+	•	card styling
+
+⸻
+
+TASK CARDS (FOR ALL THEMES)
+	•	Always keep:
+	•	same size
+	•	same grid
+	•	BUT:
+	•	each task card must have different colors
+	•	colors must match the theme
+
+⸻
+
+🌸 FLOWER THEME
+	•	Background: soft beige
+	•	Add: visible flower vines in corners (top right + bottom left)
+	•	Flowers must look REAL (petals, not circles)
+	•	Progress circle: soft lavender
+	•	Task cards:
+	•	pastel pink
+	•	pastel yellow
+	•	pastel lavender
+	•	Icons:
+	•	soft, rounded, aesthetic
+
+⸻
+
+🌲 BLACK FOREST THEME (IMPORTANT FIX)
+
+This theme must feel like real forest, darker but still aesthetic.
+
+Background:
+	•	dark green gradient (NOT black)
+	•	subtle shadow depth
+
+Decorations:
+	•	visible leaves
+	•	forest texture (light, not heavy)
+
+Progress:
+	•	glowing deep green
+
+Task cards:
+	•	dark green
+	•	muted brown
+	•	olive
+	•	slightly desaturated tones
+
+👉 VERY IMPORTANT:
+	•	cards must NOT all be same green
+	•	use variation
+
+⸻
+
+✨ CLEAN GIRL THEME
+	•	Background: warm beige
+	•	subtle glow effect
+	•	Progress circle: gold / soft beige
+	•	Task cards:
+	•	cream
+	•	sand
+	•	light gold
+	•	NO decorations except glow
+
+⸻
+
+🌊 OCEAN THEME
+	•	Background: blue gradient (light → deep blue)
+	•	Add subtle waves at top
+	•	Progress: deep blue
+	•	Task cards:
+	•	aqua
+	•	sky blue
+	•	deep blue
+
+⸻
+
+🌌 SPACE THEME
+	•	Background: dark blue + small stars
+	•	subtle galaxy gradient
+	•	Progress: glowing purple
+	•	Task cards:
+	•	dark blue
+	•	purple
+	•	slight glow edges
+
+⸻
+
+🌑 MINIMAL DARK
+	•	Background: dark grey (NOT black)
+	•	clean, no decorations
+	•	Progress: white or light blue
+	•	Task cards:
+	•	different grey shades
+
+⸻
+
+🍂 AUTUMN THEME
+	•	Background: warm beige + falling leaves
+	•	Progress: orange
+	•	Task cards:
+	•	brown
+	•	orange
+	•	cream
+
+⸻
+
+🌸 SPRING (REPLACE FALL)
+	•	Background: light pastel + flowers + soft green
+	•	Progress: soft green
+	•	Task cards:
+	•	pastel green
+	•	pastel pink
+	•	pastel yellow
+
+⸻
+
+☀️ SUMMER
+	•	Background: bright, light
+	•	Progress: yellow
+	•	Task cards:
+	•	light blue
+	•	yellow
+	•	peach
+
+⸻
+
+🌅 SUNSET
+	•	Background: gradient (orange → pink → purple)
+	•	Progress: pink
+	•	Task cards:
+	•	warm gradient tones
+
+⸻
+
+🍬 CANDY
+	•	Background: pastel colorful
+	•	Progress: bright
+	•	Task cards:
+	•	all different colors
+	•	playful
+
+⸻
+
+🍓 FRUITY (NEW – IMPORTANT)
+	•	Background: soft pattern with fruits (strawberry, orange, etc.)
+	•	Progress: bright red or pink
+	•	Task cards:
+	•	fruity colors:
+	•	red
+	•	orange
+	•	green
+
+⸻
+
+🧢 BOYS THEME (IMPORTANT)
+	•	Clean but slightly playful
+
+Colors:
+	•	blue
+	•	grey
+	•	green
+
+Background:
+	•	minimal shapes or lines (NOT empty)
+
+Task cards:
+	•	different cool tones
+
+⸻
+
+🚨 FINAL RULES
+	•	Every theme must feel like a completely different world
+	•	NOT just color changes
+	•	Background + cards + progress must all match
+
+⸻
+
+🎯 GOAL
+
+The user must instantly recognize the theme without reading the name.
+
+⸻
+
+If something is unclear, follow this instruction exactly instead of guessing.
