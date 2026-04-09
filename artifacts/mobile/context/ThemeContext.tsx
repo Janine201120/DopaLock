@@ -29,12 +29,27 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       AsyncStorage.getItem(THEME_KEY),
       AsyncStorage.getItem(UNLOCKED_THEMES_KEY),
     ]).then(([storedTheme, storedUnlocked]) => {
-      if (storedTheme) setThemeName(storedTheme as ThemeName);
+      // Load stored unlocked themes (AppContext will override with correct progression)
       if (storedUnlocked) {
         try {
-          setUnlockedThemesState(JSON.parse(storedUnlocked) as ThemeName[]);
+          const parsed = JSON.parse(storedUnlocked) as ThemeName[];
+          setUnlockedThemesState(parsed);
+          // If stored theme is not in the unlocked list, fall back to default
+          if (storedTheme && !parsed.includes(storedTheme as ThemeName)) {
+            setThemeName("default");
+            AsyncStorage.setItem(THEME_KEY, "default");
+          } else if (storedTheme) {
+            setThemeName(storedTheme as ThemeName);
+          }
         } catch {
           setUnlockedThemesState(BASE_THEMES);
+          if (storedTheme) setThemeName(storedTheme as ThemeName);
+        }
+      } else {
+        // No stored unlocked themes yet — use base
+        setUnlockedThemesState(BASE_THEMES);
+        if (storedTheme && BASE_THEMES.includes(storedTheme as ThemeName)) {
+          setThemeName(storedTheme as ThemeName);
         }
       }
       setIsLoaded(true);
