@@ -183,9 +183,18 @@ export function TaskCard({ task, onComplete }: Props) {
     ? (getIconInfoByName(task.icon) ?? getTaskIcon(task.title))
     : getTaskIcon(task.title);
 
-  // Pick card color from theme-aware palette based on colorIndex
+  // Category-based slot: each task type gets a consistent palette slot
+  const CATEGORY_SLOT: Record<string, number> = {
+    Sleep: 6, Exercise: 3, Walk: 3, Food: 4, Clean: 7, Laundry: 7,
+    Study: 5, Work: 1, Hydrate: 7, Journal: 4, Shopping: 2,
+    Mindful: 6, Call: 1, Health: 0, Goal: 3, Music: 5, Pet: 4, Hygiene: 7,
+  };
+
+  // Pick card color from theme-aware palette based on category, fallback to colorIndex
   const themePalette = THEME_CARD_PALETTES[themeName] ?? THEME_CARD_PALETTES.default;
-  const palette = themePalette[(task.colorIndex ?? 0) % themePalette.length];
+  const catSlot = CATEGORY_SLOT[iconInfo.label];
+  const paletteIdx = catSlot !== undefined ? catSlot : (task.colorIndex ?? 0);
+  const palette = themePalette[paletteIdx % themePalette.length];
   const cardBg = task.completed ? colors.secondary : palette.bg;
   const cardTextColor = task.completed ? colors.mutedForeground : palette.color;
   const iconCircleBg = task.completed

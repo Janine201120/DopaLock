@@ -160,6 +160,29 @@ function AppCell({
         <Text style={styles.pctText}>{pct}%</Text>
       </View>
 
+      {/* Remove button */}
+      <TouchableOpacity
+        onPress={() => {
+          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+          removeBlockedApp(app.id);
+        }}
+        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        style={{
+          position: "absolute",
+          top: 8,
+          right: 8,
+          width: 22,
+          height: 22,
+          borderRadius: 11,
+          backgroundColor: "rgba(0,0,0,0.12)",
+          alignItems: "center",
+          justifyContent: "center",
+          zIndex: 10,
+        }}
+      >
+        <Feather name="x" size={12} color="#fff" />
+      </TouchableOpacity>
+
       {/* App icon + ring */}
       <View style={styles.ringContainer}>
         <Svg width={ringSize} height={ringSize} style={{ position: "absolute" }}>

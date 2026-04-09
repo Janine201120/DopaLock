@@ -1,0 +1,192 @@
+FINAL INSTRUCTION – DESIGN & FEATURES UPDATE (STRICT)
+
+Please update and improve the app according to the following detailed requirements.
+Do NOT simplify or ignore any point.
+
+⸻
+
+🎨 1. THEMES DESIGN (IMPORTANT)
+
+Please redesign the theme selection cards similar to the reference image:
+	•	Keep the same grid layout with small cards
+	•	BUT improve them so they look like mini previews of the real app
+
+Each theme card MUST:
+	•	Show a real mini UI preview
+	•	Include:
+	•	progress circle
+	•	task card
+	•	background of the theme
+	•	Feel like a live preview, not just colors
+
+⸻
+
+Theme visuals MUST be stronger:
+
+Floral:
+	•	Real visible flowers (not abstract)
+	•	Flower vines across card
+
+Forest:
+	•	Leaves clearly visible
+	•	Soft green tones (not too dark)
+
+Ocean:
+	•	Water / waves visible
+	•	Blue gradients
+
+Fruit:
+	•	Small fruit patterns (not just 1 icon)
+
+⸻
+
+🎯 2. TASK COLORS (VERY IMPORTANT)
+
+Tasks must have different colors depending on category.
+
+Examples:
+	•	Cleaning → light green / mint
+	•	Cooking → warm orange / peach
+	•	Shopping → soft blue
+	•	Sport → stronger energetic colors
+	•	General tasks → neutral pastel
+
+⸻
+
+IMPORTANT:
+	•	Colors must still match the current theme
+	•	But tasks must NEVER all look the same
+
+⸻
+
+📸 3. TASK COMPLETION (STRICT)
+
+Tasks can ONLY be completed by:
+	•	Taking a photo with the camera
+
+⸻
+
+🚨 IMPORTANT:
+	•	❌ NO gallery uploads allowed
+	•	This is to prevent cheating
+	•	Keep this restriction
+
+⸻
+
+📱 4. APP CONTROL (NEW FEATURE)
+
+Users must be able to:
+
+Add apps → already exists
+
+ALSO:
+
+👉 Remove apps again
+
+⸻
+
+AND VERY IMPORTANT:
+
+The app must:
+	•	Access installed apps on the phone
+	•	Allow selecting apps to block
+	•	Actually block selected apps
+
+⸻
+
+👥 5. FRIEND SYSTEM (IMPORTANT UPDATE)
+
+Add a Friend Share Code / Invite System
+
+⸻
+
+MUST:
+	•	Generate a unique invite code or link
+	•	User can send it to a friend
+	•	Friend joins → accounts connect
+
+⸻
+
+IMPORTANT:
+	•	Progress must sync automatically
+	•	NO manual input of scores
+
+⸻
+
+⚙️ 6. SETTINGS PAGE (VERY IMPORTANT)
+
+Create a separate Settings page
+
+⸻
+
+Must include:
+
+Profile:
+	•	Change name
+	•	Upload profile picture (FROM GALLERY allowed here)
+
+⸻
+
+Languages:
+	•	Support MORE than 2 languages
+	•	(English, German + expandable system)
+
+⸻
+
+Friend Code:
+	•	Show personal invite code
+	•	Option to copy/share
+
+⸻
+
+Additional:
+	•	Theme overview
+	•	Reward collection
+
+⸻
+
+🎁 7. REWARDS SYSTEM (IMPORTANT FIX)
+
+Themes must NOT be unlocked separately.
+
+⸻
+
+RULE:
+
+👉 Themes are part of the reward system
+👉 Mixed with normal rewards
+
+⸻
+
+Pattern example:
+	•	4 days → reward
+	•	7 days → boost
+	•	14 days → reward
+	•	30 days → theme
+
+⸻
+
+Rewards include:
+
+Functional:
+	•	Task Skip
+	•	Streak Shield
+	•	Boosts
+
+Visual:
+	•	Themes
+
+⸻
+
+IMPORTANT:
+	•	Must alternate (not same type repeatedly)
+
+⸻
+
+🚨 FINAL NOTE
+
+The app must feel:
+	•	like a game
+	•	rewarding
+	•	aesthetic
+	•	not like a basic to-do app

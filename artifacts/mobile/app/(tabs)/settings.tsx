@@ -13,6 +13,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import Svg, { Circle as SvgCircle, Ellipse, Path, Rect } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ThemeBackground } from "@/components/ThemeBackground";
@@ -54,6 +55,132 @@ const BOOST_INFO: Record<BoostType, { name: string; emoji: string; description: 
   extra_time:     { name: "Extra Time",     emoji: "⏱️", description: "+30 min access time",  color: "#16a34a" },
   second_chance:  { name: "Second Chance",  emoji: "🔄", description: "Restore a deleted task", color: "#ea580c" },
 };
+
+// Mini theme preview component — shows a real mini app UI per theme
+function MiniThemePreview({ preview, id, emoji }: { preview: [string, string, string]; id: string; emoji: string }) {
+  const [primary, accent, bg] = preview;
+  const w = 110; const h = 80;
+  const ringR = 14; const cx = 22; const cy = h / 2;
+  const circ = 2 * Math.PI * ringR;
+
+  // Theme-specific decoration SVG paths
+  const Decoration = () => {
+    switch (id) {
+      case "floral": return (
+        <>
+          <Path d="M85 10 Q90 5 95 10 Q100 15 95 20 Q90 25 85 20 Q80 15 85 10Z" fill={accent + "55"} />
+          <Path d="M95 55 Q100 50 105 55 Q110 60 105 65 Q100 70 95 65 Q90 60 95 55Z" fill={primary + "40"} />
+          <Path d="M70 12 Q72 8 76 12 Q80 16 76 18 Q72 22 70 18 Q66 14 70 12Z" fill={primary + "35"} />
+          <Path d="M105 30 Q107 26 110 30 Q113 34 110 37 Q107 40 105 37 Q102 33 105 30Z" fill={accent + "45"} />
+        </>
+      );
+      case "forest": return (
+        <>
+          <Path d="M80 8 L88 22 L72 22Z" fill={accent + "60"} />
+          <Path d="M95 18 L102 30 L88 30Z" fill={primary + "50"} />
+          <Path d="M100 55 L108 68 L92 68Z" fill={accent + "50"} />
+          <Path d="M78 58 L84 68 L72 68Z" fill={primary + "55"} />
+        </>
+      );
+      case "ocean": return (
+        <>
+          <Path d={`M60 ${h - 22} Q70 ${h - 30} 80 ${h - 22} Q90 ${h - 14} 110 ${h - 22}`} stroke={primary + "55"} strokeWidth="2.5" fill="none" />
+          <Path d={`M60 ${h - 14} Q75 ${h - 22} 90 ${h - 14} Q100 ${h - 8} 110 ${h - 14}`} stroke={accent + "45"} strokeWidth="2" fill="none" />
+          <Ellipse cx="100" cy="18" rx="10" ry="5" fill={primary + "25"} />
+        </>
+      );
+      case "fruit": return (
+        <>
+          <Path d="M80 8 C82 2 88 2 88 8 C88 14 84 18 84 22 C84 18 80 14 80 8Z" fill={accent + "50"} />
+          <Path d="M75 14 C75 8 82 6 84 12 C86 18 84 22 84 22 C80 18 75 20 75 14Z" fill={primary + "35"} />
+          <SvgCircle cx="100" cy="18" r="8" fill={accent + "45"} />
+          <SvgCircle cx="96" cy="60" r="6" fill={primary + "40"} />
+          <SvgCircle cx="106" cy="55" r="5" fill={accent + "35"} />
+        </>
+      );
+      case "summer": return (
+        <>
+          <SvgCircle cx="100" cy="16" r="12" fill={primary + "45"} />
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((angle, i) => {
+            const rad = (angle * Math.PI) / 180;
+            const x1 = 100 + Math.cos(rad) * 13; const y1 = 16 + Math.sin(rad) * 13;
+            const x2 = 100 + Math.cos(rad) * 18; const y2 = 16 + Math.sin(rad) * 18;
+            return <Path key={i} d={`M${x1} ${y1} L${x2} ${y2}`} stroke={primary + "60"} strokeWidth="2.5" strokeLinecap="round" />;
+          })}
+        </>
+      );
+      case "candy": return (
+        <>
+          <SvgCircle cx="82" cy="12" r="5" fill={primary + "55"} />
+          <SvgCircle cx="90" cy="20" r="3" fill={accent + "50"} />
+          <SvgCircle cx="100" cy="10" r="4" fill={accent + "45"} />
+          <SvgCircle cx="95" cy="62" r="5" fill={primary + "45"} />
+          <SvgCircle cx="104" cy="55" r="3.5" fill={accent + "55"} />
+          <SvgCircle cx="108" cy="65" r="4" fill={primary + "40"} />
+        </>
+      );
+      case "minimal": return (
+        <>
+          <Rect x="72" y="10" width="35" height="2" rx="1" fill={primary + "40"} />
+          <Rect x="72" y="16" width="24" height="2" rx="1" fill={primary + "25"} />
+          <Rect x="72" y="55" width="35" height="2" rx="1" fill={primary + "40"} />
+          <Rect x="72" y="61" width="20" height="2" rx="1" fill={primary + "25"} />
+        </>
+      );
+      case "autumn": return (
+        <>
+          <Path d="M78 8 Q84 4 86 10 Q88 16 82 18 Q76 20 74 14 Q72 8 78 8Z" fill={primary + "50"} />
+          <Path d="M96 55 Q102 51 104 57 Q106 63 100 65 Q94 67 92 61 Q90 55 96 55Z" fill={accent + "45"} />
+          <Path d="M100 18 L88 28" stroke={primary + "50"} strokeWidth="1.5" />
+          <Path d="M92 62 L104 56" stroke={accent + "40"} strokeWidth="1.5" />
+        </>
+      );
+      case "christmas": return (
+        <>
+          <Path d="M90 8 L96 20 L84 20Z" fill={accent + "70"} />
+          <Path d="M88 18 L95 32 L81 32Z" fill={accent + "60"} />
+          <Rect x="88" y="32" width="5" height="6" rx="1" fill={primary + "60"} />
+          <SvgCircle cx="100" cy="60" r="6" fill={primary + "50"} />
+          <SvgCircle cx="107" cy="55" r="4" fill={accent + "55"} />
+        </>
+      );
+      default: return (
+        <>
+          <SvgCircle cx="97" cy="15" r="7" fill={primary + "30"} />
+          <Rect x="78" y="55" width="28" height="4" rx="2" fill={accent + "35"} />
+        </>
+      );
+    }
+  };
+
+  return (
+    <Svg width={w} height={h} style={{ borderRadius: 8 }}>
+      {/* BG */}
+      <Rect x="0" y="0" width={w} height={h} rx="8" fill={bg} />
+      {/* Top bar strip */}
+      <Rect x="0" y="0" width={w} height="12" rx="0" fill={primary + "18"} />
+      {/* Progress ring */}
+      <SvgCircle cx={cx} cy={cy} r={ringR} stroke={primary + "30"} strokeWidth="3.5" fill="none" />
+      <SvgCircle cx={cx} cy={cy} r={ringR}
+        stroke={primary}
+        strokeWidth="3.5"
+        fill="none"
+        strokeDasharray={`${circ * 0.62} ${circ}`}
+        strokeLinecap="round"
+        rotation="-90"
+        origin={`${cx}, ${cy}`}
+      />
+      {/* % text */}
+      <Path d="" />
+      {/* Mini task card */}
+      <Rect x="40" y={cy - 10} width="28" height="20" rx="5" fill={accent + "35"} />
+      <Rect x="44" y={cy - 5} width="16" height="3" rx="1.5" fill={accent + "80"} />
+      <Rect x="44" y={cy + 1} width="10" height="2" rx="1" fill={primary + "50"} />
+      {/* Theme decorations */}
+      <Decoration />
+    </Svg>
+  );
+}
 
 function dayBadgeColor(day: number): string {
   if (day <= 5)  return "#ef4444";
@@ -1008,46 +1135,20 @@ export default function RewardsScreen() {
 
                 {/* Mini UI preview */}
                 <View style={{
-                  height: 54,
                   borderRadius: colors.radius - 2,
-                  backgroundColor: themeInfo.preview[2],
                   overflow: "hidden",
                   marginBottom: 6,
-                  alignItems: "center",
-                  justifyContent: "center",
                   borderWidth: 1,
                   borderColor: "rgba(0,0,0,0.06)",
+                  alignSelf: "center",
+                  width: 110,
+                  height: 80,
                 }}>
-                  <View style={{
-                    width: "70%",
-                    height: 26,
-                    borderRadius: 8,
-                    backgroundColor: themeInfo.preview[1] + "30",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    borderWidth: 1,
-                    borderColor: themeInfo.preview[0] + "40",
-                  }}>
-                    <Text style={{ fontSize: 14 }}>{themeInfo.emoji}</Text>
-                  </View>
-                  <View style={{
-                    position: "absolute",
-                    right: 6,
-                    bottom: 6,
-                    width: 14,
-                    height: 14,
-                    borderRadius: 7,
-                    backgroundColor: themeInfo.preview[0],
-                  }} />
-                  <View style={{
-                    position: "absolute",
-                    left: 6,
-                    top: 6,
-                    width: 20,
-                    height: 6,
-                    borderRadius: 3,
-                    backgroundColor: themeInfo.preview[0] + "60",
-                  }} />
+                  <MiniThemePreview
+                    preview={themeInfo.preview}
+                    id={themeInfo.id}
+                    emoji={themeInfo.emoji}
+                  />
                 </View>
 
                 <Text style={styles.themeName}>{themeInfo.name}</Text>
