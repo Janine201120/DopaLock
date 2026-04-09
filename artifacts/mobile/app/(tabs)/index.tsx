@@ -19,29 +19,14 @@ import { RewardPopup } from "@/components/RewardPopup";
 import { TaskCard } from "@/components/TaskCard";
 import { HeroCardAccent, ThemeBackground } from "@/components/ThemeBackground";
 import { useAppContext } from "@/context/AppContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
-
-const GREETINGS = ["Good morning", "Good afternoon", "Good evening"];
-
-function getGreeting() {
-  const h = new Date().getHours();
-  if (h < 12) return GREETINGS[0];
-  if (h < 17) return GREETINGS[1];
-  return GREETINGS[2];
-}
-
-function getMotivationSub(completed: number, total: number): string {
-  if (total === 0) return "Add your first task below";
-  if (completed === 0) return "Let's get started! 💪";
-  if (completed === total) return "All done — apps unlocked! 🎉";
-  if (completed / total >= 0.5) return "Almost there! Keep going ⚡";
-  return "You got this! 🔥";
-}
 
 export default function TasksScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { t } = useLanguage();
   const { tasks, streak, allTasksCompleted, newReward, claimReward, userName, userAvatar } = useAppContext();
   const [showAddTask, setShowAddTask] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -49,7 +34,18 @@ export default function TasksScreen() {
   const completedCount = tasks.filter((t) => t.completed).length;
   const total = tasks.length;
   const pct = total === 0 ? 0 : Math.round((completedCount / total) * 100);
-  const motivationSub = getMotivationSub(completedCount, total);
+
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? t.greeting_morning : hour < 17 ? t.greeting_afternoon : t.greeting_evening;
+
+  function getMotivationSub(): string {
+    if (total === 0) return "Add your first task below";
+    if (completedCount === 0) return t.motivation_start;
+    if (completedCount === total) return t.motivation_done;
+    if (completedCount / total >= 0.5) return t.motivation_almost;
+    return t.motivation_mid;
+  }
+  const motivationSub = getMotivationSub();
 
   const webTopPad = Platform.OS === "web" ? 67 : 0;
   const webBottomPad = Platform.OS === "web" ? 34 : 0;
@@ -258,10 +254,10 @@ export default function TasksScreen() {
         </View>
         <View style={styles.greetingArea}>
           <View style={styles.greetingRow}>
-            <Text style={styles.greetingName}>{getGreeting()}, {userName}!</Text>
+            <Text style={styles.greetingName}>{greeting}, {userName}!</Text>
             <Text style={styles.greetingFlower}>🌸</Text>
           </View>
-          <Text style={styles.greetingSub}>Let's earn your freedom</Text>
+          <Text style={styles.greetingSub}>{t.tagline}</Text>
         </View>
         <TouchableOpacity style={styles.bellBtn}>
           <Feather name="bell" size={18} color={colors.mutedForeground} />
@@ -333,7 +329,7 @@ export default function TasksScreen() {
 
             {tasks.length > 0 && (
               <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>YOUR TASKS</Text>
+                <Text style={styles.sectionTitle}>{t.your_tasks}</Text>
               </View>
             )}
           </>

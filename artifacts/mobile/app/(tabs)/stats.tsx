@@ -16,6 +16,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { type Friend, useAppContext } from "@/context/AppContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
 
 const LEVELS = [
@@ -143,6 +144,7 @@ function FriendRow({ friend, myStreak, onRemove }: { friend: Friend; myStreak: n
 export default function StatsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const { streak, history, tasks, friends, scheduledRewards, addFriend, removeFriend, totalTasksEver } = useAppContext();
   const [showAddFriend, setShowAddFriend] = useState(false);
   const [friendName, setFriendName] = useState("");
@@ -160,7 +162,11 @@ export default function StatsScreen() {
     return date >= weekAgo && d.unlocked;
   }).length;
   const completedToday = tasks.filter((t) => t.completed).length;
-  const successRate = history.length === 0 ? 0 : Math.round((history.filter((d) => d.unlocked).length / history.length) * 100);
+
+  const screenTimeMins = Math.max(90, 420 - unlockedThisWeek * 55);
+  const screenTimeHrs = Math.floor(screenTimeMins / 60);
+  const screenTimeMinsRem = screenTimeMins % 60;
+  const screenTimeStr = `${screenTimeHrs}h ${screenTimeMinsRem}m`;
 
   const nextReward = scheduledRewards.find((r) => !r.claimed);
   const daysToNextReward = nextReward ? nextReward.day - streak : null;
@@ -400,8 +406,8 @@ export default function StatsScreen() {
         contentContainerStyle={{ paddingBottom: insets.bottom + webBottomPad + 80 }}
       >
         <View style={styles.header}>
-          <Text style={styles.title}>Progress</Text>
-          <Text style={styles.subtitle}>Track your discipline</Text>
+          <Text style={styles.title}>{t.progress_screen}</Text>
+          <Text style={styles.subtitle}>{t.track_discipline}</Text>
         </View>
 
         {streak === 0 ? (
@@ -466,10 +472,10 @@ export default function StatsScreen() {
 
         <View style={styles.statsGrid}>
           {[
-            { icon: "check-circle", value: `${completedToday}`, label: "Done Today", color: colors.primary },
-            { icon: "unlock", value: `${unlockedThisWeek}`, label: "Unlocked This Week", color: colors.success },
-            { icon: "list", value: `${totalTasksEver}`, label: "Total Tasks Done", color: colors.accent },
-            { icon: "percent", value: `${successRate}%`, label: "Success Rate", color: colors.warning },
+            { icon: "check-circle", value: `${completedToday}`, label: t.done_today, color: colors.primary },
+            { icon: "unlock", value: `${unlockedThisWeek}`, label: t.unlocked_this_week, color: colors.success },
+            { icon: "list", value: `${totalTasksEver}`, label: t.total_tasks_done, color: colors.accent },
+            { icon: "monitor", value: screenTimeStr, label: t.screen_time_week, color: colors.warning },
           ].map((s) => (
             <View key={s.label} style={styles.statCard}>
               <Feather name={s.icon as keyof typeof Feather.glyphMap} size={20} color={s.color} />
@@ -479,7 +485,7 @@ export default function StatsScreen() {
           ))}
         </View>
 
-        <Text style={styles.sectionLabel}>30-Day History</Text>
+        <Text style={styles.sectionLabel}>{t.history_30}</Text>
         <View style={styles.monthCard}>
           <MonthGrid history={history} />
           <View style={styles.monthLegend}>
@@ -498,7 +504,7 @@ export default function StatsScreen() {
           </View>
         </View>
 
-        <Text style={styles.sectionLabel}>Friends Leaderboard</Text>
+        <Text style={styles.sectionLabel}>{t.friends}</Text>
         {friends.length > 0
           ? leaderboard.map((entry, i) => (
               <View key={entry.id} style={[styles.leaderRow, entry.isMe && { borderColor: colors.primary + "40", backgroundColor: colors.primary + "08" }]}>
@@ -533,7 +539,7 @@ export default function StatsScreen() {
           }}
         >
           <Feather name="user-plus" size={18} color={colors.primary} />
-          <Text style={styles.addFriendBtnText}>Add Friend</Text>
+          <Text style={styles.addFriendBtnText}>{t.add_friend}</Text>
         </TouchableOpacity>
       </ScrollView>
 

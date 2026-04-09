@@ -27,19 +27,21 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 **Features:**
 - Daily task checklist with optional photo proof (camera on native, image library on web)
 - Blocked apps grid view — each app has a progress ring that fills with task completion
-- Task icons auto-detected from keywords: bed→🌙moon, exercise→⚡activity, cook→☕coffee, clean→💨wind, study→📖book-open, etc. — 17 categories
+- Task icons auto-detected from keywords in **English AND German**: bed/bett→🌙moon, exercise/sport→⚡activity, kochen→☕coffee, putzen/wäsche→💨wind, lesen→📖book-open, etc. — 18 categories
 - Icon picker in AddTaskSheet: auto-suggests icon while typing, 15 manual options in a scrollable row
 - Visual task cards: colored rounded-square icon bubble (acts as checkbox) + title + photo thumbnail
 - Color-coded progress ring: red (0%) → orange (<50%) → amber (<100%) → green (100%)
 - Day streak system with automatic daily reset
 - Level system: Beginner → Consistent (7d) → Discipline Mode (21d) → Unstoppable (60d)
-- Reward system: milestones at 3/7/10/14/21/30 days unlock titles and themes
+- Reward system: milestones at **4/7/14/30 days** (exact pattern, repeating) unlock boosts, titles, and themes
 - **Complete theme system** with 13 themes across 5 categories (Standard, Lifestyle, Nature, Fun, Seasonal)
   - **Floral** (DEFAULT): warm beige `#f7f2ec` bg + cream card `#fefcf8`, lavender primary `#9b8ec4`, sage accent `#7ab89c`, radius=20, sparkle micro-interaction on task complete
   - **Forest** (Dark): soft dark forest `#1c2e22` bg + `#243a2a` card, muted green primary `#4db87a`, radius=12, glow pulse on task complete
   - Both Floral and Forest are **free/available from app start** (unlockDay=0)
   - All other themes unlock via streak milestones (2–30 days)
-- **ThemeBackground**: decorative SVG flowers (Floral) or leaf clusters (Forest) rendered at corners as low-opacity background
+- **Multi-language system**: English + German (Deutsch) support via `LanguageContext`; language toggle in Rewards screen with 🇬🇧/🇩🇪 flag buttons; 70+ translated keys covering all screens; persisted to AsyncStorage
+- **ThemeBackground**: decorative SVG flowers with real petals (Floral, using Ellipse elements rotated around center) or leaf clusters (Forest) rendered at corners as low-opacity background
+- **Progress screen**: Shows "Screen time this week" (estimated from unlocked days) instead of "Success Rate"; "0% Success Rate" has been removed
 - **Micro-interactions**: sparkle particle burst (Floral) or glow ring pulse (Forest) on task completion
 - **Per-theme border radius**: Floral=22, Forest=12, others=8–20
 - **Theme Store** in Settings: 2-column card grid with colored preview bar, active state (glow + colored bg), Free/Available/Locked/Soon status badges; floral & forest appear first

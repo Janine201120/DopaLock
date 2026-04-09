@@ -1,0 +1,388 @@
+🚨 ULTRA FINAL MASTER PROMPT (STRICT – NO DEVIATION)
+
+Prompt:
+
+Build a fully polished, gamified productivity mobile app EXACTLY as described below.
+Do NOT simplify, do NOT approximate, do NOT replace elements.
+Every detail must be implemented precisely.
+
+⸻
+
+1. GLOBAL RULES (STRICT)
+	•	Use real app branding where required
+	•	Use realistic icons (NOT placeholders)
+	•	UI must feel:
+	•	soft
+	•	aesthetic
+	•	slightly playful
+	•	premium
+
+⸻
+
+2. PROFILE SYSTEM
+
+MUST EXIST
+
+User must have:
+	•	Name (editable)
+	•	Avatar (optional)
+
+⸻
+
+MUST BE USED IN UI
+
+Example:
+👉 “Good afternoon, Janine 🌸”
+	•	Name MUST update dynamically
+
+⸻
+
+SETTINGS SCREEN (REQUIRED)
+
+Create a dedicated screen:
+
+Sections:
+	•	Profile
+	•	Themes
+	•	Language
+	•	Rewards Collection
+	•	Boosts
+
+⸻
+
+3. MULTI-LANGUAGE SYSTEM 🌍 (VERY IMPORTANT)
+
+App MUST support:
+	•	English
+	•	German
+	•	(Structure ready for more)
+
+⸻
+
+Behavior:
+	•	Language switch in settings
+	•	ALL text updates dynamically
+
+⸻
+
+4. THEME SYSTEM (STRICT + VISUAL)
+
+🌸 FLORAL THEME (DEFAULT)
+
+MUST INCLUDE REAL FLOWERS
+
+NOT:
+❌ abstract shapes
+❌ circles pretending to be flowers
+
+BUT:
+✅ real flower illustrations
+✅ clearly recognizable petals
+✅ elegant, soft
+
+⸻
+
+Placement:
+	•	corners of screen
+	•	slightly behind cards
+	•	subtle but visible
+
+⸻
+
+Colors:
+	•	beige
+	•	lavender
+	•	soft green
+	•	minimal pink
+
+⸻
+
+🌿 FOREST THEME
+	•	soft dark green (NOT black)
+	•	subtle leaves (real leaves, not dots)
+	•	soft glow
+
+⸻
+
+🚨 THEME PREVIEW CARDS (VERY IMPORTANT)
+
+Themes MUST show:
+
+👉 EXACT preview of how app looks
+
+Each theme card must include:
+	•	mini UI preview (background + cards)
+	•	not just colors!
+
+⸻
+
+Example:
+	•	floral card → shows flowers + pastel UI
+	•	forest card → shows dark green UI
+
+⸻
+
+5. TASK SYSTEM (STRICT)
+
+GRID ONLY
+	•	ALWAYS 2-column grid
+	•	NEVER single list layout
+
+⸻
+
+AUTO ICON SYSTEM (FIX THIS!)
+
+Icons MUST auto assign based on task text:
+
+Examples:
+	•	“Wäsche” / “Laundry” → 🧺 laundry basket
+	•	“Kochen” → 🍳 pan
+	•	“Putzen” → 🧹 broom
+	•	“Einkaufen” → 🛍️ bag
+
+⸻
+
+REQUIREMENT:
+
+Use:
+	•	real doodle-style icons
+	•	not generic icons
+
+⸻
+
+TASK COMPLETION
+
+ONLY possible via:
+	1.	Tap task
+	2.	Camera opens
+	3.	Take photo
+	4.	Confirm
+
+NO checkbox allowed
+
+⸻
+
+AFTER COMPLETION:
+	•	show photo preview
+	•	grey overlay
+	•	checkmark
+	•	small animation
+
+⸻
+
+6. BLOCKED APPS SCREEN (CRITICAL FIX)
+
+🚨 REAL APP ICONS (NOT FAKE)
+
+Use official app icons:
+	•	Instagram (gradient camera)
+	•	TikTok (official note logo)
+	•	YouTube (red play button)
+	•	Twitter/X (correct logo)
+
+⸻
+
+NOT ALLOWED:
+
+❌ generic icons
+❌ simplified versions
+
+⸻
+
+PROGRESS RING
+	•	must animate
+	•	must fill gradually
+	•	must NOT jump to 100%
+
+⸻
+
+STATES
+
+Locked:
+	•	grey overlay
+	•	lock icon
+
+In Progress:
+	•	partially filled ring
+
+Unlocked:
+	•	full ring
+	•	glow
+	•	ONLY ONE label (not duplicate info)
+
+⸻
+
+7. FRIEND SYSTEM (REAL – NOT FAKE UI)
+
+MUST BE FUNCTIONAL
+
+Users must be able to:
+	•	invite friends (via link or username)
+	•	connect accounts
+
+⸻
+
+LIVE SYNC
+
+App must:
+	•	sync streaks in real-time
+	•	show friend progress dynamically
+
+⸻
+
+DISPLAY
+
+Show:
+	•	You: X 🔥
+	•	Friend: X 🔥
+
+AND:
+	•	score comparison
+
+⸻
+
+WEEKLY COMPETITION
+	•	resets every 7 days
+	•	winner gets reward
+
+⸻
+
+8. PROGRESS SCREEN (FIXED)
+
+TOP MUST BE:
+
+🔥 “X Day Streak”
+
+NOT hidden
+
+⸻
+
+REMOVE:
+
+❌ 0% success rate
+
+⸻
+
+ADD:
+
+Weekly Screen Time
+
+Example:
+👉 “Screen time this week: 5h 20m”
+
+⸻
+
+FRIENDS SECTION (BOTTOM)
+
+Replace “Add Friend” with:
+
+👉 Weekly Challenge block:
+	•	You vs Friend
+	•	current scores
+	•	reward preview
+
+⸻
+
+9. REWARD SYSTEM (STRICT TIMING)
+
+EXACT PATTERN:
+	•	4 days → reward
+	•	7 days → theme
+	•	14 days → reward
+	•	30 days → theme
+
+Then repeat shorter again
+
+⸻
+
+DO NOT DEVIATE
+
+⸻
+
+TYPES:
+
+Functional:
+	•	Task Skip
+	•	Streak Shield
+	•	Extra Time
+
+⸻
+
+Visual:
+	•	Themes
+
+⸻
+
+MIX REQUIRED
+
+NOT only “mystery”
+
+⸻
+
+10. REWARDS SCREEN
+
+TOP CARD:
+	•	“Next Reward”
+	•	show time only
+	•	NOT reward content
+
+⸻
+
+UPCOMING:
+
+Mix of:
+	•	rewards
+	•	themes
+
+⸻
+
+NEW SECTION:
+
+👉 “Your Rewards”
+	•	collected themes
+	•	collected boosts
+
+⸻
+
+11. BOOST SYSTEM
+
+Display real items:
+	•	Task Skip x1
+	•	Streak Shield x1
+
+NOT placeholder text
+
+⸻
+
+12. SETTINGS (MISSING – MUST ADD)
+
+REQUIRED SCREEN
+
+Sections:
+	1.	Profile
+	2.	Themes
+	3.	Language
+	4.	Rewards Collection
+	5.	Boosts
+
+⸻
+
+13. MICRO INTERACTIONS
+	•	progress rings animate
+	•	task completion → animation
+	•	unlock → glow
+	•	theme change → smooth transition
+
+⸻
+
+🚨 FINAL GOAL
+
+App MUST feel like:
+	•	a game
+	•	a reward system
+	•	a lifestyle app
+
+NOT:
+	•	a basic to-do app
+	•	a prototype
+	•	a generic UI

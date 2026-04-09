@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ThemeBackground } from "@/components/ThemeBackground";
 import { type BlockedApp, useAppContext } from "@/context/AppContext";
+import { useLanguage } from "@/context/LanguageContext";
 import { useColors } from "@/hooks/useColors";
 
 const APP_PRESETS = [
@@ -44,6 +45,7 @@ function AppCell({
   tasksLeft: number;
 }) {
   const colors = useColors();
+  const { t } = useLanguage();
   const { removeBlockedApp } = useAppContext();
   const ringSize = 88;
   const strokeWidth = 6;
@@ -202,11 +204,11 @@ function AppCell({
       {isUnlocked ? (
         <View style={styles.unlockedBadge}>
           <Feather name="unlock" size={10} color={colors.success} />
-          <Text style={styles.unlockedText}>Unlocked</Text>
+          <Text style={styles.unlockedText}>{t.unlocked}</Text>
         </View>
       ) : (
         <Text style={styles.tasksLeftText}>
-          {tasksLeft > 0 ? `${tasksLeft} task${tasksLeft !== 1 ? "s" : ""} left` : "Add tasks"}
+          {tasksLeft > 0 ? t.tasks_left(tasksLeft) : "Add tasks"}
         </Text>
       )}
     </View>
@@ -216,6 +218,7 @@ function AppCell({
 export default function BlockedAppsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const { blockedApps, addBlockedApp, tasks, allTasksCompleted } = useAppContext();
   const [showPicker, setShowPicker] = useState(false);
 
@@ -426,8 +429,8 @@ export default function BlockedAppsScreen() {
       >
         <View style={styles.header}>
           <View style={styles.headerLeft}>
-            <Text style={styles.title}>Blocked Apps</Text>
-            <Text style={styles.subtitle}>Earn your time. Unlock your apps.</Text>
+            <Text style={styles.title}>{t.blocked_apps}</Text>
+            <Text style={styles.subtitle}>{t.blocked_subtitle}</Text>
           </View>
           <TouchableOpacity style={styles.bellBtn}>
             <Feather name="bell" size={18} color={colors.mutedForeground} />
@@ -445,12 +448,12 @@ export default function BlockedAppsScreen() {
           </View>
           <View style={{ flex: 1 }}>
             <Text style={styles.statusTitle}>
-              {allTasksCompleted ? "All apps unlocked!" : "Apps are locked"}
+              {allTasksCompleted ? "All apps unlocked! 🎉" : t.apps_locked}
             </Text>
             <Text style={styles.statusSub}>
               {allTasksCompleted
                 ? "You completed all tasks today"
-                : "Complete your tasks to unlock"}
+                : t.complete_to_unlock}
             </Text>
             <View style={styles.progressBarBg}>
               <View style={styles.progressBarFill} />
@@ -460,7 +463,7 @@ export default function BlockedAppsScreen() {
 
         {blockedApps.length > 0 && (
           <Text style={styles.sectionLabel}>
-            {blockedApps.length} app{blockedApps.length !== 1 ? "s" : ""} blocked
+            {t.apps_blocked_count(blockedApps.length)}
           </Text>
         )}
 
@@ -481,7 +484,7 @@ export default function BlockedAppsScreen() {
           <View style={styles.finishBanner}>
             <Text style={{ fontSize: 22 }}>✨</Text>
             <Text style={styles.finishText}>
-              Finish all tasks to unlock everything
+              {t.finish_all}
             </Text>
             <Feather name="chevron-right" size={18} color={colors.primary} />
           </View>

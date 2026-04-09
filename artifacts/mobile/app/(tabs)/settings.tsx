@@ -17,6 +17,7 @@ import { ThemeBackground } from "@/components/ThemeBackground";
 import { RewardPopup } from "@/components/RewardPopup";
 import { type BoostType, useAppContext } from "@/context/AppContext";
 import { type ThemeName } from "@/constants/colors";
+import { useLanguage } from "@/context/LanguageContext";
 import { useTheme } from "@/context/ThemeContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -84,6 +85,7 @@ function rewardRowDesc(tier: string): string {
 export default function RewardsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { t, language, setLanguage } = useLanguage();
   const { themeName, setTheme, unlockedThemes } = useTheme();
   const {
     streak,
@@ -579,7 +581,7 @@ export default function RewardsScreen() {
         </View>
 
         {/* ── Profile card ───────────────────────── */}
-        <Text style={styles.sectionLabel}>Profile</Text>
+        <Text style={styles.sectionLabel}>{t.profile_section}</Text>
         <View style={styles.profileCard}>
           <TouchableOpacity
             style={styles.avatarBtn}
@@ -662,6 +664,53 @@ export default function RewardsScreen() {
           </>
         )}
 
+        {/* ── Language section ──────────────────── */}
+        <Text style={styles.sectionLabel}>{t.language_section}</Text>
+        <View style={{
+          marginHorizontal: 16,
+          marginBottom: 20,
+          borderRadius: colors.radius + 4,
+          backgroundColor: colors.card,
+          borderWidth: 1,
+          borderColor: colors.border,
+          flexDirection: "row",
+          overflow: "hidden",
+        }}>
+          {(["en", "de"] as const).map((lang, idx) => {
+            const isActive = language === lang;
+            return (
+              <TouchableOpacity
+                key={lang}
+                style={{
+                  flex: 1,
+                  paddingVertical: 14,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  backgroundColor: isActive ? colors.primary : "transparent",
+                  borderLeftWidth: idx > 0 ? 1 : 0,
+                  borderLeftColor: colors.border,
+                  gap: 4,
+                  flexDirection: "row",
+                }}
+                onPress={() => {
+                  Haptics.selectionAsync();
+                  setLanguage(lang);
+                }}
+              >
+                <Text style={{ fontSize: 16 }}>{lang === "en" ? "🇬🇧" : "🇩🇪"}</Text>
+                <Text style={{
+                  fontSize: 14,
+                  fontWeight: "700",
+                  color: isActive ? colors.primaryForeground : colors.foreground,
+                  marginLeft: 6,
+                }}>
+                  {lang === "en" ? t.english : t.german}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+
         {/* ── Next Reward hero card ──────────────── */}
         {nextReward ? (
           <View style={styles.nextRewardCard}>
@@ -669,9 +718,9 @@ export default function RewardsScreen() {
               <Text style={styles.giftEmoji}>🎁</Text>
             </View>
             <View style={styles.nextRewardRight}>
-              <Text style={styles.nextRewardLabel}>Next Reward</Text>
-              <Text style={styles.nextRewardTitle}>Surprise reward</Text>
-              <Text style={styles.nextRewardSub}>Keep your streak alive!</Text>
+              <Text style={styles.nextRewardLabel}>{t.next_reward}</Text>
+              <Text style={styles.nextRewardTitle}>{t.surprise_reward}</Text>
+              <Text style={styles.nextRewardSub}>{t.keep_streak}</Text>
               {daysToNext === 0 ? (
                 <TouchableOpacity
                   style={styles.claimNowBtn}
@@ -680,13 +729,13 @@ export default function RewardsScreen() {
                     setPendingReward(nextReward);
                   }}
                 >
-                  <Text style={styles.claimNowText}>Claim Now!</Text>
+                  <Text style={styles.claimNowText}>{t.claim_now}</Text>
                 </TouchableOpacity>
               ) : null}
             </View>
             {daysToNext !== null && daysToNext > 0 && (
               <View style={styles.inDaysBadge}>
-                <Text style={styles.inDaysText}>In {daysToNext} day{daysToNext !== 1 ? "s" : ""}</Text>
+                <Text style={styles.inDaysText}>{t.in_x_days(daysToNext)}</Text>
               </View>
             )}
           </View>
@@ -704,7 +753,7 @@ export default function RewardsScreen() {
         )}
 
         {/* ── Upcoming Rewards ──────────────────── */}
-        <Text style={styles.sectionLabel}>Upcoming Rewards</Text>
+        <Text style={styles.sectionLabel}>{t.upcoming_rewards}</Text>
         <View style={styles.upcomingCard}>
           {upcomingList.length > 0 ? (
             upcomingList.map((r, i) => {
@@ -755,7 +804,7 @@ export default function RewardsScreen() {
         </View>
 
         {/* ── Your Boosts ───────────────────────── */}
-        <Text style={styles.sectionLabel}>Your Boosts</Text>
+        <Text style={styles.sectionLabel}>{t.your_boosts}</Text>
         {boostEntries.length > 0 ? (
           <View style={styles.boostsGrid}>
             {boostEntries.map(([key, count]) => {
@@ -799,23 +848,23 @@ export default function RewardsScreen() {
         )}
 
         {/* ── Themes ────────────────────────────── */}
-        <Text style={styles.sectionLabel}>Themes</Text>
+        <Text style={styles.sectionLabel}>{t.themes_section}</Text>
         <View style={styles.themeGrid}>
-          {ALL_THEMES.map((t) => {
-            const isActive = themeName === t.id;
-            const isUnlocked = unlockedThemes.includes(t.id);
-            const daysLeft = t.unlockDay === 0 ? 0 : Math.max(0, t.unlockDay - streak);
+          {ALL_THEMES.map((themeInfo) => {
+            const isActive = themeName === themeInfo.id;
+            const isUnlocked = unlockedThemes.includes(themeInfo.id);
+            const daysLeft = themeInfo.unlockDay === 0 ? 0 : Math.max(0, themeInfo.unlockDay - streak);
             const isSoon = !isUnlocked && daysLeft <= 3 && daysLeft > 0;
 
             return (
               <TouchableOpacity
-                key={t.id}
+                key={themeInfo.id}
                 style={[
                   styles.themeCard,
                   {
-                    backgroundColor: isActive ? t.preview[2] + "cc" : colors.card,
-                    borderColor: isActive ? t.preview[0] : colors.border,
-                    shadowColor: isActive ? t.preview[0] : "transparent",
+                    backgroundColor: isActive ? themeInfo.preview[2] + "cc" : colors.card,
+                    borderColor: isActive ? themeInfo.preview[0] : colors.border,
+                    shadowColor: isActive ? themeInfo.preview[0] : "transparent",
                     shadowOffset: { width: 0, height: 4 },
                     shadowOpacity: isActive ? 0.2 : 0,
                     shadowRadius: 8,
@@ -826,15 +875,15 @@ export default function RewardsScreen() {
                 onPress={() => {
                   if (!isUnlocked) return;
                   Haptics.selectionAsync();
-                  setTheme(t.id);
+                  setTheme(themeInfo.id);
                 }}
                 disabled={!isUnlocked}
               >
                 <View style={styles.themeTop}>
-                  <Text style={styles.themeEmoji}>{t.emoji}</Text>
+                  <Text style={styles.themeEmoji}>{themeInfo.emoji}</Text>
                   <View style={[styles.themeBadge, {
                     backgroundColor: isActive
-                      ? t.preview[0] + "25"
+                      ? themeInfo.preview[0] + "25"
                       : isUnlocked
                       ? colors.success + "20"
                       : isSoon
@@ -843,32 +892,32 @@ export default function RewardsScreen() {
                   }]}>
                     <Text style={[styles.themeBadgeText, {
                       color: isActive
-                        ? t.preview[0]
+                        ? themeInfo.preview[0]
                         : isUnlocked
                         ? colors.success
                         : isSoon
                         ? colors.warning
                         : colors.mutedForeground,
                     }]}>
-                      {isActive ? "Active" : isUnlocked ? "Free" : isSoon ? "Soon" : "Locked"}
+                      {isActive ? t.active : isUnlocked ? t.free : isSoon ? t.soon : t.locked}
                     </Text>
                   </View>
                 </View>
 
                 <View style={styles.themePreviewRow}>
-                  {t.preview.map((c, i) => (
+                  {themeInfo.preview.map((c, i) => (
                     <View key={i} style={[styles.themePreviewDot, { backgroundColor: c }]} />
                   ))}
                 </View>
 
-                <Text style={styles.themeName}>{t.name}</Text>
-                <Text style={styles.themeDesc}>{t.description}</Text>
+                <Text style={styles.themeName}>{themeInfo.name}</Text>
+                <Text style={styles.themeDesc}>{themeInfo.description}</Text>
 
                 {!isUnlocked && (
                   <View style={styles.themeUnlockNote}>
                     <Feather name="lock" size={10} color={colors.mutedForeground} />
                     <Text style={styles.themeUnlockText}>
-                      {daysLeft > 0 ? `${daysLeft} day${daysLeft !== 1 ? "s" : ""} to unlock` : `Day ${t.unlockDay}`}
+                      {daysLeft > 0 ? t.days_to_unlock(daysLeft) : `Day ${themeInfo.unlockDay}`}
                     </Text>
                   </View>
                 )}

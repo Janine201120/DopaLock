@@ -193,18 +193,18 @@ const THEME_UNLOCK_DAYS: Record<ThemeName, number> = {
 
 function generateScheduledRewards(): ScheduledReward[] {
   const milestones: Array<{ day: number; tier: RewardTier }> = [
-    { day: 2, tier: "short" },
-    { day: 4, tier: "short" },
-    { day: 7, tier: "medium" },
-    { day: 10, tier: "medium" },
-    { day: 12, tier: "medium" },
+    { day: 4,  tier: "short" },
+    { day: 7,  tier: "medium" },
     { day: 14, tier: "medium" },
-    { day: 18, tier: "long" },
-    { day: 20, tier: "long" },
-    { day: 25, tier: "long" },
     { day: 30, tier: "rare" },
-    { day: 45, tier: "rare" },
+    { day: 34, tier: "short" },
+    { day: 37, tier: "medium" },
+    { day: 44, tier: "long" },
     { day: 60, tier: "rare" },
+    { day: 64, tier: "short" },
+    { day: 67, tier: "medium" },
+    { day: 74, tier: "long" },
+    { day: 90, tier: "rare" },
   ];
 
   const shortPool: RewardKind[] = [
