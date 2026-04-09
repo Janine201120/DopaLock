@@ -392,7 +392,7 @@ export default function RewardsScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { t } = useLanguage();
-  const { themeName, setTheme, unlockedThemes } = useTheme();
+  const { themeName, setTheme } = useTheme();
   const {
     streak,
     boosts,
@@ -1134,7 +1134,7 @@ export default function RewardsScreen() {
               🎨 Themes
             </Text>
             <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-              {ALL_THEMES.filter((th) => unlockedThemes.includes(th.id)).map((th) => {
+              {ALL_THEMES.map((th) => {
                 const isActive = themeName === th.id;
                 return (
                   <TouchableOpacity
@@ -1219,9 +1219,6 @@ export default function RewardsScreen() {
         <View style={styles.themeGrid}>
           {ALL_THEMES.map((themeInfo) => {
             const isActive = themeName === themeInfo.id;
-            const isUnlocked = unlockedThemes.includes(themeInfo.id);
-            const daysLeft = themeInfo.unlockDay === 0 ? 0 : Math.max(0, themeInfo.unlockDay - streak);
-            const isSoon = !isUnlocked && daysLeft <= 3 && daysLeft > 0;
 
             return (
               <TouchableOpacity
@@ -1236,37 +1233,24 @@ export default function RewardsScreen() {
                     shadowOpacity: isActive ? 0.2 : 0,
                     shadowRadius: 8,
                     elevation: isActive ? 4 : 1,
-                    opacity: !isUnlocked && !isSoon ? 0.6 : 1,
                   },
                 ]}
                 onPress={() => {
-                  if (!isUnlocked) return;
                   Haptics.selectionAsync();
                   setTheme(themeInfo.id);
                 }}
-                disabled={!isUnlocked}
               >
                 <View style={styles.themeTop}>
                   <Text style={styles.themeEmoji}>{themeInfo.emoji}</Text>
                   <View style={[styles.themeBadge, {
                     backgroundColor: isActive
                       ? themeInfo.preview[0] + "25"
-                      : isUnlocked
-                      ? colors.success + "20"
-                      : isSoon
-                      ? colors.warning + "20"
-                      : colors.muted,
+                      : colors.success + "20",
                   }]}>
                     <Text style={[styles.themeBadgeText, {
-                      color: isActive
-                        ? themeInfo.preview[0]
-                        : isUnlocked
-                        ? colors.success
-                        : isSoon
-                        ? colors.warning
-                        : colors.mutedForeground,
+                      color: isActive ? themeInfo.preview[0] : colors.success,
                     }]}>
-                      {isActive ? t.active : isUnlocked ? t.free : isSoon ? t.soon : t.locked}
+                      {isActive ? t.active : t.free}
                     </Text>
                   </View>
                 </View>
@@ -1291,15 +1275,6 @@ export default function RewardsScreen() {
 
                 <Text style={styles.themeName}>{themeInfo.name}</Text>
                 <Text style={styles.themeDesc}>{themeInfo.description}</Text>
-
-                {!isUnlocked && (
-                  <View style={styles.themeUnlockNote}>
-                    <Feather name="lock" size={10} color={colors.mutedForeground} />
-                    <Text style={styles.themeUnlockText}>
-                      {daysLeft > 0 ? t.days_to_unlock(daysLeft) : `Day ${themeInfo.unlockDay}`}
-                    </Text>
-                  </View>
-                )}
               </TouchableOpacity>
             );
           })}

@@ -15,23 +15,20 @@ type ThemeContextType = {
 const ThemeContext = createContext<ThemeContextType | null>(null);
 
 const THEME_KEY = "@focuslock:theme";
-const UNLOCKED_THEMES_KEY = "@focuslock:unlocked_themes";
+
+const ALL_THEME_NAMES: ThemeName[] = [
+  "floral", "forest", "default", "fruit", "cleangirl",
+  "ocean", "soft", "minimal", "autumn", "summer",
+  "sunset", "candy", "christmas",
+];
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [themeName, setThemeName] = useState<ThemeName>("floral");
-  const [unlockedThemes, setUnlockedThemesState] = useState<ThemeName[]>(["floral", "forest"]);
+  const [unlockedThemes, setUnlockedThemesState] = useState<ThemeName[]>(ALL_THEME_NAMES);
 
   useEffect(() => {
-    Promise.all([
-      AsyncStorage.getItem(THEME_KEY),
-      AsyncStorage.getItem(UNLOCKED_THEMES_KEY),
-    ]).then(([stored, storedUnlocked]) => {
+    AsyncStorage.getItem(THEME_KEY).then((stored) => {
       if (stored) setThemeName(stored as ThemeName);
-      if (storedUnlocked) {
-        const parsed: ThemeName[] = JSON.parse(storedUnlocked);
-        const withDefaults = Array.from(new Set([...parsed, "floral", "forest"]));
-        setUnlockedThemesState(withDefaults as ThemeName[]);
-      }
     });
   }, []);
 
@@ -40,10 +37,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     await AsyncStorage.setItem(THEME_KEY, name);
   };
 
-  const setUnlockedThemes = async (themes: ThemeName[]) => {
-    const withDefaults = Array.from(new Set([...themes, "floral", "forest"])) as ThemeName[];
-    setUnlockedThemesState(withDefaults);
-    await AsyncStorage.setItem(UNLOCKED_THEMES_KEY, JSON.stringify(withDefaults));
+  const setUnlockedThemes = (_themes: ThemeName[]) => {
+    // All themes are always unlocked — no-op kept for API compatibility
   };
 
   const radius = THEME_RADII[themeName] ?? colors.radius;
