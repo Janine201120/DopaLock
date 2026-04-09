@@ -60,126 +60,260 @@ const BOOST_INFO: Record<BoostType, { name: string; emoji: string; description: 
 // Mini theme preview component — shows a real mini app UI per theme
 function MiniThemePreview({ preview, id, emoji, wide }: { preview: [string, string, string]; id: string; emoji: string; wide?: boolean }) {
   const [primary, accent, bg] = preview;
-  // Use a standard viewBox; SVG will scale to fill its container
   const vW = 300; const vH = 120;
   const ringR = 24; const ringCx = 42; const ringCy = vH / 2;
   const circ = 2 * Math.PI * ringR;
 
-  const Decoration = () => {
-    const rX = vW - 70; // right decoration anchor
+  // Full-canvas background decoration — renders BEHIND the UI chrome
+  const BgDecoration = () => {
     switch (id) {
       case "floral": return (
         <>
-          <Path d={`M${rX} 12 Q${rX + 8} 4 ${rX + 16} 12 Q${rX + 24} 20 ${rX + 16} 28 Q${rX + 8} 36 ${rX} 28 Q${rX - 8} 20 ${rX} 12Z`} fill={accent + "55"} />
-          <Path d={`M${rX + 20} 72 Q${rX + 28} 64 ${rX + 36} 72 Q${rX + 44} 80 ${rX + 36} 88 Q${rX + 28} 96 ${rX + 20} 88 Q${rX + 12} 80 ${rX + 20} 72Z`} fill={primary + "40"} />
-          <Path d={`M${rX - 18} 16 Q${rX - 14} 10 ${rX - 8} 16 Q${rX - 2} 22 ${rX - 8} 26 Q${rX - 14} 32 ${rX - 18} 26 Q${rX - 24} 20 ${rX - 18} 16Z`} fill={primary + "35"} />
-          <Path d={`M${rX + 44} 40 Q${rX + 48} 34 ${rX + 52} 40 Q${rX + 56} 46 ${rX + 52} 50 Q${rX + 48} 54 ${rX + 44} 50 Q${rX + 40} 44 ${rX + 44} 40Z`} fill={accent + "45"} />
+          {/* Full-canvas pink/lavender wash */}
+          <Rect x="0" y="0" width="300" height="120" fill="#f9d6ee" opacity="0.55" />
+          {/* Large petals scattered across the whole canvas */}
+          <Ellipse cx="8" cy="10" rx="28" ry="12" fill="#e879b0" opacity="0.45" transform="rotate(30 8 10)" />
+          <Ellipse cx="22" cy="4" rx="24" ry="10" fill="#c084fc" opacity="0.38" transform="rotate(-15 22 4)" />
+          <Ellipse cx="155" cy="4" rx="28" ry="11" fill="#f472b6" opacity="0.32" transform="rotate(8 155 4)" />
+          <Ellipse cx="265" cy="6" rx="32" ry="13" fill="#e879b0" opacity="0.48" transform="rotate(-22 265 6)" />
+          <Ellipse cx="284" cy="22" rx="26" ry="11" fill="#c084fc" opacity="0.42" transform="rotate(38 284 22)" />
+          <Ellipse cx="276" cy="55" rx="28" ry="12" fill="#f472b6" opacity="0.38" transform="rotate(-12 276 55)" />
+          <Ellipse cx="262" cy="96" rx="32" ry="13" fill="#c084fc" opacity="0.44" transform="rotate(22 262 96)" />
+          <Ellipse cx="285" cy="110" rx="26" ry="11" fill="#e879b0" opacity="0.40" transform="rotate(-35 285 110)" />
+          <Ellipse cx="10" cy="108" rx="24" ry="10" fill="#f472b6" opacity="0.34" transform="rotate(18 10 108)" />
+          {/* Flower centers */}
+          <SvgCircle cx="265" cy="6" r="5" fill="#fb7185" opacity="0.75" />
+          <SvgCircle cx="276" cy="55" r="4" fill="#d946ef" opacity="0.7" />
+          <SvgCircle cx="262" cy="96" r="5" fill="#f472b6" opacity="0.75" />
+          <SvgCircle cx="155" cy="4" r="3.5" fill="#e879b0" opacity="0.7" />
         </>
       );
       case "forest": return (
         <>
-          <Path d={`M${rX} 8 L${rX + 12} 28 L${rX - 12} 28Z`} fill={accent + "60"} />
-          <Path d={`M${rX + 22} 22 L${rX + 32} 38 L${rX + 12} 38Z`} fill={primary + "50"} />
-          <Path d={`M${rX + 12} 72 L${rX + 22} 90 L${rX + 2} 90Z`} fill={accent + "50"} />
-          <Path d={`M${rX - 10} 75 L${rX - 2} 90 L${rX - 18} 90Z`} fill={primary + "55"} />
-          <Rect x={rX - 3} y={28} width={6} height={10} rx={2} fill={primary + "50"} />
-          <Rect x={rX + 19} y={38} width={6} height={9} rx={2} fill={accent + "50"} />
+          {/* Forest green wash */}
+          <Rect x="0" y="0" width="300" height="120" fill="#bbf7d0" opacity="0.5" />
+          {/* Large leaf shapes across the canvas */}
+          <Ellipse cx="270" cy="14" rx="38" ry="16" fill="#15803d" opacity="0.5" transform="rotate(-28 270 14)" />
+          <Ellipse cx="248" cy="36" rx="32" ry="14" fill="#16a34a" opacity="0.45" transform="rotate(18 248 36)" />
+          <Ellipse cx="284" cy="62" rx="34" ry="15" fill="#15803d" opacity="0.48" transform="rotate(-18 284 62)" />
+          <Ellipse cx="258" cy="84" rx="30" ry="13" fill="#4ade80" opacity="0.42" transform="rotate(28 258 84)" />
+          <Ellipse cx="272" cy="110" rx="36" ry="15" fill="#16a34a" opacity="0.50" transform="rotate(10 272 110)" />
+          <Ellipse cx="152" cy="6" rx="32" ry="13" fill="#4ade80" opacity="0.35" transform="rotate(-5 152 6)" />
+          <Ellipse cx="222" cy="14" rx="22" ry="9" fill="#15803d" opacity="0.38" transform="rotate(22 222 14)" />
+          <Ellipse cx="228" cy="108" rx="24" ry="10" fill="#16a34a" opacity="0.42" transform="rotate(-18 228 108)" />
+          {/* Stem details */}
+          <Path d="M264 16 L252 30" stroke="#166534" strokeWidth="2" opacity="0.5" />
+          <Path d="M262 86 L250 100" stroke="#166534" strokeWidth="2" opacity="0.5" />
         </>
       );
       case "ocean": return (
         <>
-          <Path d={`M120 ${vH - 28} Q150 ${vH - 44} 180 ${vH - 28} Q210 ${vH - 12} 240 ${vH - 28}`} stroke={primary + "55"} strokeWidth="3.5" fill="none" />
-          <Path d={`M120 ${vH - 16} Q155 ${vH - 32} 190 ${vH - 16} Q215 ${vH - 4} 240 ${vH - 16}`} stroke={accent + "45"} strokeWidth="3" fill="none" />
-          <Ellipse cx={rX + 30} cy="22" rx="20" ry="9" fill={primary + "25"} />
-          <Ellipse cx={rX + 20} cy="30" rx="12" ry="5" fill={accent + "20"} />
+          {/* Ocean blue tint */}
+          <Rect x="0" y="0" width="300" height="120" fill="#bae6fd" opacity="0.45" />
+          <Rect x="0" y="60" width="300" height="60" fill="#0ea5e9" opacity="0.18" />
+          {/* Full-width waves */}
+          <Path d="M0 88 Q38 74 75 88 Q113 102 150 88 Q188 74 225 88 Q263 102 300 88 L300 120 L0 120 Z" fill="#0284c7" opacity="0.35" />
+          <Path d="M0 98 Q50 84 100 98 Q150 112 200 98 Q250 84 300 98 L300 120 L0 120 Z" fill="#38bdf8" opacity="0.38" />
+          <Path d="M0 110 Q60 98 120 110 Q180 122 240 110 Q270 104 300 110" stroke="#0284c7" strokeWidth="2.5" fill="none" opacity="0.5" />
+          {/* Sun */}
+          <SvgCircle cx="278" cy="20" r="20" fill="#fde68a" opacity="0.45" />
+          <SvgCircle cx="278" cy="20" r="12" fill="#fbbf24" opacity="0.55" />
+          {/* Bubbles */}
+          <SvgCircle cx="258" cy="64" r="8" fill="#38bdf8" opacity="0.55" />
+          <SvgCircle cx="275" cy="52" r="6" fill="#7dd3fc" opacity="0.6" />
+          <SvgCircle cx="270" cy="76" r="5" fill="#38bdf8" opacity="0.5" />
+          <SvgCircle cx="282" cy="70" r="4" fill="#93c5fd" opacity="0.55" />
+          <SvgCircle cx="250" cy="48" r="4" fill="#7dd3fc" opacity="0.45" />
         </>
       );
       case "fruit": return (
         <>
-          <Path d={`M${rX} 8 C${rX + 4} 0 ${rX + 14} 0 ${rX + 14} 10 C${rX + 14} 22 ${rX + 7} 28 ${rX + 7} 34 C${rX + 7} 28 ${rX} 22 ${rX} 10Z`} fill={accent + "50"} />
-          <SvgCircle cx={rX + 30} cy="22" r="16" fill={accent + "45"} />
-          <SvgCircle cx={rX + 22} cy="78" r="12" fill={primary + "40"} />
-          <SvgCircle cx={rX + 40} cy="70" r="10" fill={accent + "35"} />
-          <SvgCircle cx={rX + 50} cy="82" r="8" fill={primary + "30"} />
-        </>
-      );
-      case "summer": return (
-        <>
-          <SvgCircle cx={rX + 20} cy="24" r="22" fill={primary + "40"} />
-          {[0, 45, 90, 135, 180, 225, 270, 315].map((angle, i) => {
-            const rad = (angle * Math.PI) / 180;
-            const x1 = (rX + 20) + Math.cos(rad) * 23; const y1 = 24 + Math.sin(rad) * 23;
-            const x2 = (rX + 20) + Math.cos(rad) * 32; const y2 = 24 + Math.sin(rad) * 32;
-            return <Path key={i} d={`M${x1} ${y1} L${x2} ${y2}`} stroke={primary + "60"} strokeWidth="3.5" strokeLinecap="round" />;
-          })}
-        </>
-      );
-      case "candy": return (
-        <>
-          <SvgCircle cx={rX + 4} cy="14" r="9" fill={primary + "55"} />
-          <SvgCircle cx={rX + 20} cy="28" r="6" fill={accent + "50"} />
-          <SvgCircle cx={rX + 34} cy="12" r="8" fill={accent + "45"} />
-          <SvgCircle cx={rX + 16} cy="78" r="10" fill={primary + "45"} />
-          <SvgCircle cx={rX + 34} cy="68" r="7" fill={accent + "55"} />
-          <SvgCircle cx={rX + 46} cy="82" r="8" fill={primary + "40"} />
-        </>
-      );
-      case "minimal": return (
-        <>
-          <Rect x={rX - 10} y="12" width="60" height="4" rx="2" fill={primary + "40"} />
-          <Rect x={rX - 10} y="22" width="44" height="3" rx="1.5" fill={primary + "25"} />
-          <Rect x={rX - 10} y="32" width="52" height="3" rx="1.5" fill={primary + "20"} />
-          <Rect x={rX - 10} y="72" width="60" height="4" rx="2" fill={primary + "40"} />
-          <Rect x={rX - 10} y="82" width="38" height="3" rx="1.5" fill={primary + "25"} />
-        </>
-      );
-      case "autumn": return (
-        <>
-          <Path d={`M${rX} 10 Q${rX + 10} 2 ${rX + 14} 12 Q${rX + 18} 24 ${rX + 8} 28 Q${rX - 2} 32 ${rX - 4} 20 Q${rX - 6} 8 ${rX} 10Z`} fill={primary + "50"} />
-          <Path d={`M${rX + 30} 68 Q${rX + 40} 60 ${rX + 44} 70 Q${rX + 48} 82 ${rX + 38} 86 Q${rX + 28} 90 ${rX + 26} 78 Q${rX + 24} 66 ${rX + 30} 68Z`} fill={accent + "45"} />
-          <Path d={`M${rX + 12} 24 L${rX - 4} 40`} stroke={primary + "50"} strokeWidth="2" />
-          <Path d={`M${rX + 36} 78 L${rX + 52} 64`} stroke={accent + "40"} strokeWidth="2" />
-          <Path d={`M${rX + 10} 50 Q${rX + 16} 44 ${rX + 22} 50 Q${rX + 28} 56 ${rX + 22} 60 Q${rX + 16} 64 ${rX + 10} 60 Q${rX + 4} 54 ${rX + 10} 50Z`} fill={accent + "35"} />
-        </>
-      );
-      case "christmas": return (
-        <>
-          <Path d={`M${rX + 10} 8 L${rX + 20} 28 L${rX} 28Z`} fill={accent + "70"} />
-          <Path d={`M${rX + 6} 26 L${rX + 18} 48 L${rX - 6} 48Z`} fill={accent + "60"} />
-          <Rect x={rX + 5} y={48} width={10} height={12} rx={2} fill={primary + "60"} />
-          <SvgCircle cx={rX + 32} cy="72" r="12" fill={primary + "50"} />
-          <SvgCircle cx={rX + 48} cy="62" r="8" fill={accent + "55"} />
-          <SvgCircle cx={rX + 44} cy="80" r="7" fill={accent + "45"} />
-        </>
-      );
-      case "soft": return (
-        <>
-          <SvgCircle cx={rX + 16} cy="18" r="14" fill={primary + "30"} />
-          <SvgCircle cx={rX + 36} cy="30" r="10" fill={accent + "40"} />
-          <SvgCircle cx={rX + 10} cy="80" r="12" fill={accent + "30"} />
-          <SvgCircle cx={rX + 34} cy="75" r="8" fill={primary + "25"} />
-        </>
-      );
-      case "sunset": return (
-        <>
-          <Path d={`M0 ${vH} Q${vW / 2} ${vH * 0.5} ${vW} ${vH}`} fill={primary + "20"} />
-          <Path d={`M0 ${vH} Q${vW / 2} ${vH * 0.65} ${vW} ${vH}`} fill={accent + "25"} />
-          <SvgCircle cx={rX + 20} cy="28" r="18" fill={primary + "40"} />
+          {/* Bright fruit background */}
+          <Rect x="0" y="0" width="300" height="120" fill="#ffe4e6" opacity="0.5" />
+          {/* Orange */}
+          <SvgCircle cx="270" cy="20" r="24" fill="#f97316" opacity="0.75" />
+          <SvgCircle cx="270" cy="20" r="15" fill="#fdba74" opacity="0.6" />
+          {/* Green apple */}
+          <SvgCircle cx="218" cy="10" r="16" fill="#4ade80" opacity="0.7" />
+          <Rect x="224" y="0" width="5" height="8" rx="2" fill="#166534" opacity="0.75" />
+          {/* Grape cluster */}
+          <SvgCircle cx="254" cy="55" r="11" fill="#a855f7" opacity="0.7" />
+          <SvgCircle cx="272" cy="50" r="11" fill="#9333ea" opacity="0.7" />
+          <SvgCircle cx="263" cy="66" r="11" fill="#a855f7" opacity="0.65" />
+          <SvgCircle cx="280" cy="62" r="10" fill="#7c3aed" opacity="0.65" />
+          {/* Strawberry */}
+          <Ellipse cx="272" cy="94" rx="17" ry="21" fill="#ef4444" opacity="0.75" />
+          <Ellipse cx="272" cy="84" rx="10" ry="7" fill="#16a34a" opacity="0.75" />
+          {/* Banana */}
+          <Path d="M10 6 Q20 18 14 30 Q10 36 8 36 Q6 28 10 16 Q12 10 10 6Z" fill="#fde047" opacity="0.7" />
+          {/* Lemon */}
+          <Ellipse cx="16" cy="100" rx="16" ry="11" fill="#fef08a" opacity="0.72" transform="rotate(-18 16 100)" />
         </>
       );
       case "cleangirl": return (
         <>
-          <Rect x={rX} y="10" width="50" height="30" rx="8" fill={primary + "20"} />
-          <Rect x={rX + 6} y="18" width="30" height="4" rx="2" fill={primary + "50"} />
-          <Rect x={rX + 6} y="26" width="20" height="3" rx="1.5" fill={accent + "40"} />
-          <Rect x={rX} y="60" width="44" height="44" rx="8" fill={accent + "18"} />
-          <Rect x={rX + 6} y="68" width="28" height="4" rx="2" fill={accent + "50"} />
+          {/* Warm cream canvas */}
+          <Rect x="0" y="0" width="300" height="120" fill="#fef3c7" opacity="0.55" />
+          {/* Gold horizontal lines — luxury magazine feel */}
+          <Rect x="0" y="32" width="300" height="1.5" fill="#d97706" opacity="0.25" />
+          <Rect x="0" y="78" width="300" height="1" fill="#b45309" opacity="0.2" />
+          {/* Geometric card — top right */}
+          <Rect x="244" y="12" width="52" height="36" rx="6" fill="#fbbf24" opacity="0.28" />
+          <Rect x="250" y="20" width="30" height="4" rx="2" fill="#b45309" opacity="0.55" />
+          <Rect x="250" y="28" width="20" height="3" rx="1.5" fill="#d97706" opacity="0.45" />
+          {/* Diamond shapes */}
+          <Path d="M268 70 L278 83 L268 96 L258 83 Z" fill="#fbbf24" opacity="0.42" />
+          <Path d="M281 54 L288 63 L281 72 L274 63 Z" fill="#f59e0b" opacity="0.52" />
+          {/* Gold dots / stars */}
+          <SvgCircle cx="252" cy="52" r="3.5" fill="#fbbf24" opacity="0.8" />
+          <SvgCircle cx="262" cy="108" r="2.5" fill="#d97706" opacity="0.7" />
+          <SvgCircle cx="290" cy="42" r="2" fill="#fbbf24" opacity="0.65" />
+          <SvgCircle cx="286" cy="102" r="2.5" fill="#f59e0b" opacity="0.6" />
+          {/* Side accent bars */}
+          <Rect x="294" y="0" width="2.5" height="120" fill="#b45309" opacity="0.18" />
+        </>
+      );
+      case "summer": return (
+        <>
+          <Rect x="0" y="0" width="300" height="120" fill="#fef9c3" opacity="0.55" />
+          {/* Large sun */}
+          <SvgCircle cx="270" cy="24" r="30" fill="#fde047" opacity="0.42" />
+          <SvgCircle cx="270" cy="24" r="20" fill="#facc15" opacity="0.62" />
+          <SvgCircle cx="270" cy="24" r="12" fill="#f59e0b" opacity="0.7" />
+          {/* Sun rays */}
+          {[0, 40, 80, 120, 160, 200, 240, 280, 320].map((angle, i) => {
+            const rad = (angle * Math.PI) / 180;
+            const x1 = 270 + Math.cos(rad) * 32; const y1 = 24 + Math.sin(rad) * 32;
+            const x2 = 270 + Math.cos(rad) * 46; const y2 = 24 + Math.sin(rad) * 46;
+            return <Path key={i} d={`M${x1} ${y1} L${x2} ${y2}`} stroke="#fbbf24" strokeWidth="4" strokeLinecap="round" opacity="0.55" />;
+          })}
+          {/* Wavy bottom */}
+          <Path d="M0 100 Q25 90 50 100 Q75 110 100 100 Q125 90 150 100 Q175 110 200 100 Q225 90 250 100 Q275 110 300 100 L300 120 L0 120 Z" fill="#fde047" opacity="0.32" />
+        </>
+      );
+      case "candy": return (
+        <>
+          <Rect x="0" y="0" width="300" height="120" fill="#fce7f3" opacity="0.55" />
+          {/* Large candy bubbles on right */}
+          <SvgCircle cx="258" cy="14" r="20" fill="#ec4899" opacity="0.48" />
+          <SvgCircle cx="280" cy="36" r="15" fill="#f0abfc" opacity="0.55" />
+          <SvgCircle cx="262" cy="52" r="17" fill="#ec4899" opacity="0.44" />
+          <SvgCircle cx="282" cy="70" r="14" fill="#f9a8d4" opacity="0.55" />
+          <SvgCircle cx="256" cy="86" r="19" fill="#f0abfc" opacity="0.48" />
+          <SvgCircle cx="278" cy="106" r="16" fill="#ec4899" opacity="0.52" />
+          {/* Accent dots across top */}
+          <SvgCircle cx="140" cy="7" r="6" fill="#f472b6" opacity="0.42" />
+          <SvgCircle cx="160" cy="12" r="5" fill="#e879f9" opacity="0.38" />
+          <SvgCircle cx="175" cy="6" r="4.5" fill="#c026d3" opacity="0.35" />
+          <SvgCircle cx="8" cy="20" r="7" fill="#f9a8d4" opacity="0.45" />
+          <SvgCircle cx="12" cy="100" r="8" fill="#ec4899" opacity="0.38" />
+        </>
+      );
+      case "minimal": return (
+        <>
+          {/* Dark background — the bg is already #09090b */}
+          <Rect x="230" y="0" width="70" height="120" fill="#27272a" opacity="0.5" />
+          {/* Thin geometric lines */}
+          <Rect x="230" y="28" width="65" height="1" fill="#e4e4e7" opacity="0.3" />
+          <Rect x="238" y="43" width="50" height="0.8" fill="#71717a" opacity="0.5" />
+          <Rect x="230" y="58" width="65" height="1" fill="#e4e4e7" opacity="0.32" />
+          <Rect x="242" y="73" width="38" height="0.8" fill="#71717a" opacity="0.45" />
+          <Rect x="230" y="88" width="65" height="1" fill="#e4e4e7" opacity="0.3" />
+          {/* Abstract circle outline */}
+          <SvgCircle cx="268" cy="60" r="22" fill="none" stroke="#e4e4e7" strokeWidth="1.5" opacity="0.28" />
+          <SvgCircle cx="268" cy="60" r="12" fill="none" stroke="#71717a" strokeWidth="1" opacity="0.38" />
+          <SvgCircle cx="268" cy="60" r="3" fill="#e4e4e7" opacity="0.5" />
+        </>
+      );
+      case "autumn": return (
+        <>
+          <Rect x="0" y="0" width="300" height="120" fill="#fed7aa" opacity="0.4" />
+          {/* Falling autumn leaves */}
+          <Ellipse cx="268" cy="14" rx="16" ry="7" fill="#92400e" opacity="0.62" transform="rotate(-32 268 14)" />
+          <Ellipse cx="280" cy="36" rx="18" ry="8" fill="#d97706" opacity="0.62" transform="rotate(26 280 36)" />
+          <Ellipse cx="262" cy="58" rx="17" ry="7" fill="#b45309" opacity="0.58" transform="rotate(-16 262 58)" />
+          <Ellipse cx="274" cy="78" rx="20" ry="8" fill="#d97706" opacity="0.62" transform="rotate(42 274 78)" />
+          <Ellipse cx="258" cy="100" rx="16" ry="7" fill="#92400e" opacity="0.60" transform="rotate(-22 258 100)" />
+          <Ellipse cx="234" cy="8" rx="13" ry="6" fill="#ea580c" opacity="0.50" transform="rotate(18 234 8)" />
+          <Ellipse cx="238" cy="112" rx="14" ry="6" fill="#d97706" opacity="0.52" transform="rotate(-38 238 112)" />
+          <Ellipse cx="218" cy="60" rx="12" ry="5" fill="#92400e" opacity="0.40" transform="rotate(10 218 60)" />
+          {/* Leaf stems */}
+          <Path d="M264 16 L254 28" stroke="#78350f" strokeWidth="1.5" opacity="0.5" />
+          <Path d="M260 60 L250 72" stroke="#78350f" strokeWidth="1.5" opacity="0.5" />
+          <Path d="M256 102 L246 114" stroke="#78350f" strokeWidth="1.5" opacity="0.45" />
+        </>
+      );
+      case "christmas": return (
+        <>
+          <Rect x="0" y="0" width="300" height="120" fill="#fef2f2" opacity="0.5" />
+          {/* Christmas tree */}
+          <Path d="M272 14 L290 42 L254 42 Z" fill="#16a34a" opacity="0.72" />
+          <Path d="M268 38 L292 72 L248 72 Z" fill="#15803d" opacity="0.72" />
+          <Path d="M264 68 L294 108 L240 108 Z" fill="#16a34a" opacity="0.72" />
+          <Rect x="262" y="108" width="14" height="10" rx="2" fill="#92400e" opacity="0.72" />
+          {/* Star */}
+          <SvgCircle cx="272" cy="10" r="7" fill="#fbbf24" opacity="0.92" />
+          {/* Ornaments */}
+          <SvgCircle cx="264" cy="52" r="6" fill="#ef4444" opacity="0.85" />
+          <SvgCircle cx="280" cy="62" r="6" fill="#fbbf24" opacity="0.85" />
+          <SvgCircle cx="255" cy="82" r="6" fill="#60a5fa" opacity="0.85" />
+          <SvgCircle cx="278" cy="82" r="6" fill="#ef4444" opacity="0.85" />
+          <SvgCircle cx="266" cy="94" r="5.5" fill="#fbbf24" opacity="0.85" />
+          {/* Snow */}
+          <Rect x="0" y="110" width="300" height="10" fill="white" opacity="0.45" />
+          <SvgCircle cx="18" cy="8" r="3" fill="white" opacity="0.75" />
+          <SvgCircle cx="44" cy="4" r="2" fill="white" opacity="0.65" />
+          <SvgCircle cx="130" cy="6" r="2.5" fill="white" opacity="0.6" />
+          <SvgCircle cx="190" cy="10" r="2" fill="white" opacity="0.65" />
+          <SvgCircle cx="225" cy="5" r="2.5" fill="white" opacity="0.6" />
+        </>
+      );
+      case "soft": return (
+        <>
+          <Rect x="0" y="0" width="300" height="120" fill="#f3e8ff" opacity="0.6" />
+          {/* Dreamy blobs */}
+          <SvgCircle cx="262" cy="14" r="38" fill="#7c3aed" opacity="0.18" />
+          <SvgCircle cx="284" cy="52" r="30" fill="#a78bfa" opacity="0.22" />
+          <SvgCircle cx="258" cy="96" r="34" fill="#7c3aed" opacity="0.18" />
+          {/* Ring accents */}
+          <SvgCircle cx="268" cy="40" r="12" fill="none" stroke="#a78bfa" strokeWidth="2" opacity="0.4" />
+          <SvgCircle cx="258" cy="80" r="8" fill="none" stroke="#7c3aed" strokeWidth="1.5" opacity="0.35" />
+          {/* Sparkle dots */}
+          <SvgCircle cx="248" cy="34" r="4" fill="#c4b5fd" opacity="0.72" />
+          <SvgCircle cx="278" cy="72" r="3.5" fill="#a78bfa" opacity="0.7" />
+          <SvgCircle cx="260" cy="108" r="4" fill="#7c3aed" opacity="0.65" />
+          <SvgCircle cx="290" cy="28" r="3" fill="#e9d5ff" opacity="0.75" />
+          <SvgCircle cx="240" cy="14" r="3" fill="#c4b5fd" opacity="0.6" />
+        </>
+      );
+      case "sunset": return (
+        <>
+          {/* Sunset gradient bands */}
+          <Rect x="0" y="0" width="300" height="30" fill="#fed7aa" opacity="0.55" />
+          <Rect x="0" y="22" width="300" height="40" fill="#fb923c" opacity="0.32" />
+          <Rect x="0" y="55" width="300" height="40" fill="#ea580c" opacity="0.26" />
+          <Rect x="0" y="88" width="300" height="32" fill="#9a3412" opacity="0.22" />
+          {/* Sun on horizon */}
+          <SvgCircle cx="240" cy="86" r="26" fill="#fbbf24" opacity="0.55" />
+          <SvgCircle cx="240" cy="86" r="16" fill="#f59e0b" opacity="0.65" />
+          <Rect x="0" y="86" width="300" height="34" fill={bg} opacity="0.35" />
+          {/* Horizon glow */}
+          <Rect x="0" y="83" width="300" height="3" fill="#fde68a" opacity="0.45" />
+          {/* Cloud */}
+          <Ellipse cx="80" cy="18" rx="32" ry="11" fill="#fef3c7" opacity="0.55" />
+          <Ellipse cx="100" cy="12" rx="24" ry="9" fill="white" opacity="0.5" />
         </>
       );
       default: return (
         <>
-          <SvgCircle cx={rX + 16} cy="18" r="14" fill={primary + "30"} />
-          <Rect x={rX} y="72" width="50" height="6" rx="3" fill={accent + "35"} />
+          {/* Classic indigo */}
+          <Rect x="0" y="0" width="300" height="120" fill="#e0e7ff" opacity="0.45" />
+          <SvgCircle cx="268" cy="20" r="34" fill="#4f46e5" opacity="0.16" />
+          <SvgCircle cx="268" cy="20" r="18" fill="#6366f1" opacity="0.2" />
+          <SvgCircle cx="262" cy="96" r="22" fill="#818cf8" opacity="0.2" />
+          <Rect x="246" y="60" width="52" height="3" rx="1.5" fill="#4f46e5" opacity="0.35" />
+          <Rect x="254" y="70" width="36" height="2.5" rx="1.25" fill="#818cf8" opacity="0.4" />
+          <Rect x="250" y="78" width="44" height="2" rx="1" fill="#4f46e5" opacity="0.28" />
         </>
       );
     }
@@ -193,10 +327,16 @@ function MiniThemePreview({ preview, id, emoji, wide }: { preview: [string, stri
       preserveAspectRatio="xMidYMid slice"
       style={{ borderRadius: 8 }}
     >
+      {/* Base bg */}
       <Rect x="0" y="0" width={vW} height={vH} fill={bg} />
-      <Rect x="0" y="0" width={vW} height="16" fill={primary + "18"} />
-      {/* Progress ring (left side) */}
-      <SvgCircle cx={ringCx} cy={ringCy} r={ringR} stroke={primary + "30"} strokeWidth="5.5" fill="none" />
+      {/* Theme background pattern — renders BEHIND UI chrome */}
+      <BgDecoration />
+      {/* Subtle readability veil over card area */}
+      <Rect x="76" y="26" width="168" height="64" rx="8" fill="rgba(255,255,255,0.18)" />
+      {/* Status bar strip */}
+      <Rect x="0" y="0" width={vW} height="16" fill={primary + "20"} />
+      {/* Progress ring */}
+      <SvgCircle cx={ringCx} cy={ringCy} r={ringR} stroke={primary + "35"} strokeWidth="5.5" fill="none" />
       <SvgCircle cx={ringCx} cy={ringCy} r={ringR}
         stroke={primary}
         strokeWidth="5.5"
@@ -206,16 +346,14 @@ function MiniThemePreview({ preview, id, emoji, wide }: { preview: [string, stri
         rotation="-90"
         origin={`${ringCx}, ${ringCy}`}
       />
-      {/* Task cards (center) */}
-      <Rect x="80" y={ringCy - 22} width="68" height="36" rx="9" fill={accent + "30"} />
-      <Rect x="88" y={ringCy - 13} width="38" height="5" rx="2.5" fill={accent + "80"} />
-      <Rect x="88" y={ringCy - 4} width="26" height="4" rx="2" fill={primary + "50"} />
-      <Rect x="88" y={ringCy + 4} width="32" height="3" rx="1.5" fill={primary + "30"} />
-      <Rect x="158" y={ringCy - 22} width="68" height="36" rx="9" fill={primary + "22"} />
-      <Rect x="166" y={ringCy - 13} width="38" height="5" rx="2.5" fill={primary + "70"} />
-      <Rect x="166" y={ringCy - 4} width="22" height="4" rx="2" fill={accent + "50"} />
-      {/* Theme decorations (right side) */}
-      <Decoration />
+      {/* Task cards */}
+      <Rect x="80" y={ringCy - 22} width="68" height="36" rx="9" fill={accent + "38"} />
+      <Rect x="88" y={ringCy - 13} width="38" height="5" rx="2.5" fill={accent} opacity="0.7" />
+      <Rect x="88" y={ringCy - 4} width="26" height="4" rx="2" fill={primary} opacity="0.45" />
+      <Rect x="88" y={ringCy + 4} width="32" height="3" rx="1.5" fill={primary} opacity="0.28" />
+      <Rect x="158" y={ringCy - 22} width="68" height="36" rx="9" fill={primary + "28"} />
+      <Rect x="166" y={ringCy - 13} width="38" height="5" rx="2.5" fill={primary} opacity="0.65" />
+      <Rect x="166" y={ringCy - 4} width="22" height="4" rx="2" fill={accent} opacity="0.45" />
     </Svg>
   );
 }

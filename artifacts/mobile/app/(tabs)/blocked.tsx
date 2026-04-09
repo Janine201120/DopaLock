@@ -23,7 +23,7 @@ import { useColors } from "@/hooks/useColors";
 const APP_PRESETS = [
   { name: "Instagram", icon: "instagram", color: "#E1306C" },
   { name: "TikTok", icon: "music", color: "#010101" },
-  { name: "Twitter / X", icon: "twitter", color: "#1DA1F2" },
+  { name: "X", icon: "twitter", color: "#000000" },
   { name: "YouTube", icon: "youtube", color: "#FF0000" },
   { name: "Reddit", icon: "globe", color: "#FF4500" },
   { name: "Snapchat", icon: "camera", color: "#FFFC00" },

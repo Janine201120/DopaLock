@@ -159,20 +159,39 @@ export default function AppSettingsScreen() {
                 <Text style={{ fontSize: 14 }}>😊</Text>
               </TouchableOpacity>
             </View>
-            <TouchableOpacity
-              onPress={pickPhoto}
-              style={{
-                flexDirection: "row", alignItems: "center", gap: 6,
-                backgroundColor: colors.secondary,
-                paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16,
-                borderWidth: 1, borderColor: colors.border,
-              }}
-            >
-              <Feather name="image" size={13} color={colors.primary} />
-              <Text style={{ fontSize: 13, color: colors.primary, fontWeight: "700" }}>
-                {userPhoto ? t.change_photo : t.add_photo}
-              </Text>
-            </TouchableOpacity>
+            <View style={{ flexDirection: "row", gap: 8, alignItems: "center" }}>
+              <TouchableOpacity
+                onPress={pickPhoto}
+                style={{
+                  flexDirection: "row", alignItems: "center", gap: 6,
+                  backgroundColor: colors.secondary,
+                  paddingHorizontal: 14, paddingVertical: 8, borderRadius: 16,
+                  borderWidth: 1, borderColor: colors.border,
+                }}
+              >
+                <Feather name="image" size={13} color={colors.primary} />
+                <Text style={{ fontSize: 13, color: colors.primary, fontWeight: "700" }}>
+                  {userPhoto ? t.change_photo : t.add_photo}
+                </Text>
+              </TouchableOpacity>
+              {userPhoto && (
+                <TouchableOpacity
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    updateUserPhoto(null);
+                  }}
+                  style={{
+                    flexDirection: "row", alignItems: "center", gap: 5,
+                    backgroundColor: colors.destructive + "12",
+                    paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16,
+                    borderWidth: 1, borderColor: colors.destructive + "30",
+                  }}
+                >
+                  <Feather name="trash-2" size={13} color={colors.destructive} />
+                  <Text style={{ fontSize: 13, color: colors.destructive, fontWeight: "700" }}>Remove</Text>
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
 
           {/* Emoji picker */}

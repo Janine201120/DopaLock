@@ -7,8 +7,6 @@ import Svg, {
   Path,
   Rect,
   Stop,
-  Text as SvgText,
-  ClipPath,
   G,
 } from "react-native-svg";
 
@@ -26,39 +24,28 @@ function InstagramIcon({ size }: { size: number }) {
           <Stop offset="100%" stopColor="#515bd4" />
         </LinearGradient>
       </Defs>
-      {/* Background */}
       <Rect x="0" y="0" width="100" height="100" rx="24" fill="url(#ig-bg)" />
-      {/* Camera body */}
-      <Rect x="20" y="20" width="60" height="60" rx="16" fill="none" stroke="white" strokeWidth="5.5" />
-      {/* Lens circle */}
-      <Circle cx="50" cy="50" r="16" fill="none" stroke="white" strokeWidth="5.5" />
-      {/* Dot in top-right */}
-      <Circle cx="71" cy="29" r="4.5" fill="white" />
+      <Rect x="22" y="22" width="56" height="56" rx="14" fill="none" stroke="white" strokeWidth="5" />
+      <Circle cx="50" cy="50" r="14" fill="none" stroke="white" strokeWidth="5" />
+      <Circle cx="70" cy="30" r="4" fill="white" />
     </Svg>
   );
 }
 
 function TikTokIcon({ size }: { size: number }) {
-  // TikTok musical "d" note:
-  //   – body: stem + top flag block (combined path)
-  //   – head: filled circle at bottom-left
-  // Three layers: cyan (offset -3,-2), red (+3,+2), white (center)
-  const body = "M51 68 L51 20 L73 20 C80 20 80 44 73 44 L58 44 L58 68 Z";
-  const headCx = 38; const headCy = 72; const headR = 12;
-
-  const layer = (color: string, dx: number, dy: number) => (
-    <G transform={`translate(${dx}, ${dy})`}>
-      <Path d={body} fill={color} />
-      <Circle cx={headCx} cy={headCy} r={headR} fill={color} />
-    </G>
-  );
-
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
       <Rect x="0" y="0" width="100" height="100" rx="22" fill="#010101" />
-      {layer("#69C9D0", -3, -2)}
-      {layer("#EE1D52",  3,  2)}
-      {layer("#ffffff",  0,  0)}
+      {/* Cyan shadow layer */}
+      <G transform="translate(-3, -2)">
+        <Path d="M54 67 L54 22 L72 22 C72 30 78 36 86 38 L86 52 C80 52 74 50 70 46 L70 67 C70 78 62 86 52 86 C42 86 34 78 34 68 C34 58 42 50 52 50 C54 50 55 50 57 51 L57 65 C56 65 54 65 52 65 C49 65 46 67 46 70 C46 73 49 75 52 75 C55 75 58 73 58 70 L58 67 Z" fill="#69C9D0" />
+      </G>
+      {/* Red shadow layer */}
+      <G transform="translate(3, 2)">
+        <Path d="M54 67 L54 22 L72 22 C72 30 78 36 86 38 L86 52 C80 52 74 50 70 46 L70 67 C70 78 62 86 52 86 C42 86 34 78 34 68 C34 58 42 50 52 50 C54 50 55 50 57 51 L57 65 C56 65 54 65 52 65 C49 65 46 67 46 70 C46 73 49 75 52 75 C55 75 58 73 58 70 L58 67 Z" fill="#EE1D52" />
+      </G>
+      {/* White center */}
+      <Path d="M54 67 L54 22 L72 22 C72 30 78 36 86 38 L86 52 C80 52 74 50 70 46 L70 67 C70 78 62 86 52 86 C42 86 34 78 34 68 C34 58 42 50 52 50 C54 50 55 50 57 51 L57 65 C56 65 54 65 52 65 C49 65 46 67 46 70 C46 73 49 75 52 75 C55 75 58 73 58 70 L58 67 Z" fill="#ffffff" />
     </Svg>
   );
 }
@@ -67,22 +54,22 @@ function YouTubeIcon({ size }: { size: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
       <Rect x="0" y="0" width="100" height="100" rx="22" fill="#FF0000" />
-      {/* Play button: white triangle */}
-      <Path d="M38 30 L38 70 L72 50 Z" fill="white" />
+      {/* White rounded rectangle — the "screen" */}
+      <Rect x="10" y="30" width="80" height="40" rx="12" fill="white" />
+      {/* Red play triangle centered in the white rect */}
+      <Path d="M44 38 L44 62 L68 50 Z" fill="#FF0000" />
     </Svg>
   );
 }
 
-function TwitterIcon({ size }: { size: number }) {
-  // X logo — two diagonal bars forming the X letter
+function XIcon({ size }: { size: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
       <Rect x="0" y="0" width="100" height="100" rx="22" fill="#000000" />
+      {/* Accurate X logo shape — wide bars that form a bold X */}
       <Path
-        d="M18 20 L82 80 M82 20 L18 80"
-        stroke="white"
-        strokeWidth="14"
-        strokeLinecap="round"
+        d="M17 18 L44 55 L17 82 L26 82 L49 62 L70 82 L83 82 L55 43 L83 18 L74 18 L52 36 L32 18 Z"
+        fill="white"
       />
     </Svg>
   );
@@ -92,22 +79,28 @@ function RedditIcon({ size }: { size: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
       <Rect x="0" y="0" width="100" height="100" rx="22" fill="#FF4500" />
-      {/* Body */}
-      <Ellipse cx="50" cy="62" rx="28" ry="20" fill="white" />
+      {/* Snoo alien body — white oval */}
+      <Ellipse cx="50" cy="63" rx="27" ry="20" fill="white" />
       {/* Eyes */}
       <Circle cx="40" cy="60" r="4.5" fill="#FF4500" />
       <Circle cx="60" cy="60" r="4.5" fill="#FF4500" />
+      {/* Eye shine */}
+      <Circle cx="41.5" cy="58.5" r="2" fill="white" />
+      <Circle cx="61.5" cy="58.5" r="2" fill="white" />
       {/* Smile */}
-      <Path d="M41 70 Q50 77 59 70" stroke="#FF4500" strokeWidth="3" strokeLinecap="round" fill="none" />
-      {/* Antenna / ball */}
-      <Path d="M50 42 L60 32" stroke="white" strokeWidth="3.5" strokeLinecap="round" />
-      <Circle cx="63" cy="29" r="7" fill="white" />
-      <Circle cx="63" cy="29" r="3.5" fill="#FF4500" />
+      <Path d="M42 70 Q50 77 58 70" stroke="#FF4500" strokeWidth="3" strokeLinecap="round" fill="none" />
+      {/* Cheek flush */}
+      <Ellipse cx="33" cy="66" rx="5" ry="3" fill="#FF7050" opacity="0.5" />
+      <Ellipse cx="67" cy="66" rx="5" ry="3" fill="#FF7050" opacity="0.5" />
+      {/* Antenna */}
+      <Path d="M50 43 Q58 35 65 30" stroke="white" strokeWidth="3.5" strokeLinecap="round" fill="none" />
+      <Circle cx="67" cy="28" r="7" fill="white" />
+      <Circle cx="67" cy="28" r="3.5" fill="#FF4500" />
       {/* Ears */}
-      <Circle cx="22" cy="58" r="7" fill="white" />
-      <Circle cx="78" cy="58" r="7" fill="white" />
-      <Circle cx="22" cy="58" r="3.5" fill="#FF4500" />
-      <Circle cx="78" cy="58" r="3.5" fill="#FF4500" />
+      <Circle cx="22" cy="58" r="8" fill="white" />
+      <Circle cx="78" cy="58" r="8" fill="white" />
+      <Circle cx="22" cy="58" r="4" fill="#FF4500" />
+      <Circle cx="78" cy="58" r="4" fill="#FF4500" />
     </Svg>
   );
 }
@@ -116,32 +109,26 @@ function SnapchatIcon({ size }: { size: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
       <Rect x="0" y="0" width="100" height="100" rx="22" fill="#FFFC00" />
-      {/* Ghost body */}
+      {/* Ghost shape */}
       <Path
-        d="M50 17
-           C36 17 28 28 28 40
-           L28 58
-           L22 65 L28 63
-           L28 66 C28 70 32 72 36 70
-           L36 72 C40 76 46 76 50 76
-           C54 76 60 76 64 72
-           L64 70 C68 72 72 70 72 66
-           L72 63 L78 65 L72 58
-           L72 40 C72 28 64 17 50 17Z"
+        d="M50 16 C36 16 28 27 28 40 L28 60
+           C28 60 22 64 22 68 C22 70 24 71 26 70 C27 70 28 69 29 68
+           C29 70 30 73 34 75 C34 76 33 77 33 79 C33 81 35 82 38 82
+           C42 84 46 84 50 84 C54 84 58 84 62 82
+           C65 82 67 81 67 79 C67 77 66 76 66 75
+           C70 73 71 70 71 68 C72 69 73 70 74 70 C76 71 78 70 78 68
+           C78 64 72 60 72 60 L72 40 C72 27 64 16 50 16 Z"
         fill="#1a1a1a"
       />
-      {/* Ghost white overlay */}
+      {/* White inner ghost */}
       <Path
-        d="M50 20
-           C37 20 31 30 31 40
-           L31 56
-           L25 63 L31 61
-           L31 66 C31 68.5 34 70 37 68
-           L37 71 C40.5 74.5 45.5 75 50 75
-           C54.5 75 59.5 74.5 63 71
-           L63 68 C66 70 69 68.5 69 66
-           L69 61 L75 63 L69 56
-           L69 40 C69 30 63 20 50 20Z"
+        d="M50 20 C38 20 32 30 32 40 L32 58
+           C32 58 26 62 26 66 C27 68 30 68 32 66
+           C32 69 33 72 37 73 C37 75 36 76 36 78
+           C39 80 44 80 50 80 C56 80 61 80 64 78
+           C64 76 63 75 63 73 C67 72 68 69 68 66
+           C70 68 73 68 74 66 C74 62 68 58 68 58
+           L68 40 C68 30 62 20 50 20 Z"
         fill="white"
       />
     </Svg>
@@ -170,7 +157,6 @@ function LinkedInIcon({ size }: { size: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
       <Rect x="0" y="0" width="100" height="100" rx="22" fill="#0077B5" />
-      {/* in text */}
       <Rect x="18" y="40" width="14" height="42" rx="3" fill="white" />
       <Circle cx="25" cy="27" r="9" fill="white" />
       <Path d="M42 40 L56 40 L56 48 C59 42 66 38 74 38 C86 38 86 50 86 56 L86 82 L72 82 L72 58 C72 54 70 50 66 50 C62 50 56 53 56 60 L56 82 L42 82 Z" fill="white" />
@@ -182,18 +168,13 @@ function PinterestIcon({ size }: { size: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
       <Rect x="0" y="0" width="100" height="100" rx="22" fill="#E60023" />
-      {/* P shape */}
-      <Path
-        d="M44 80 L44 56
-           C38 52 32 46 32 38
-           C32 27 40 20 50 20
-           C60 20 68 26 68 37
-           C68 48 62 56 52 56
-           C50 56 46 54 44 52
-           L38 70 Z"
-        fill="white"
-      />
-      <Ellipse cx="52" cy="38" rx="10" ry="12" fill="#E60023" />
+      {/* Stylized P — main head circle + vertical stem */}
+      <Circle cx="50" cy="38" r="22" fill="white" />
+      <Circle cx="50" cy="38" r="13" fill="#E60023" />
+      {/* Stem going down */}
+      <Rect x="44" y="50" width="12" height="36" rx="0" fill="white" />
+      {/* Pin drop at bottom */}
+      <Path d="M44 72 Q45 84 50 90 Q55 84 56 72 Z" fill="white" />
     </Svg>
   );
 }
@@ -202,25 +183,21 @@ function DiscordIcon({ size }: { size: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
       <Rect x="0" y="0" width="100" height="100" rx="22" fill="#5865F2" />
-      {/* Wumpus/controller shape */}
+      {/* Controller / Wumpus body */}
       <Path
-        d="M72 30 C65 26 58 24 51 23 L50 27 C56 28 63 31 67 34
-           C60 30 55 28 50 28 C45 28 40 30 33 34
-           C37 31 44 28 50 27 L49 23
-           C42 24 35 26 28 30
-           C22 44 20 56 20 60
-           C27 68 37 72 43 72 L47 65
-           C43 63 39 60 36 56
-           C40 59 45 61 50 61
-           C55 61 60 59 64 56
-           C61 60 57 63 53 65 L57 72
-           C63 72 73 68 80 60
-           C80 56 78 44 72 30 Z"
+        d="M70 28 C63 24 56 22 50 22 C44 22 37 24 30 28
+           C22 42 20 55 20 60
+           C26 68 36 72 43 72 L46 66
+           C43 64 39 62 36 58
+           C40 61 45 63 50 63 C55 63 60 61 64 58
+           C61 62 57 64 54 66 L57 72
+           C64 72 74 68 80 60
+           C80 55 78 42 70 28 Z"
         fill="white"
       />
       {/* Eyes */}
-      <Ellipse cx="39" cy="50" rx="6" ry="7" fill="#5865F2" />
-      <Ellipse cx="61" cy="50" rx="6" ry="7" fill="#5865F2" />
+      <Ellipse cx="39" cy="50" rx="6.5" ry="7.5" fill="#5865F2" />
+      <Ellipse cx="61" cy="50" rx="6.5" ry="7.5" fill="#5865F2" />
     </Svg>
   );
 }
@@ -229,19 +206,19 @@ function TwitchIcon({ size }: { size: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
       <Rect x="0" y="0" width="100" height="100" rx="22" fill="#9146FF" />
-      {/* Speech bubble shape */}
+      {/* Chat bubble with pointed bottom-left corner */}
       <Path
-        d="M22 16 L22 60 L36 60 L36 74 L50 60 L64 60 L78 46 L78 16 Z"
+        d="M24 18 L24 62 L38 62 L38 76 L52 62 L76 62 L76 18 Z"
         fill="white"
       />
-      {/* Inner purple fill */}
+      {/* Inner purple fill to hollow the bubble */}
       <Path
-        d="M26 20 L74 20 L74 44 L62 56 L44 56 L36 64 L36 56 L26 56 Z"
+        d="M29 23 L71 23 L71 57 L50 57 L38 69 L38 57 L29 57 Z"
         fill="#9146FF"
       />
-      {/* Chat bars */}
-      <Rect x="40" y="29" width="7" height="18" rx="3.5" fill="white" />
-      <Rect x="54" y="29" width="7" height="18" rx="3.5" fill="white" />
+      {/* Two vertical bars — the Twitch logo marks */}
+      <Rect x="41" y="31" width="8" height="18" rx="4" fill="white" />
+      <Rect x="55" y="31" width="8" height="18" rx="4" fill="white" />
     </Svg>
   );
 }
@@ -249,17 +226,14 @@ function TwitchIcon({ size }: { size: number }) {
 function NetflixIcon({ size }: { size: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
-      <Defs>
-        <LinearGradient id="nf-bg" x1="0%" y1="0%" x2="100%" y2="0%">
-          <Stop offset="0%" stopColor="#141414" />
-          <Stop offset="100%" stopColor="#141414" />
-        </LinearGradient>
-      </Defs>
       <Rect x="0" y="0" width="100" height="100" rx="22" fill="#141414" />
-      {/* Netflix N — left bar red, diagonal red-dark, right bar red */}
-      <Rect x="28" y="16" width="13" height="68" rx="2" fill="#E50914" />
-      <Path d="M28 16 L41 84 L59 16 L41 16 Z" fill="#9a0008" />
-      <Rect x="59" y="16" width="13" height="68" rx="2" fill="#E50914" />
+      {/* Left red bar */}
+      <Rect x="26" y="14" width="16" height="72" rx="2" fill="#E50914" />
+      {/* Right red bar */}
+      <Rect x="58" y="14" width="16" height="72" rx="2" fill="#E50914" />
+      {/* Diagonal connecting bar — the skewed middle of the N */}
+      <Path d="M26 14 L42 86 L58 14 L74 14 L58 86 L26 86 Z" fill="#141414" />
+      <Path d="M38 14 L54 72 L58 86 L42 86 L26 30 L26 14 Z" fill="#E50914" />
     </Svg>
   );
 }
@@ -279,7 +253,7 @@ export function AppIcon({ name, size = 56 }: Props) {
   if (n.includes("instagram")) return <InstagramIcon size={size} />;
   if (n.includes("tiktok")) return <TikTokIcon size={size} />;
   if (n.includes("youtube")) return <YouTubeIcon size={size} />;
-  if (n.includes("twitter") || n.includes(" x") || n === "x") return <TwitterIcon size={size} />;
+  if (n === "x" || n.includes("twitter")) return <XIcon size={size} />;
   if (n.includes("reddit")) return <RedditIcon size={size} />;
   if (n.includes("snapchat")) return <SnapchatIcon size={size} />;
   if (n.includes("facebook")) return <FacebookIcon size={size} />;
