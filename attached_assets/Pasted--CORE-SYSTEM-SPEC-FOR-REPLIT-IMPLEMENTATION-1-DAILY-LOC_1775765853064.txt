@@ -1,0 +1,243 @@
+📱 CORE SYSTEM SPEC (FOR REPLIT IMPLEMENTATION)
+
+⸻
+
+🔒 1. DAILY LOCK SYSTEM
+
+🕕 Daily Reset
+	•	Every day at 06:00 AM (device local time):
+	•	All blocked apps are locked again
+	•	Daily progress resets
+	•	New tasks become active
+
+⸻
+
+🌙 2. MANDATORY EVENING TASK PLANNING
+
+📋 Rule
+
+Users must set at least 3 tasks for the next day.
+
+⸻
+
+⏰ Time Window
+	•	Allowed between:
+	•	18:00 – 05:59
+
+⸻
+
+❌ If NOT completed:
+	•	Apps remain completely locked
+	•	User cannot unlock apps at all
+
+⸻
+
+✅ If completed:
+	•	App unlock system works normally the next day
+
+⸻
+
+📱 3. APP UNLOCK LOGIC
+
+Apps can ONLY be unlocked if:
+	1.	✅ User created ≥ 3 tasks the evening before
+	2.	✅ Tasks are completed today
+	3.	✅ Tasks are verified via camera
+
+⸻
+
+📸 4. TASK VALIDATION SYSTEM
+
+🚨 Strict Rules:
+	•	ONLY live camera capture allowed
+	•	❌ NO gallery uploads
+	•	Image must match the task (AI validation required)
+
+⸻
+
+Example:
+	•	Task: “Clean bathroom”
+	•	System checks:
+	•	bathroom elements present
+	•	clean state detected
+
+If not valid → task cannot be completed
+
+⸻
+
+🧠 5. USER FLOW (UX BEHAVIOR)
+
+If user did NOT plan tasks:
+
+Show fullscreen lock screen:
+
+Message:
+
+“You need to plan at least 3 tasks for tomorrow to unlock your apps.”
+
+Button:
+→ “Plan now”
+
+⸻
+
+🔁 6. DAILY FLOW
+
+🌙 Evening:
+	•	User creates ≥ 3 tasks for next day
+
+⸻
+
+🕕 Morning (06:00):
+	•	Apps locked
+	•	Tasks activated
+
+⸻
+
+📱 During the day:
+	•	User completes tasks → apps unlock
+
+⸻
+
+❌ If no planning:
+	•	Apps stay locked all day
+
+⸻
+
+🧠 7. TASK POINT SYSTEM
+
+Each task has a fixed point value:
+	•	Easy task → 1 point
+	•	Medium task → 2 points
+	•	Hard task → 3 points
+
+⸻
+
+Examples:
+	•	Drawing → 1 point
+	•	Cleaning toilet → 2 points
+	•	Cleaning kitchen → 3 points
+
+⸻
+
+🚨 Important:
+	•	Points are predefined
+	•	Users CANNOT edit points
+
+⸻
+
+🏆 8. FRIEND COMPETITION SYSTEM
+
+👥 Add Friends:
+	•	Via invite link or code
+	•	Friends are connected via backend (real sync)
+
+⸻
+
+📊 Competition:
+	•	Duration: 7 days
+	•	Points automatically synced
+	•	NO manual input allowed
+
+⸻
+
+Leaderboard:
+	•	Shows:
+	•	Name
+	•	Total points
+	•	Rank
+
+⸻
+
+Winner:
+	•	Player with most points wins
+
+⸻
+
+🎁 9. REWARD SYSTEM
+
+🎯 Rewards Available:
+
+1. Fewer Task (1 day)
+	•	Removes 1 task (highest difficulty first)
+
+⸻
+
+2. Streak Save
+	•	Protects streak if user misses 1 day
+
+⸻
+
+3. Easy Mode (1 day)
+	•	Fewer tasks required (e.g. 3 → 2)
+
+⸻
+
+4. Cheat Day
+	•	All tasks marked as done
+	•	BUT only 50% of points granted
+
+⸻
+
+⚖️ Balance Rules:
+	•	Rewards help, but do NOT break competition
+	•	Points remain the main ranking factor
+
+⸻
+
+🔁 10. REWARD PROGRESSION
+
+Suggested structure:
+	•	Day 4 → small reward
+	•	Day 7 → boost
+	•	Day 14 → reward
+	•	Day 30 → big reward / theme
+
+Then repeat with variation
+
+⸻
+
+🎨 11. THEMES (INCLUDED IN REWARDS)
+
+Themes are part of rewards and rotate with them.
+
+Examples:
+	•	Flower
+	•	Ocean
+	•	Forest
+	•	Summer
+	•	Autumn
+	•	Winter
+	•	Space
+	•	Minimal Dark
+	•	Clean Girl
+	•	Fruity
+
+⸻
+
+Important:
+	•	Themes are NOT unlocked individually
+	•	They are given as rewards
+
+⸻
+
+⚠️ 12. SYSTEM RULES (STRICT)
+	•	❌ No gallery images allowed
+	•	❌ No manual point editing
+	•	❌ No bypassing task planning
+	•	❌ No fake task completion
+
+⸻
+
+💡 OPTIONAL (RECOMMENDED)
+
+Notifications:
+	•	19:00 → “Plan your tasks for tomorrow”
+	•	21:00 → reminder
+
+⸻
+
+🎯 FINAL GOAL OF SYSTEM
+	•	Encourage discipline
+	•	Force planning
+	•	Prevent cheating
+	•	Create fair competition

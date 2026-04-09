@@ -7,7 +7,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  Switch,
   Text,
   TextInput,
   TouchableOpacity,
@@ -15,7 +14,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useAppContext } from "@/context/AppContext";
+import { type Difficulty, DIFFICULTY_POINTS, useAppContext } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import { ICON_OPTIONS, getTaskIcon, type TaskIconInfo } from "@/utils/taskIcons";
 
@@ -24,12 +23,27 @@ type Props = {
   onClose: () => void;
 };
 
+type DifficultyOption = {
+  value: Difficulty;
+  label: string;
+  pts: number;
+  color: string;
+  bg: string;
+  emoji: string;
+};
+
+const DIFFICULTY_OPTIONS: DifficultyOption[] = [
+  { value: "easy",   label: "Easy",   pts: 1, color: "#16a34a", bg: "#dcfce7", emoji: "🌱" },
+  { value: "medium", label: "Medium", pts: 2, color: "#d97706", bg: "#fef3c7", emoji: "⚡" },
+  { value: "hard",   label: "Hard",   pts: 3, color: "#dc2626", bg: "#fee2e2", emoji: "🔥" },
+];
+
 export function AddTaskSheet({ visible, onClose }: Props) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { addTask } = useAppContext();
   const [title, setTitle] = useState("");
-  const [requiresPhoto, setRequiresPhoto] = useState(false);
+  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
   const [selectedIcon, setSelectedIcon] = useState<TaskIconInfo>(ICON_OPTIONS[0]);
   const [iconLockedByUser, setIconLockedByUser] = useState(false);
   const inputRef = useRef<TextInput>(null);
@@ -44,7 +58,7 @@ export function AddTaskSheet({ visible, onClose }: Props) {
   useEffect(() => {
     if (!visible) {
       setTitle("");
-      setRequiresPhoto(false);
+      setDifficulty("medium");
       setSelectedIcon(ICON_OPTIONS[0]);
       setIconLockedByUser(false);
     }
@@ -54,9 +68,9 @@ export function AddTaskSheet({ visible, onClose }: Props) {
     const trimmed = title.trim();
     if (!trimmed) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    addTask(trimmed, requiresPhoto, selectedIcon.icon);
+    addTask(trimmed, difficulty, selectedIcon.icon);
     setTitle("");
-    setRequiresPhoto(false);
+    setDifficulty("medium");
     setSelectedIcon(ICON_OPTIONS[0]);
     setIconLockedByUser(false);
     onClose();
@@ -117,13 +131,37 @@ export function AddTaskSheet({ visible, onClose }: Props) {
       backgroundColor: colors.background,
       marginBottom: 16,
     },
-    iconSectionLabel: {
+    sectionLabel: {
       fontSize: 12,
       fontWeight: "700",
       color: colors.mutedForeground,
       textTransform: "uppercase",
       letterSpacing: 0.8,
       marginBottom: 10,
+    },
+    difficultyRow: {
+      flexDirection: "row",
+      gap: 8,
+      marginBottom: 18,
+    },
+    diffBtn: {
+      flex: 1,
+      alignItems: "center",
+      paddingVertical: 12,
+      borderRadius: 14,
+      borderWidth: 2,
+      gap: 4,
+    },
+    diffEmoji: {
+      fontSize: 18,
+    },
+    diffLabel: {
+      fontSize: 12,
+      fontWeight: "800",
+    },
+    diffPts: {
+      fontSize: 10,
+      fontWeight: "700",
     },
     iconScroll: {
       marginBottom: 16,
@@ -150,9 +188,6 @@ export function AddTaskSheet({ visible, onClose }: Props) {
       borderWidth: 2,
       borderColor: "transparent",
     },
-    iconOptionBubbleSelected: {
-      borderWidth: 2,
-    },
     iconOptionLabel: {
       fontSize: 10,
       fontWeight: "700",
@@ -161,34 +196,22 @@ export function AddTaskSheet({ visible, onClose }: Props) {
     iconOptionLabelSelected: {
       color: colors.foreground,
     },
-    divider: {
-      height: 1,
-      backgroundColor: colors.border,
-      marginBottom: 16,
-    },
-    row: {
+    cameraNote: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "space-between",
-      paddingVertical: 14,
-      borderTopWidth: 1,
-      borderTopColor: colors.border,
-      marginBottom: 20,
+      gap: 8,
+      backgroundColor: colors.primary + "12",
+      borderRadius: 12,
+      padding: 12,
+      marginBottom: 18,
+      borderWidth: 1,
+      borderColor: colors.primary + "25",
     },
-    rowLeft: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 12,
-    },
-    rowLabel: {
-      fontSize: 15,
-      color: colors.foreground,
-      fontWeight: "600",
-    },
-    rowSub: {
+    cameraNoteText: {
       fontSize: 12,
-      color: colors.mutedForeground,
-      marginTop: 2,
+      color: colors.primary,
+      fontWeight: "600",
+      flex: 1,
     },
     addBtn: {
       backgroundColor: colors.primary,
@@ -209,7 +232,6 @@ export function AddTaskSheet({ visible, onClose }: Props) {
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View style={styles.overlay}>
-        {/* Tap outside to close */}
         <Pressable style={{ flex: 1 }} onPress={() => { Keyboard.dismiss(); onClose(); }} />
         <Pressable onPress={Keyboard.dismiss}>
           <View style={styles.sheet}>
@@ -217,11 +239,7 @@ export function AddTaskSheet({ visible, onClose }: Props) {
 
             <View style={styles.titleRow}>
               <View style={[styles.iconPreview, { backgroundColor: selectedIcon.bg }]}>
-                <Feather
-                  name={selectedIcon.icon as any}
-                  size={22}
-                  color={selectedIcon.color}
-                />
+                <Feather name={selectedIcon.icon as any} size={22} color={selectedIcon.color} />
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.sheetTitle}>New Task</Text>
@@ -239,89 +257,106 @@ export function AddTaskSheet({ visible, onClose }: Props) {
               </TouchableOpacity>
             </View>
 
-              <TextInput
-                ref={inputRef}
-                style={styles.input}
-                placeholder="e.g. Exercise for 20 minutes"
-                placeholderTextColor={colors.mutedForeground}
-                value={title}
-                onChangeText={setTitle}
-                autoFocus
-                returnKeyType="done"
-                onSubmitEditing={handleAdd}
-              />
+            <TextInput
+              ref={inputRef}
+              style={styles.input}
+              placeholder="e.g. Exercise for 20 minutes"
+              placeholderTextColor={colors.mutedForeground}
+              value={title}
+              onChangeText={setTitle}
+              autoFocus
+              returnKeyType="done"
+              onSubmitEditing={handleAdd}
+            />
 
-              <Text style={styles.iconSectionLabel}>Choose icon</Text>
+            <Text style={styles.sectionLabel}>Difficulty & Points</Text>
 
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={styles.iconScroll}
-                contentContainerStyle={styles.iconScrollContent}
-              >
-                {ICON_OPTIONS.map((opt) => {
-                  const isSelected = opt.icon === selectedIcon.icon;
-                  return (
-                    <TouchableOpacity
-                      key={opt.icon}
-                      style={styles.iconOption}
-                      onPress={() => {
-                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                        setSelectedIcon(opt);
-                        setIconLockedByUser(true);
-                      }}
-                      activeOpacity={0.7}
-                    >
-                      <View
-                        style={[
-                          styles.iconOptionBubble,
-                          { backgroundColor: opt.bg },
-                          isSelected && {
-                            borderColor: opt.color,
-                          },
-                        ]}
-                      >
-                        <Feather name={opt.icon as any} size={18} color={opt.color} />
-                      </View>
-                      <Text
-                        style={[
-                          styles.iconOptionLabel,
-                          isSelected && styles.iconOptionLabelSelected,
-                        ]}
-                      >
-                        {opt.label}
-                      </Text>
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
-
-              <View style={styles.row}>
-                <View style={styles.rowLeft}>
-                  <Feather name="camera" size={18} color={colors.primary} />
-                  <View>
-                    <Text style={styles.rowLabel}>Require photo proof</Text>
-                    <Text style={styles.rowSub}>Take a photo to confirm completion</Text>
-                  </View>
-                </View>
-                <Switch
-                  value={requiresPhoto}
-                  onValueChange={setRequiresPhoto}
-                  trackColor={{ false: colors.border, true: colors.primary + "80" }}
-                  thumbColor={requiresPhoto ? colors.primary : colors.mutedForeground}
-                />
-              </View>
-
-              <TouchableOpacity
-                style={[styles.addBtn, !title.trim() && styles.addBtnDisabled]}
-                onPress={handleAdd}
-                disabled={!title.trim()}
-              >
-                <Text style={styles.addBtnText}>Add Task</Text>
-              </TouchableOpacity>
+            <View style={styles.difficultyRow}>
+              {DIFFICULTY_OPTIONS.map((opt) => {
+                const selected = difficulty === opt.value;
+                return (
+                  <TouchableOpacity
+                    key={opt.value}
+                    style={[
+                      styles.diffBtn,
+                      {
+                        backgroundColor: selected ? opt.bg : colors.background,
+                        borderColor: selected ? opt.color : colors.border,
+                      },
+                    ]}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      setDifficulty(opt.value);
+                    }}
+                    activeOpacity={0.75}
+                  >
+                    <Text style={styles.diffEmoji}>{opt.emoji}</Text>
+                    <Text style={[styles.diffLabel, { color: selected ? opt.color : colors.mutedForeground }]}>
+                      {opt.label}
+                    </Text>
+                    <Text style={[styles.diffPts, { color: selected ? opt.color : colors.mutedForeground }]}>
+                      {opt.pts} {opt.pts === 1 ? "pt" : "pts"}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
             </View>
-          </Pressable>
-        </View>
-      </Modal>
+
+            <Text style={styles.sectionLabel}>Choose icon</Text>
+
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              style={styles.iconScroll}
+              contentContainerStyle={styles.iconScrollContent}
+            >
+              {ICON_OPTIONS.map((opt) => {
+                const isSelected = opt.icon === selectedIcon.icon;
+                return (
+                  <TouchableOpacity
+                    key={opt.icon}
+                    style={styles.iconOption}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      setSelectedIcon(opt);
+                      setIconLockedByUser(true);
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <View
+                      style={[
+                        styles.iconOptionBubble,
+                        { backgroundColor: opt.bg },
+                        isSelected && { borderColor: opt.color },
+                      ]}
+                    >
+                      <Feather name={opt.icon as any} size={18} color={opt.color} />
+                    </View>
+                    <Text style={[styles.iconOptionLabel, isSelected && styles.iconOptionLabelSelected]}>
+                      {opt.label}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+
+            <View style={styles.cameraNote}>
+              <Feather name="camera" size={14} color={colors.primary} />
+              <Text style={styles.cameraNoteText}>
+                Photo proof required — camera only, no gallery uploads
+              </Text>
+            </View>
+
+            <TouchableOpacity
+              style={[styles.addBtn, !title.trim() && styles.addBtnDisabled]}
+              onPress={handleAdd}
+              disabled={!title.trim()}
+            >
+              <Text style={styles.addBtnText}>Add Task</Text>
+            </TouchableOpacity>
+          </View>
+        </Pressable>
+      </View>
+    </Modal>
   );
 }

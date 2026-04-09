@@ -11,7 +11,7 @@ import {
   View,
 } from "react-native";
 
-import { type Task, useAppContext } from "@/context/AppContext";
+import { type Task, DIFFICULTY_POINTS, useAppContext } from "@/context/AppContext";
 import { type ThemeName } from "@/constants/colors";
 import { useTheme } from "@/context/ThemeContext";
 import { useColors } from "@/hooks/useColors";
@@ -342,6 +342,18 @@ export function TaskCard({ task, onComplete }: Props) {
       color: cameraLabelTextColor,
       fontWeight: "700",
     },
+    diffBadge: {
+      position: "absolute",
+      top: 8,
+      left: 8,
+      paddingHorizontal: 6,
+      paddingVertical: 2,
+      borderRadius: 6,
+    },
+    diffBadgeText: {
+      fontSize: 9,
+      fontWeight: "800",
+    },
     thumbnail: {
       width: 42,
       height: 42,
@@ -364,6 +376,21 @@ export function TaskCard({ task, onComplete }: Props) {
   return (
     <Animated.View style={[styles.wrapper, { transform: [{ scale: scaleAnim }] }]}>
       <TouchableOpacity style={styles.card} onPress={handlePress} activeOpacity={0.8}>
+        {/* Difficulty badge */}
+        {!task.completed && task.difficulty && (() => {
+          const diffColors: Record<string, { bg: string; text: string }> = {
+            easy:   { bg: "#dcfce7", text: "#16a34a" },
+            medium: { bg: "#fef3c7", text: "#d97706" },
+            hard:   { bg: "#fee2e2", text: "#dc2626" },
+          };
+          const dc = diffColors[task.difficulty] ?? diffColors.medium;
+          const pts = task.points ?? DIFFICULTY_POINTS[task.difficulty];
+          return (
+            <View style={[styles.diffBadge, { backgroundColor: dc.bg }]}>
+              <Text style={[styles.diffBadgeText, { color: dc.text }]}>{pts}pt</Text>
+            </View>
+          );
+        })()}
         {/* Icon area with micro-interactions */}
         <View style={styles.iconWrapper}>
           {/* Glow ring */}

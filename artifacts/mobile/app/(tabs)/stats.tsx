@@ -71,11 +71,11 @@ function MonthGrid({ history }: { history: Array<{ date: string; unlocked: boole
   );
 }
 
-function DuelCard({ myStreak, myAvatar, myName, myPhoto, friend }: {
-  myStreak: number; myAvatar: string; myName: string; myPhoto: string | null; friend: Friend;
+function DuelCard({ myPoints, myStreak, myAvatar, myName, myPhoto, friend }: {
+  myPoints: number; myStreak: number; myAvatar: string; myName: string; myPhoto: string | null; friend: Friend;
 }) {
   const colors = useColors();
-  const diff = myStreak - friend.streak;
+  const diff = myPoints - friend.weeklyPoints;
   const iAhead = diff > 0;
   const tied = diff === 0;
 
@@ -116,10 +116,10 @@ function DuelCard({ myStreak, myAvatar, myName, myPhoto, friend }: {
           </View>
           <Text style={{ fontSize: 13, fontWeight: "800", color: colors.foreground }}>{myName}</Text>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-            <Text style={{ fontSize: 22 }}>🔥</Text>
-            <Text style={{ fontSize: 28, fontWeight: "900", color: colors.foreground }}>{myStreak}</Text>
+            <Text style={{ fontSize: 22 }}>⭐</Text>
+            <Text style={{ fontSize: 28, fontWeight: "900", color: colors.foreground }}>{myPoints}</Text>
           </View>
-          <Text style={{ fontSize: 10, color: colors.mutedForeground, fontWeight: "600" }}>day streak</Text>
+          <Text style={{ fontSize: 10, color: colors.mutedForeground, fontWeight: "600" }}>pts this week</Text>
         </View>
 
         {/* VS */}
@@ -153,10 +153,10 @@ function DuelCard({ myStreak, myAvatar, myName, myPhoto, friend }: {
           </View>
           <Text style={{ fontSize: 13, fontWeight: "800", color: colors.foreground }}>{friend.name}</Text>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-            <Text style={{ fontSize: 22 }}>🔥</Text>
-            <Text style={{ fontSize: 28, fontWeight: "900", color: colors.foreground }}>{friend.streak}</Text>
+            <Text style={{ fontSize: 22 }}>⭐</Text>
+            <Text style={{ fontSize: 28, fontWeight: "900", color: colors.foreground }}>{friend.weeklyPoints}</Text>
           </View>
-          <Text style={{ fontSize: 10, color: colors.mutedForeground, fontWeight: "600" }}>day streak</Text>
+          <Text style={{ fontSize: 10, color: colors.mutedForeground, fontWeight: "600" }}>pts this week</Text>
         </View>
       </View>
     </View>
@@ -197,13 +197,15 @@ export default function StatsScreen() {
   const daysToNextReward = nextReward ? nextReward.day - streak : null;
 
   const topFriend = friends.length > 0
-    ? [...friends].sort((a, b) => b.streak - a.streak)[0]
+    ? [...friends].sort((a, b) => b.weeklyPoints - a.weeklyPoints)[0]
     : null;
 
+  const myWeeklyPoints = weeklyCompetition?.myWeeklyPoints ?? 0;
+
   const leaderboard = [
-    { id: "me", name: userName, streak, avatar: userAvatar, isMe: true },
+    { id: "me", name: userName, streak, avatar: userAvatar, weeklyPoints: myWeeklyPoints, isMe: true },
     ...friends.map((f) => ({ ...f, isMe: false })),
-  ].sort((a, b) => b.streak - a.streak);
+  ].sort((a, b) => b.weeklyPoints - a.weeklyPoints);
 
   // Weekly competition
   const weekStart = weeklyCompetition?.weekStartDate
@@ -473,6 +475,7 @@ export default function StatsScreen() {
           <>
             <Text style={styles.sectionLabel}>HEAD-TO-HEAD</Text>
             <DuelCard
+              myPoints={myWeeklyPoints}
               myStreak={streak}
               myAvatar={userAvatar}
               myName={userName}
@@ -546,8 +549,8 @@ export default function StatsScreen() {
                   {entry.name}{entry.isMe ? " (You)" : ""}
                 </Text>
                 <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
-                  <Feather name="zap" size={14} color={colors.warning} />
-                  <Text style={styles.leaderStreak}>{entry.streak}</Text>
+                  <Text style={{ fontSize: 12 }}>⭐</Text>
+                  <Text style={styles.leaderStreak}>{entry.weeklyPoints ?? 0}pts</Text>
                 </View>
                 {!entry.isMe && (
                   <TouchableOpacity

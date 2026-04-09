@@ -34,7 +34,11 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - Day streak system with automatic daily reset
 - Level system: Beginner → Consistent (7d) → Discipline Mode (21d) → Unstoppable (60d)
 - Reward system: milestones at **4/7/14/30 days** (exact pattern, repeating) unlock boosts, titles, and themes
-- **Complete theme system** with 13 themes — ALL unlocked from the start:
+- **Task difficulty + points**: Easy=1pt, Medium=2pt, Hard=3pt — predefined, shown as badge on task cards; picker in AddTaskSheet replaces photo toggle
+- **Evening planning gate**: Tracks `eveningPlanDate` — auto-set when ≥3 tasks exist during 18:00-05:59 window; EveningGate fullscreen overlay when no plan detected on daily reset
+- **Points system**: `dailyPoints` + `totalPoints` tracked; friend leaderboard & DuelCard sorted by `weeklyPoints` (7-day competition); points shown in hero card
+- **Reward boosts updated**: `extra_time`→`easy_mode` (reduce tasks to 2), `second_chance`→`cheat_day` (all done at 50% pts)
+- **Complete theme system** with 13 themes — locked/unlocked via streak milestones + reward system:
   - **Floral** 🌸: beige bg, lavender primary, sage accent — petal decorations
   - **Black Forest** 🌲: deep dark green bg `#0e1a12`, glowing green primary — dark mode
   - **Spring** 🌷: fresh mint bg `#f0fdf4`, green primary `#16a34a` — replaces Classic

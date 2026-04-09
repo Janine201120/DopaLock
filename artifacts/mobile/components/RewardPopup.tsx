@@ -21,15 +21,15 @@ type Props = {
 const BOOST_ICONS: Record<string, string> = {
   task_skip: "skip-forward",
   streak_shield: "shield",
-  extra_time: "clock",
-  second_chance: "rotate-ccw",
+  easy_mode: "zap-off",
+  cheat_day: "star",
 };
 
 const BOOST_COLORS: Record<string, string> = {
   task_skip: "#8b5cf6",
   streak_shield: "#0284c7",
-  extra_time: "#16a34a",
-  second_chance: "#ea580c",
+  easy_mode: "#16a34a",
+  cheat_day: "#ea580c",
 };
 
 const TIER_LABELS: Record<string, string> = {

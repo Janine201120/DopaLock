@@ -15,20 +15,29 @@ type ThemeContextType = {
 const ThemeContext = createContext<ThemeContextType | null>(null);
 
 const THEME_KEY = "@focuslock:theme";
+const UNLOCKED_THEMES_KEY = "@focuslock:unlocked_themes";
 
-const ALL_THEME_NAMES: ThemeName[] = [
-  "floral", "forest", "default", "fruit", "cleangirl",
-  "ocean", "soft", "minimal", "autumn", "summer",
-  "sunset", "candy", "christmas",
-];
+const BASE_THEMES: ThemeName[] = ["default", "floral", "forest"];
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const [themeName, setThemeName] = useState<ThemeName>("floral");
-  const [unlockedThemes, setUnlockedThemesState] = useState<ThemeName[]>(ALL_THEME_NAMES);
+  const [unlockedThemes, setUnlockedThemesState] = useState<ThemeName[]>(BASE_THEMES);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    AsyncStorage.getItem(THEME_KEY).then((stored) => {
-      if (stored) setThemeName(stored as ThemeName);
+    Promise.all([
+      AsyncStorage.getItem(THEME_KEY),
+      AsyncStorage.getItem(UNLOCKED_THEMES_KEY),
+    ]).then(([storedTheme, storedUnlocked]) => {
+      if (storedTheme) setThemeName(storedTheme as ThemeName);
+      if (storedUnlocked) {
+        try {
+          setUnlockedThemesState(JSON.parse(storedUnlocked) as ThemeName[]);
+        } catch {
+          setUnlockedThemesState(BASE_THEMES);
+        }
+      }
+      setIsLoaded(true);
     });
   }, []);
 
@@ -37,8 +46,14 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
     await AsyncStorage.setItem(THEME_KEY, name);
   };
 
-  const setUnlockedThemes = (_themes: ThemeName[]) => {
-    // All themes are always unlocked — no-op kept for API compatibility
+  const setUnlockedThemes = async (themes: ThemeName[]) => {
+    setUnlockedThemesState(themes);
+    await AsyncStorage.setItem(UNLOCKED_THEMES_KEY, JSON.stringify(themes));
+    // If current theme was just locked, fallback to floral
+    if (!themes.includes(themeName)) {
+      setThemeName("floral");
+      await AsyncStorage.setItem(THEME_KEY, "floral");
+    }
   };
 
   const radius = THEME_RADII[themeName] ?? colors.radius;
@@ -46,9 +61,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const themeVariant: ThemeVariant = colors.themes[themeName].variant ?? "standard";
 
   return (
-    <ThemeContext.Provider
-      value={{ themeName, themeVariant, setTheme, palette, unlockedThemes, setUnlockedThemes }}
-    >
+    <ThemeContext.Provider value={{ themeName, themeVariant, setTheme, palette, unlockedThemes, setUnlockedThemes }}>
       {children}
     </ThemeContext.Provider>
   );

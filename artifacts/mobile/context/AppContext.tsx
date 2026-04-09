@@ -11,9 +11,25 @@ import { type ThemeName } from "@/constants/colors";
 import { useTheme } from "@/context/ThemeContext";
 import { getTaskIcon } from "@/utils/taskIcons";
 
+export type Difficulty = "easy" | "medium" | "hard";
+
+export const DIFFICULTY_POINTS: Record<Difficulty, number> = {
+  easy: 1,
+  medium: 2,
+  hard: 3,
+};
+
+export const DIFFICULTY_LABELS: Record<Difficulty, string> = {
+  easy: "Easy",
+  medium: "Medium",
+  hard: "Hard",
+};
+
 export type Task = {
   id: string;
   title: string;
+  difficulty: Difficulty;
+  points: number;
   requiresPhoto: boolean;
   completed: boolean;
   photoUri?: string;
@@ -35,6 +51,7 @@ export type DayStats = {
   tasksCompleted: number;
   totalTasks: number;
   unlocked: boolean;
+  pointsEarned: number;
 };
 
 export type Friend = {
@@ -42,9 +59,10 @@ export type Friend = {
   name: string;
   streak: number;
   avatar: string;
+  weeklyPoints: number;
 };
 
-export type BoostType = "task_skip" | "streak_shield" | "extra_time" | "second_chance";
+export type BoostType = "task_skip" | "streak_shield" | "easy_mode" | "cheat_day";
 
 export type Boosts = Record<BoostType, number>;
 
@@ -70,6 +88,7 @@ export type WeeklyCompetition = {
   weekStartDate: string;
   pendingReward: boolean;
   lastWinner: "you" | "friend" | null;
+  myWeeklyPoints: number;
 };
 
 type AppContextType = {
@@ -89,7 +108,11 @@ type AppContextType = {
   totalTasksEver: number;
   boosts: Boosts;
   weeklyCompetition: WeeklyCompetition;
-  addTask: (title: string, requiresPhoto: boolean, icon?: string) => void;
+  dailyPoints: number;
+  totalPoints: number;
+  appLockedDueToNoPlan: boolean;
+  eveningPlanDate: string | null;
+  addTask: (title: string, difficulty: Difficulty, icon?: string) => void;
   removeTask: (id: string) => void;
   completeTask: (id: string, photoUri?: string) => void;
   uncompleteTask: (id: string) => void;
@@ -124,6 +147,10 @@ const STORAGE_KEYS = {
   USER_AVATAR: "@focuslock:user_avatar",
   USER_PHOTO: "@focuslock:user_photo",
   INVITE_CODE: "@focuslock:invite_code",
+  DAILY_POINTS: "@focuslock:daily_points",
+  TOTAL_POINTS: "@focuslock:total_points",
+  EVENING_PLAN_DATE: "@focuslock:evening_plan_date",
+  APP_LOCKED: "@focuslock:app_locked",
 };
 
 function generateInviteCode(): string {
@@ -142,6 +169,8 @@ const DEFAULT_TASKS: Task[] = [
   {
     id: "default-1",
     title: "Make your bed",
+    difficulty: "easy",
+    points: 1,
     requiresPhoto: true,
     completed: false,
     createdAt: new Date().toISOString(),
@@ -151,6 +180,8 @@ const DEFAULT_TASKS: Task[] = [
   {
     id: "default-2",
     title: "Exercise for 20 minutes",
+    difficulty: "hard",
+    points: 3,
     requiresPhoto: true,
     completed: false,
     createdAt: new Date().toISOString(),
@@ -160,6 +191,8 @@ const DEFAULT_TASKS: Task[] = [
   {
     id: "default-3",
     title: "Prepare a healthy meal",
+    difficulty: "medium",
+    points: 2,
     requiresPhoto: true,
     completed: false,
     createdAt: new Date().toISOString(),
@@ -171,14 +204,15 @@ const DEFAULT_TASKS: Task[] = [
 const DEFAULT_BOOSTS: Boosts = {
   task_skip: 0,
   streak_shield: 0,
-  extra_time: 0,
-  second_chance: 0,
+  easy_mode: 0,
+  cheat_day: 0,
 };
 
 const DEFAULT_WEEKLY: WeeklyCompetition = {
   weekStartDate: new Date().toISOString().split("T")[0],
   pendingReward: false,
   lastWinner: null,
+  myWeeklyPoints: 0,
 };
 
 function generateId(): string {
@@ -187,6 +221,22 @@ function generateId(): string {
 
 function getTodayString(): string {
   return new Date().toISOString().split("T")[0];
+}
+
+function getTomorrowString(): string {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return d.toISOString().split("T")[0];
+}
+
+function getEveningPlanTarget(): string {
+  const hour = new Date().getHours();
+  return hour >= 18 ? getTomorrowString() : getTodayString();
+}
+
+function isInEveningWindow(): boolean {
+  const hour = new Date().getHours();
+  return hour >= 18 || hour < 6;
 }
 
 const THEME_UNLOCK_DAYS: Record<ThemeName, number> = {
@@ -223,8 +273,8 @@ function generateScheduledRewards(): ScheduledReward[] {
 
   const shortPool: RewardKind[] = [
     { type: "boost", boost: "task_skip", amount: 1 },
-    { type: "boost", boost: "extra_time", amount: 30 },
-    { type: "boost", boost: "second_chance", amount: 1 },
+    { type: "boost", boost: "easy_mode", amount: 1 },
+    { type: "boost", boost: "cheat_day", amount: 1 },
     { type: "theme", theme: "fruit" },
     { type: "theme", theme: "cleangirl" },
   ];
@@ -232,7 +282,7 @@ function generateScheduledRewards(): ScheduledReward[] {
   const mediumPool: RewardKind[] = [
     { type: "boost", boost: "streak_shield", amount: 1 },
     { type: "boost", boost: "task_skip", amount: 2 },
-    { type: "boost", boost: "extra_time", amount: 60 },
+    { type: "boost", boost: "easy_mode", amount: 2 },
     { type: "theme", theme: "floral" },
     { type: "theme", theme: "forest" },
     { type: "theme", theme: "ocean" },
@@ -251,6 +301,7 @@ function generateScheduledRewards(): ScheduledReward[] {
 
   const rarePool: RewardKind[] = [
     { type: "boost", boost: "streak_shield", amount: 3 },
+    { type: "boost", boost: "cheat_day", amount: 2 },
     { type: "title", title: "Unstoppable" },
     { type: "theme", theme: "candy" },
     { type: "theme", theme: "christmas" },
@@ -276,27 +327,27 @@ function generateScheduledRewards(): ScheduledReward[] {
     return { type: "surprise" };
   }
 
-  function kindToLabel(k: RewardKind, tier: RewardTier): { label: string; description: string } {
+  function kindToLabel(k: RewardKind, _tier: RewardTier): { label: string; description: string } {
     if (k.type === "boost") {
       const names: Record<BoostType, string> = {
-        task_skip: "Task Skip",
-        streak_shield: "Streak Shield",
-        extra_time: "Extra Time",
-        second_chance: "Second Chance",
+        task_skip: "Fewer Task",
+        streak_shield: "Streak Save",
+        easy_mode: "Easy Mode",
+        cheat_day: "Cheat Day",
       };
-      return {
-        label: names[k.boost],
-        description: k.boost === "extra_time"
-          ? `+${k.amount} minutes of extra app time`
-          : `${k.amount}× ${names[k.boost]}`,
+      const descs: Record<BoostType, string> = {
+        task_skip: "Remove your hardest task for 1 day",
+        streak_shield: "Protect your streak if you miss a day",
+        easy_mode: "Reduce daily tasks required to just 2",
+        cheat_day: "Mark all tasks done — earn 50% points",
       };
+      return { label: names[k.boost], description: descs[k.boost] };
     }
     if (k.type === "theme") {
       const themeNames: Record<ThemeName, string> = {
-        default: "Classic", floral: "Soft & Floral", minimal: "Minimal Dark",
-        forest: "Forest", ocean: "Ocean", sunset: "Sunset",
-        cleangirl: "Clean Girl", soft: "Soft Aesthetic", fruit: "Fruit",
-        candy: "Candy", christmas: "Christmas", summer: "Summer", autumn: "Autumn",
+        default: "Spring", floral: "Floral", forest: "Forest", fruit: "Fruity",
+        cleangirl: "Clean Girl", ocean: "Ocean", soft: "Space", minimal: "Minimal Dark",
+        autumn: "Autumn", summer: "Summer", sunset: "Sunset", candy: "Candy", christmas: "Winter",
       };
       return {
         label: `${themeNames[k.theme]} Theme`,
@@ -309,11 +360,8 @@ function generateScheduledRewards(): ScheduledReward[] {
         description: "Show off your dedication",
       };
     }
-    const surpriseLabels = [
-      "Surprise Boost", "Mystery Reward", "Bonus Unlock", "Random Gift",
-    ];
     return {
-      label: surpriseLabels[Math.floor(Math.random() * surpriseLabels.length)],
+      label: "Surprise Reward",
       description: "Something unexpected awaits you",
     };
   }
@@ -332,7 +380,7 @@ function applyRewardKind(
   setUnlockedThemes: (t: ThemeName[]) => void,
 ): { newBoosts: Boosts; newTitle?: string } {
   if (kind.type === "boost") {
-    const newBoosts = { ...boosts, [kind.boost]: boosts[kind.boost] + kind.amount };
+    const newBoosts = { ...boosts, [kind.boost]: (boosts[kind.boost] ?? 0) + kind.amount };
     return { newBoosts };
   }
   if (kind.type === "theme") {
@@ -344,9 +392,9 @@ function applyRewardKind(
   if (kind.type === "title") {
     return { newBoosts: boosts, newTitle: kind.title };
   }
-  const surpriseBoosts: BoostType[] = ["task_skip", "streak_shield", "extra_time", "second_chance"];
+  const surpriseBoosts: BoostType[] = ["task_skip", "streak_shield", "easy_mode", "cheat_day"];
   const boost = surpriseBoosts[Math.floor(Math.random() * surpriseBoosts.length)];
-  return { newBoosts: { ...boosts, [boost]: boosts[boost] + 1 } };
+  return { newBoosts: { ...boosts, [boost]: (boosts[boost] ?? 0) + 1 } };
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
@@ -367,10 +415,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [userPhoto, setUserPhoto] = useState<string | null>(null);
   const [inviteCode, setInviteCode] = useState("");
   const [isLoaded, setIsLoaded] = useState(false);
+  const [dailyPoints, setDailyPoints] = useState(0);
+  const [totalPoints, setTotalPoints] = useState(0);
+  const [eveningPlanDate, setEveningPlanDate] = useState<string | null>(null);
+  const [appLockedDueToNoPlan, setAppLockedDueToNoPlan] = useState(false);
 
   useEffect(() => {
     loadData();
   }, []);
+
+  // Auto-mark evening plan when ≥3 tasks during 18:00-05:59 window
+  useEffect(() => {
+    if (!isLoaded) return;
+    if (tasks.length >= 3 && isInEveningWindow()) {
+      const target = getEveningPlanTarget();
+      if (eveningPlanDate !== target) {
+        setEveningPlanDate(target);
+        AsyncStorage.setItem(STORAGE_KEYS.EVENING_PLAN_DATE, target);
+      }
+    }
+  }, [tasks.length, isLoaded]);
 
   const checkForNewRewards = useCallback(
     (currentStreak: number, rewards: ScheduledReward[]) => {
@@ -393,6 +457,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         storedTasks, storedApps, storedStreak, storedHistory, lastReset,
         storedFriends, storedRewards, storedTotal, storedBoosts, storedWeekly, storedTitle,
         storedUserName, storedUserAvatar, storedUserPhoto, storedInviteCode,
+        storedDailyPoints, storedTotalPoints, storedEveningPlanDate, storedAppLocked,
       ] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.TASKS),
         AsyncStorage.getItem(STORAGE_KEYS.BLOCKED_APPS),
@@ -409,38 +474,73 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         AsyncStorage.getItem(STORAGE_KEYS.USER_AVATAR),
         AsyncStorage.getItem(STORAGE_KEYS.USER_PHOTO),
         AsyncStorage.getItem(STORAGE_KEYS.INVITE_CODE),
+        AsyncStorage.getItem(STORAGE_KEYS.DAILY_POINTS),
+        AsyncStorage.getItem(STORAGE_KEYS.TOTAL_POINTS),
+        AsyncStorage.getItem(STORAGE_KEYS.EVENING_PLAN_DATE),
+        AsyncStorage.getItem(STORAGE_KEYS.APP_LOCKED),
       ]);
 
       const today = getTodayString();
-      const parsedTasks: Task[] = storedTasks ? JSON.parse(storedTasks) : DEFAULT_TASKS;
+
+      // Migrate old tasks that don't have difficulty field
+      const rawTasks: Task[] = storedTasks ? JSON.parse(storedTasks) : DEFAULT_TASKS;
+      const parsedTasks: Task[] = rawTasks.map((t) => ({
+        ...t,
+        difficulty: t.difficulty ?? "medium",
+        points: t.points ?? DIFFICULTY_POINTS[t.difficulty ?? "medium"],
+        requiresPhoto: true,
+      }));
+
       const parsedApps: BlockedApp[] = storedApps ? JSON.parse(storedApps) : DEFAULT_BLOCKED_APPS;
       const parsedStreak: number = storedStreak ? JSON.parse(storedStreak) : 0;
       const parsedHistory: DayStats[] = storedHistory ? JSON.parse(storedHistory) : [];
-      const parsedFriends: Friend[] = storedFriends ? JSON.parse(storedFriends) : [];
+      const parsedFriends: Friend[] = storedFriends
+        ? JSON.parse(storedFriends).map((f: Friend) => ({
+            ...f,
+            weeklyPoints: f.weeklyPoints ?? Math.floor(f.streak * 2.5),
+          }))
+        : [];
       const parsedRewards: ScheduledReward[] = storedRewards
         ? JSON.parse(storedRewards)
         : generateScheduledRewards();
       const parsedTotal: number = storedTotal ? JSON.parse(storedTotal) : 0;
-      const parsedBoosts: Boosts = storedBoosts ? JSON.parse(storedBoosts) : DEFAULT_BOOSTS;
+      const rawBoosts = storedBoosts ? JSON.parse(storedBoosts) : {};
+      const parsedBoosts: Boosts = {
+        task_skip: rawBoosts.task_skip ?? 0,
+        streak_shield: rawBoosts.streak_shield ?? 0,
+        easy_mode: rawBoosts.easy_mode ?? 0,
+        cheat_day: rawBoosts.cheat_day ?? 0,
+      };
       const parsedWeekly: WeeklyCompetition = storedWeekly
-        ? JSON.parse(storedWeekly)
+        ? { ...DEFAULT_WEEKLY, ...JSON.parse(storedWeekly) }
         : DEFAULT_WEEKLY;
       const parsedTitle: string = storedTitle ?? "Beginner";
       const parsedUserName: string = storedUserName ?? "Lea";
       const parsedUserAvatar: string = storedUserAvatar ?? "🌸";
+      const parsedDailyPoints: number = storedDailyPoints ? JSON.parse(storedDailyPoints) : 0;
+      const parsedTotalPoints: number = storedTotalPoints ? JSON.parse(storedTotalPoints) : 0;
+      const parsedEveningPlanDate: string | null = storedEveningPlanDate ?? null;
+      const parsedAppLocked: boolean = storedAppLocked ? JSON.parse(storedAppLocked) : false;
 
       let finalStreak = parsedStreak;
       let finalHistory = parsedHistory;
       let finalTasks = parsedTasks;
       let finalWeekly = parsedWeekly;
+      let finalDailyPoints = parsedDailyPoints;
+      let finalAppLocked = parsedAppLocked;
 
       if (lastReset && lastReset !== today) {
         const allDone = parsedTasks.length > 0 && parsedTasks.every((t) => t.completed);
+        const pointsEarned = parsedTasks
+          .filter((t) => t.completed)
+          .reduce((sum, t) => sum + (t.points ?? DIFFICULTY_POINTS[t.difficulty ?? "medium"]), 0);
+
         const dayEntry: DayStats = {
           date: lastReset,
           tasksCompleted: parsedTasks.filter((t) => t.completed).length,
           totalTasks: parsedTasks.length,
           unlocked: allDone,
+          pointsEarned,
         };
         finalHistory = [dayEntry, ...parsedHistory].slice(0, 60);
         finalStreak = allDone ? parsedStreak + 1 : 0;
@@ -450,6 +550,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           photoUri: undefined,
           completedAt: undefined,
         }));
+        finalDailyPoints = 0;
+
+        // Check if evening planning was done for today
+        const wasPlanned = parsedEveningPlanDate === today;
+        // First-time users get a grace period (no lock if they've never used the app)
+        const isFirstDay = !lastReset;
+        finalAppLocked = !wasPlanned && !isFirstDay && parsedTasks.length > 0;
 
         // Check weekly competition
         const weekStart = new Date(parsedWeekly.weekStartDate);
@@ -458,14 +565,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           (todayDate.getTime() - weekStart.getTime()) / (1000 * 60 * 60 * 24),
         );
         if (daysSinceWeekStart >= 7) {
-          const maxFriendStreak = parsedFriends.length > 0
-            ? Math.max(...parsedFriends.map((f) => f.streak))
+          const maxFriendPoints = parsedFriends.length > 0
+            ? Math.max(...parsedFriends.map((f) => f.weeklyPoints))
             : -1;
-          const won = finalStreak > maxFriendStreak;
+          const won = (parsedWeekly.myWeeklyPoints ?? 0) > maxFriendPoints;
           finalWeekly = {
             weekStartDate: today,
             pendingReward: won,
             lastWinner: won ? "you" : "friend",
+            myWeeklyPoints: 0,
           };
         }
 
@@ -475,6 +583,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           AsyncStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(finalHistory)),
           AsyncStorage.setItem(STORAGE_KEYS.LAST_RESET, today),
           AsyncStorage.setItem(STORAGE_KEYS.WEEKLY, JSON.stringify(finalWeekly)),
+          AsyncStorage.setItem(STORAGE_KEYS.DAILY_POINTS, JSON.stringify(0)),
+          AsyncStorage.setItem(STORAGE_KEYS.APP_LOCKED, JSON.stringify(finalAppLocked)),
         ]);
       } else {
         if (!lastReset) await AsyncStorage.setItem(STORAGE_KEYS.LAST_RESET, today);
@@ -482,25 +592,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           await AsyncStorage.setItem(STORAGE_KEYS.SCHEDULED_REWARDS, JSON.stringify(parsedRewards));
       }
 
-      // Unlock themes based on THEME_UNLOCK_DAYS
+      // Unlock themes based on streak milestones
       const themeUnlocks: ThemeName[] = ["default", "floral", "forest"];
       for (const [theme, days] of Object.entries(THEME_UNLOCK_DAYS) as [ThemeName, number][]) {
         if (!themeUnlocks.includes(theme) && finalStreak >= days) themeUnlocks.push(theme);
       }
 
-      // Auto-gift seasonal themes based on current date
+      // Auto-gift seasonal themes based on current month
       const now = new Date();
-      const month = now.getMonth(); // 0=Jan, 11=Dec
+      const month = now.getMonth();
       const day = now.getDate();
-      // Christmas: December
       if (month === 11 && !themeUnlocks.includes("christmas")) themeUnlocks.push("christmas");
-      // Easter: late March or April
       if ((month === 2 && day >= 20) || month === 3) {
         if (!themeUnlocks.includes("fruit")) themeUnlocks.push("fruit");
       }
-      // Summer: June–August
       if (month >= 5 && month <= 7 && !themeUnlocks.includes("summer")) themeUnlocks.push("summer");
-      // Autumn: September–October
       if (month >= 8 && month <= 9 && !themeUnlocks.includes("autumn")) themeUnlocks.push("autumn");
 
       setUnlockedThemes(themeUnlocks);
@@ -526,6 +632,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setUserAvatar(parsedUserAvatar);
       setUserPhoto(parsedUserPhoto);
       setInviteCode(parsedInviteCode);
+      setDailyPoints(finalDailyPoints);
+      setTotalPoints(parsedTotalPoints);
+      setEveningPlanDate(parsedEveningPlanDate);
+      setAppLockedDueToNoPlan(finalAppLocked);
 
       checkForNewRewards(finalStreak, parsedRewards);
     } catch (_e) {
@@ -547,11 +657,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addTask = useCallback(
-    (title: string, requiresPhoto: boolean, icon?: string) => {
+    (title: string, difficulty: Difficulty, icon?: string) => {
       const autoIcon = icon ?? getTaskIcon(title).icon;
+      const points = DIFFICULTY_POINTS[difficulty];
       const newTask: Task = {
         id: generateId(),
         title,
+        difficulty,
+        points,
         requiresPhoto: true,
         completed: false,
         createdAt: new Date().toISOString(),
@@ -570,29 +683,61 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const completeTask = useCallback(
     async (id: string, photoUri?: string) => {
+      const task = tasks.find((t) => t.id === id);
+      const taskPoints = task ? (task.points ?? DIFFICULTY_POINTS[task.difficulty ?? "medium"]) : 1;
+
       const updated = tasks.map((t) =>
         t.id === id
           ? { ...t, completed: true, photoUri, completedAt: new Date().toISOString() }
           : t,
       );
       await saveTasks(updated);
+
       const newTotal = totalTasksEver + 1;
+      const newDailyPoints = dailyPoints + taskPoints;
+      const newTotalPoints = totalPoints + taskPoints;
+
       setTotalTasksEver(newTotal);
-      await AsyncStorage.setItem(STORAGE_KEYS.TOTAL_TASKS, JSON.stringify(newTotal));
+      setDailyPoints(newDailyPoints);
+      setTotalPoints(newTotalPoints);
+
+      // Accumulate weekly points
+      const newWeekly = {
+        ...weeklyCompetition,
+        myWeeklyPoints: (weeklyCompetition.myWeeklyPoints ?? 0) + taskPoints,
+      };
+      setWeeklyCompetition(newWeekly);
+
+      await Promise.all([
+        AsyncStorage.setItem(STORAGE_KEYS.TOTAL_TASKS, JSON.stringify(newTotal)),
+        AsyncStorage.setItem(STORAGE_KEYS.DAILY_POINTS, JSON.stringify(newDailyPoints)),
+        AsyncStorage.setItem(STORAGE_KEYS.TOTAL_POINTS, JSON.stringify(newTotalPoints)),
+        AsyncStorage.setItem(STORAGE_KEYS.WEEKLY, JSON.stringify(newWeekly)),
+      ]);
     },
-    [tasks, saveTasks, totalTasksEver],
+    [tasks, saveTasks, totalTasksEver, dailyPoints, totalPoints, weeklyCompetition],
   );
 
   const uncompleteTask = useCallback(
     (id: string) => {
+      const task = tasks.find((t) => t.id === id);
+      const taskPoints = task ? (task.points ?? DIFFICULTY_POINTS[task.difficulty ?? "medium"]) : 1;
+
       const updated = tasks.map((t) =>
         t.id === id
           ? { ...t, completed: false, photoUri: undefined, completedAt: undefined }
           : t,
       );
       saveTasks(updated);
+
+      const newDailyPoints = Math.max(0, dailyPoints - taskPoints);
+      const newTotalPoints = Math.max(0, totalPoints - taskPoints);
+      setDailyPoints(newDailyPoints);
+      setTotalPoints(newTotalPoints);
+      AsyncStorage.setItem(STORAGE_KEYS.DAILY_POINTS, JSON.stringify(newDailyPoints));
+      AsyncStorage.setItem(STORAGE_KEYS.TOTAL_POINTS, JSON.stringify(newTotalPoints));
     },
-    [tasks, saveTasks],
+    [tasks, saveTasks, dailyPoints, totalPoints],
   );
 
   const addBlockedApp = useCallback(
@@ -615,6 +760,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         name,
         streak: friendStreak,
         avatar: avatars[Math.floor(Math.random() * avatars.length)],
+        weeklyPoints: Math.floor(friendStreak * 2.5 + Math.random() * 10),
       };
       const updated = [...friends, newFriend];
       setFriends(updated);
@@ -681,7 +827,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const useBoost = useCallback(
     async (type: BoostType) => {
-      if (boosts[type] <= 0) return;
+      if ((boosts[type] ?? 0) <= 0) return;
       const newBoosts = { ...boosts, [type]: boosts[type] - 1 };
       setBoosts(newBoosts);
       await AsyncStorage.setItem(STORAGE_KEYS.BOOSTS, JSON.stringify(newBoosts));
@@ -710,9 +856,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const claimWeeklyReward = useCallback(async () => {
-    const boostTypes: BoostType[] = ["task_skip", "streak_shield", "extra_time", "second_chance"];
+    const boostTypes: BoostType[] = ["task_skip", "streak_shield", "easy_mode", "cheat_day"];
     const randomBoost = boostTypes[Math.floor(Math.random() * boostTypes.length)];
-    const newBoosts = { ...boosts, [randomBoost]: boosts[randomBoost] + 1 };
+    const newBoosts = { ...boosts, [randomBoost]: (boosts[randomBoost] ?? 0) + 1 };
     const newWeekly = { ...weeklyCompetition, pendingReward: false };
     setBoosts(newBoosts);
     setWeeklyCompetition(newWeekly);
@@ -745,6 +891,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         totalTasksEver,
         boosts,
         weeklyCompetition,
+        dailyPoints,
+        totalPoints,
+        appLockedDueToNoPlan,
+        eveningPlanDate,
         addTask,
         removeTask,
         completeTask,

@@ -13,6 +13,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AddTaskSheet } from "@/components/AddTaskSheet";
+import { EveningGate } from "@/components/EveningGate";
 import { MotivationToast } from "@/components/MotivationToast";
 import { ProgressRing } from "@/components/ProgressRing";
 import { RewardPopup } from "@/components/RewardPopup";
@@ -27,7 +28,10 @@ export default function TasksScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { t } = useLanguage();
-  const { tasks, streak, allTasksCompleted, newReward, claimReward, userName, userAvatar } = useAppContext();
+  const {
+    tasks, streak, allTasksCompleted, newReward, claimReward,
+    userName, userAvatar, dailyPoints, appLockedDueToNoPlan,
+  } = useAppContext();
   const [showAddTask, setShowAddTask] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -305,9 +309,21 @@ export default function TasksScreen() {
               <View style={styles.heroRight}>
                 <Text style={styles.heroPct}>{pct}%</Text>
                 <Text style={styles.heroLabel}>Progress</Text>
-                <Text style={styles.heroSub}>{motivationSub}</Text>
+                {dailyPoints > 0 && (
+                  <View style={{
+                    flexDirection: "row", alignItems: "center", gap: 5, marginTop: 5,
+                    backgroundColor: colors.primary + "18",
+                    paddingHorizontal: 8, paddingVertical: 4, borderRadius: 10,
+                    alignSelf: "flex-start",
+                  }}>
+                    <Text style={{ fontSize: 11 }}>⭐</Text>
+                    <Text style={{ fontSize: 12, fontWeight: "800", color: colors.primary }}>
+                      {dailyPoints} pts today
+                    </Text>
+                  </View>
+                )}
                 {streak > 0 && (
-                  <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 8 }}>
+                  <View style={{ flexDirection: "row", alignItems: "center", gap: 4, marginTop: 5 }}>
                     <Text style={{ fontSize: 13 }}>🔥</Text>
                     <Text style={{ fontSize: 13, fontWeight: "700", color: colors.warning }}>
                       {streak} day streak
@@ -356,6 +372,13 @@ export default function TasksScreen() {
       </TouchableOpacity>
 
       <AddTaskSheet visible={showAddTask} onClose={() => setShowAddTask(false)} />
+
+      {appLockedDueToNoPlan && (
+        <EveningGate
+          onPlanNow={() => setShowAddTask(true)}
+          tasksCount={tasks.length}
+        />
+      )}
     </View>
   );
 }
