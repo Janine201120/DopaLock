@@ -1,6 +1,6 @@
 import React from "react";
 import { Dimensions, StyleSheet, View } from "react-native";
-import Svg, { Circle, Ellipse, G } from "react-native-svg";
+import Svg, { Circle, Ellipse, G, Path } from "react-native-svg";
 
 import { useTheme } from "@/context/ThemeContext";
 
@@ -10,48 +10,68 @@ function FloralBackground() {
   return (
     <View style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}>
       <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
-        {/* Top-left flower cluster — lavender + sage */}
-        <G transform="translate(-28, -22) rotate(10)">
-          <Circle cx="44" cy="14" r="22" fill="#9b8ec4" opacity="0.11" />
-          <Circle cx="14" cy="44" r="22" fill="#7ab89c" opacity="0.09" />
-          <Circle cx="44" cy="74" r="22" fill="#9b8ec4" opacity="0.1" />
-          <Circle cx="74" cy="44" r="22" fill="#7ab89c" opacity="0.08" />
-          <Circle cx="44" cy="44" r="18" fill="#ede8df" opacity="0.18" />
+        {/* Top-right branch */}
+        <G transform={`translate(${width - 20}, 0)`} opacity="0.22">
+          <Path d="M 60 0 Q 30 40 10 80 Q -10 120 15 150" stroke="#9b8ec4" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          <Circle cx="25" cy="52" r="9" fill="#c4b0e0" />
+          <Circle cx="25" cy="52" r="5" fill="#9b8ec4" />
+          <Circle cx="12" cy="76" r="7" fill="#d4c5f0" />
+          <Circle cx="12" cy="76" r="4" fill="#9b8ec4" />
+          <Circle cx="20" cy="100" r="8" fill="#c4b0e0" />
+          <Circle cx="20" cy="100" r="4" fill="#9b8ec4" />
+          <Path d="M 0 60 Q -15 48 -10 35" stroke="#9b8ec4" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+          <Circle cx="-10" cy="35" r="6" fill="#c4e8d4" />
+          <Circle cx="-10" cy="35" r="3" fill="#7ab89c" />
+          <Path d="M 10 92 Q -5 80 0 66" stroke="#9b8ec4" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+          <Circle cx="0" cy="66" r="5" fill="#c4e8d4" />
+          <Circle cx="0" cy="66" r="3" fill="#7ab89c" />
         </G>
 
-        {/* Top-right small flower — softer */}
-        <G transform={`translate(${width + 12}, -12) rotate(-18)`}>
-          <Circle cx="-32" cy="28" r="16" fill="#7ab89c" opacity="0.1" />
-          <Circle cx="-54" cy="10" r="16" fill="#9b8ec4" opacity="0.09" />
-          <Circle cx="-32" cy="-8" r="16" fill="#ede8df" opacity="0.12" />
-          <Circle cx="-12" cy="28" r="16" fill="#9b8ec4" opacity="0.09" />
-          <Circle cx="-32" cy="10" r="12" fill="#f7f2ec" opacity="0.18" />
+        {/* Bottom-left branch */}
+        <G transform={`translate(0, ${height - 80})`} opacity="0.18">
+          <Path d="M -10 80 Q 20 40 40 10 Q 60 -20 50 -50" stroke="#9b8ec4" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          <Circle cx="32" cy="20" r="8" fill="#c4b0e0" />
+          <Circle cx="32" cy="20" r="4" fill="#9b8ec4" />
+          <Circle cx="22" cy="44" r="7" fill="#d4c5f0" />
+          <Circle cx="22" cy="44" r="3.5" fill="#9b8ec4" />
+          <Path d="M 36 16 Q 52 6 60 -8" stroke="#9b8ec4" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+          <Circle cx="60" cy="-8" r="6" fill="#c4e8d4" />
+          <Circle cx="60" cy="-8" r="3" fill="#7ab89c" />
         </G>
 
-        {/* Bottom-right flower */}
-        <G transform={`translate(${width + 22}, ${height + 18}) rotate(-8)`}>
-          <Circle cx="-42" cy="-12" r="24" fill="#9b8ec4" opacity="0.1" />
-          <Circle cx="-12" cy="-42" r="24" fill="#7ab89c" opacity="0.09" />
-          <Circle cx="-42" cy="-72" r="24" fill="#9b8ec4" opacity="0.1" />
-          <Circle cx="-72" cy="-42" r="24" fill="#7ab89c" opacity="0.09" />
-          <Circle cx="-42" cy="-42" r="18" fill="#ede8df" opacity="0.17" />
+        {/* Top-left tiny cluster */}
+        <G transform="translate(-5, -5)" opacity="0.14">
+          <Circle cx="20" cy="30" r="11" fill="#d4c5f0" />
+          <Circle cx="20" cy="30" r="6" fill="#9b8ec4" />
+          <Circle cx="36" cy="18" r="8" fill="#c4e8d4" />
+          <Circle cx="36" cy="18" r="4" fill="#7ab89c" />
+          <Circle cx="8" cy="52" r="7" fill="#c4b0e0" />
+          <Circle cx="8" cy="52" r="4" fill="#9b8ec4" />
         </G>
 
-        {/* Bottom-left small cluster */}
-        <G transform={`translate(-8, ${height + 8}) rotate(18)`}>
-          <Circle cx="28" cy="-32" r="16" fill="#7ab89c" opacity="0.09" />
-          <Circle cx="50" cy="-18" r="14" fill="#9b8ec4" opacity="0.09" />
-          <Circle cx="18" cy="-14" r="13" fill="#ede8df" opacity="0.12" />
-        </G>
-
-        {/* Floating accent dots */}
-        <Circle cx={width * 0.68} cy={height * 0.28} r="8" fill="#9b8ec4" opacity="0.08" />
-        <Circle cx={width * 0.22} cy={height * 0.55} r="11" fill="#7ab89c" opacity="0.07" />
-        <Circle cx={width * 0.82} cy={height * 0.52} r="6" fill="#9b8ec4" opacity="0.09" />
-        <Circle cx={width * 0.45} cy={height * 0.82} r="9" fill="#7ab89c" opacity="0.07" />
-        <Circle cx={width * 0.12} cy={height * 0.35} r="7" fill="#9b8ec4" opacity="0.08" />
+        {/* Scattered petals */}
+        <Circle cx={width * 0.72} cy={height * 0.35} r="5" fill="#c4b0e0" opacity="0.15" />
+        <Circle cx={width * 0.15} cy={height * 0.62} r="6" fill="#9b8ec4" opacity="0.12" />
+        <Circle cx={width * 0.85} cy={height * 0.70} r="4" fill="#7ab89c" opacity="0.13" />
       </Svg>
     </View>
+  );
+}
+
+function FloralCardAccent() {
+  return (
+    <Svg width={90} height={90} style={{ position: "absolute", right: -6, top: -6, opacity: 0.25 }}>
+      <G transform="translate(90, 0) rotate(0)">
+        <Path d="M 0 10 Q -20 40 -30 70 Q -40 90 -20 95" stroke="#9b8ec4" strokeWidth="1.4" fill="none" strokeLinecap="round" />
+        <Circle cx="-18" cy="44" r="8" fill="#c4b0e0" />
+        <Circle cx="-18" cy="44" r="4" fill="#9b8ec4" />
+        <Circle cx="-26" cy="66" r="7" fill="#d4c5f0" />
+        <Circle cx="-26" cy="66" r="3.5" fill="#9b8ec4" />
+        <Path d="M -24 40 Q -38 30 -35 18" stroke="#9b8ec4" strokeWidth="1.1" fill="none" strokeLinecap="round" />
+        <Circle cx="-35" cy="18" r="5" fill="#c4e8d4" />
+        <Circle cx="-35" cy="18" r="2.5" fill="#7ab89c" />
+      </G>
+    </Svg>
   );
 }
 
@@ -59,37 +79,29 @@ function ForestBackground() {
   return (
     <View style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}>
       <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
-        {/* Top-left leaf cluster */}
-        <G transform="translate(-8, -12) rotate(-20)">
-          <Ellipse cx="28" cy="50" rx="12" ry="36" fill="#4db87a" opacity="0.1" />
-          <Ellipse cx="48" cy="64" rx="10" ry="28" fill="#6cda9b" opacity="0.08" />
-          <Ellipse cx="12" cy="66" rx="9" ry="26" fill="#4db87a" opacity="0.09" />
+        {/* Top-right leaf branch */}
+        <G transform={`translate(${width + 10}, -10)`} opacity="0.18">
+          <Path d="M -10 0 Q -30 40 -20 80 Q -10 110 -30 130" stroke="#4db87a" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+          <Ellipse cx="-36" cy="35" rx="8" ry="20" fill="#4db87a" transform="rotate(-30, -36, 35)" />
+          <Ellipse cx="-24" cy="60" rx="7" ry="18" fill="#6cda9b" transform="rotate(20, -24, 60)" />
+          <Ellipse cx="-38" cy="85" rx="9" ry="22" fill="#4db87a" transform="rotate(-15, -38, 85)" />
+          <Path d="M -22 56 Q -6 46 -2 30" stroke="#4db87a" strokeWidth="1.2" fill="none" strokeLinecap="round" />
+          <Ellipse cx="-2" cy="30" rx="6" ry="15" fill="#6cda9b" transform="rotate(25, -2, 30)" />
         </G>
 
-        {/* Top-right leaf cluster */}
-        <G transform={`translate(${width + 8}, -8) rotate(20)`}>
-          <Ellipse cx="-28" cy="44" rx="12" ry="34" fill="#6cda9b" opacity="0.09" />
-          <Ellipse cx="-46" cy="58" rx="10" ry="26" fill="#4db87a" opacity="0.08" />
+        {/* Bottom-left leaf branch */}
+        <G transform={`translate(-10, ${height + 10})`} opacity="0.16">
+          <Path d="M 0 0 Q 20 -30 10 -70 Q 0 -100 20 -120" stroke="#4db87a" strokeWidth="1.8" fill="none" strokeLinecap="round" />
+          <Ellipse cx="24" cy="-45" rx="7" ry="19" fill="#6cda9b" transform="rotate(30, 24, -45)" />
+          <Ellipse cx="16" cy="-75" rx="8" ry="20" fill="#4db87a" transform="rotate(-20, 16, -75)" />
+          <Ellipse cx="26" cy="-100" rx="7" ry="17" fill="#6cda9b" transform="rotate(15, 26, -100)" />
         </G>
 
-        {/* Bottom-left leaves */}
-        <G transform={`translate(${width * 0.1}, ${height + 8}) rotate(-26)`}>
-          <Ellipse cx="12" cy="-38" rx="11" ry="30" fill="#4db87a" opacity="0.1" />
-          <Ellipse cx="30" cy="-26" rx="9" ry="24" fill="#6cda9b" opacity="0.08" />
-        </G>
-
-        {/* Bottom-right leaves */}
-        <G transform={`translate(${width * 0.82}, ${height + 8}) rotate(16)`}>
-          <Ellipse cx="10" cy="-40" rx="12" ry="32" fill="#4db87a" opacity="0.09" />
-          <Ellipse cx="-8" cy="-26" rx="9" ry="22" fill="#6cda9b" opacity="0.07" />
-        </G>
-
-        {/* Glowing dots */}
-        <Circle cx={width * 0.25} cy={height * 0.18} r="4" fill="#6cda9b" opacity="0.16" />
-        <Circle cx={width * 0.78} cy={height * 0.38} r="3" fill="#4db87a" opacity="0.14" />
-        <Circle cx={width * 0.55} cy={height * 0.72} r="5" fill="#6cda9b" opacity="0.13" />
-        <Circle cx={width * 0.88} cy={height * 0.65} r="3" fill="#4db87a" opacity="0.12" />
-        <Circle cx={width * 0.15} cy={height * 0.78} r="4" fill="#6cda9b" opacity="0.13" />
+        {/* Glow dots */}
+        <Circle cx={width * 0.22} cy={height * 0.18} r="3.5" fill="#6cda9b" opacity="0.2" />
+        <Circle cx={width * 0.82} cy={height * 0.42} r="3" fill="#4db87a" opacity="0.18" />
+        <Circle cx={width * 0.60} cy={height * 0.75} r="4" fill="#6cda9b" opacity="0.17" />
+        <Circle cx={width * 0.12} cy={height * 0.55} r="3" fill="#4db87a" opacity="0.16" />
       </Svg>
     </View>
   );
@@ -99,5 +111,11 @@ export function ThemeBackground() {
   const { themeVariant } = useTheme();
   if (themeVariant === "floral") return <FloralBackground />;
   if (themeVariant === "forest") return <ForestBackground />;
+  return null;
+}
+
+export function HeroCardAccent() {
+  const { themeVariant } = useTheme();
+  if (themeVariant === "floral") return <FloralCardAccent />;
   return null;
 }

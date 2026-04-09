@@ -17,7 +17,7 @@ import { MotivationToast } from "@/components/MotivationToast";
 import { ProgressRing } from "@/components/ProgressRing";
 import { RewardPopup } from "@/components/RewardPopup";
 import { TaskCard } from "@/components/TaskCard";
-import { ThemeBackground } from "@/components/ThemeBackground";
+import { HeroCardAccent, ThemeBackground } from "@/components/ThemeBackground";
 import { useAppContext } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -286,7 +286,7 @@ export default function TasksScreen() {
           <>
             {/* ── Progress hero: ring LEFT + stats RIGHT ── */}
             <View style={styles.heroCard}>
-              <Text style={styles.heroAccent}>🌸</Text>
+              <HeroCardAccent />
 
               <ProgressRing
                 completed={completedCount}
