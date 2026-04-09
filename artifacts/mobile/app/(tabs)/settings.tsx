@@ -14,7 +14,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import Svg, { Circle as SvgCircle, Ellipse, Path, Rect } from "react-native-svg";
+import Svg, { Circle as SvgCircle, Ellipse, G, Path, Rect } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ThemeBackground } from "@/components/ThemeBackground";
@@ -174,32 +174,107 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
           </>
         );
       })();
-      case "default": return (
-        <>
-          <Rect x="0" y="0" width="300" height="120" fill="#bbf7d0" opacity="0.35" />
-          <Ellipse cx="8"   cy="10" rx="20" ry="8" fill="#4ade80" opacity="0.38" transform="rotate(25 8 10)"   />
-          <Ellipse cx="16"  cy="4"  rx="16" ry="7" fill="#86efac" opacity="0.32" transform="rotate(-10 16 4)"  />
-          <Ellipse cx="270" cy="8"  rx="22" ry="9" fill="#4ade80" opacity="0.35" transform="rotate(-18 270 8)" />
-          <Ellipse cx="284" cy="28" rx="18" ry="7" fill="#86efac" opacity="0.30" transform="rotate(32 284 28)" />
-          <Ellipse cx="12"  cy="112" rx="22" ry="9" fill="#4ade80" opacity="0.35" transform="rotate(15 12 112)" />
-          <Ellipse cx="268" cy="110" rx="20" ry="8" fill="#86efac" opacity="0.32" transform="rotate(-20 268 110)"/>
-          <SvgCircle cx="270" cy="8"  r="4" fill="#16a34a" opacity="0.55" />
-          <SvgCircle cx="12"  cy="112" r="3.5" fill="#16a34a" opacity="0.5" />
-        </>
-      );
+      case "default": {
+        const lf = (cx: number, cy: number, len: number, w: number, a: number) => {
+          const r = (a * Math.PI) / 180; const [co, si] = [Math.cos(r), Math.sin(r)];
+          const [tx, ty] = [cx+co*len, cy+si*len]; const [bx, by] = [cx-co*len, cy-si*len];
+          const [px, py] = [-si*w, co*w];
+          return `M${bx} ${by} Q${cx+px} ${cy+py} ${tx} ${ty} Q${cx-px} ${cy-py} ${bx} ${by} Z`;
+        };
+        return (
+          <>
+            <Rect x="0" y="0" width="300" height="120" fill="#F8F5E6" opacity="0.90" />
+            {/* Blossom branch — top-left */}
+            <Path d="M -4 -3 Q 12 22 18 62"   stroke="#6A8840" strokeWidth="3.5" strokeLinecap="round" fill="none" opacity="0.75" />
+            <Path d="M 6 20 Q 26 10 44 18"    stroke="#6A8840" strokeWidth="2"   strokeLinecap="round" fill="none" opacity="0.72" />
+            <Path d="M 10 38 Q 26 28 38 35"   stroke="#6A8840" strokeWidth="1.6" strokeLinecap="round" fill="none" opacity="0.68" />
+            {/* Blossom flowers */}
+            <SvgCircle cx="44" cy="20" r="6" fill="#F8B8C4" opacity="0.85" />
+            <SvgCircle cx="44" cy="20" r="2" fill="#F8D840" opacity="0.90" />
+            <SvgCircle cx="30" cy=" 8" r="5" fill="#F8B8C4" opacity="0.80" />
+            <SvgCircle cx="30" cy=" 8" r="1.8" fill="#F8D840" opacity="0.90" />
+            <SvgCircle cx="28" cy="40" r="5.5" fill="#F8B8C4" opacity="0.78" />
+            <SvgCircle cx="28" cy="40" r="2" fill="#F8D840" opacity="0.90" />
+            {/* Falling petals */}
+            <Ellipse cx="90"  cy="16" rx="2.5" ry="4" fill="#F8B8C4" opacity="0.50" transform="rotate(28 90 16)" />
+            <Ellipse cx="145" cy="28" rx="2.5" ry="4" fill="#F8B8C4" opacity="0.42" transform="rotate(-18 145 28)" />
+            {/* Sun + clouds */}
+            <SvgCircle cx="242" cy="18" r="22" fill="#FAE890" opacity="0.38" />
+            <SvgCircle cx="242" cy="18" r="14" fill="#F8C848" opacity="0.72" />
+            <SvgCircle cx="220" cy="28" r="12" fill="#F4EDD8" opacity="0.62" />
+            <SvgCircle cx="232" cy="22" r="15" fill="#F4EDD8" opacity="0.58" />
+            <SvgCircle cx="248" cy="30" r="11" fill="#F4EDD8" opacity="0.55" />
+            {/* Lemonade glass — right edge */}
+            <Path d="M 272 32 L 270 86 L 292 86 L 290 32 Z" fill="#DDF0C8" opacity="0.42" />
+            <Path d="M 272 32 L 270 86 L 292 86 L 290 32 Z" stroke="#A8D878" strokeWidth="1.2" fill="none" opacity="0.72" />
+            <SvgCircle cx="281" cy="52" r="9" fill="#F8E040" opacity="0.82" />
+            <SvgCircle cx="281" cy="52" r="6" fill="#FBF070" opacity="0.88" />
+            <Path d="M 289 88 L 291 18" stroke="#F4A0A8" strokeWidth="1.8" strokeLinecap="round" opacity="0.70" />
+            {/* Lavender — left lower */}
+            {[0,8,16].map((dx, i) => (
+              <G key={i} transform={`translate(${dx}, 0)`}>
+                <Path d="M 6 118 Q 7 96 6 82" stroke="#80A840" strokeWidth="1.2" fill="none" strokeLinecap="round" opacity="0.65" />
+                {[-10,-4,2,8,14].map((dy2, j) => (
+                  <Ellipse key={j} cx={j%2===0 ? 8 : 4} cy={dy2+118} rx="2" ry="3" fill="#B890DC"
+                    opacity="0.68" transform={`rotate(${j%2===0 ? 12 : -12} ${j%2===0?8:4} ${dy2+118})`} />
+                ))}
+              </G>
+            ))}
+            {/* Daisies — bottom */}
+            <SvgCircle cx="150" cy="112" r="10" fill="#FAFAFA" opacity="0.80" />
+            <SvgCircle cx="150" cy="112" r="5"  fill="#F8D840" opacity="0.90" />
+            <SvgCircle cx="178" cy="115" r="8"  fill="#FAFAFA" opacity="0.72" />
+            <SvgCircle cx="178" cy="115" r="4"  fill="#F8D840" opacity="0.85" />
+            <SvgCircle cx="220" cy="110" r="7"  fill="#F4A0B8" opacity="0.65" />
+            <SvgCircle cx="220" cy="110" r="3"  fill="#F8D840" opacity="0.80" />
+          </>
+        );
+      }
       case "fruit": return (
         <>
-          <Rect x="0" y="0" width="300" height="120" fill="#ffe4e6" opacity="0.4" />
-          <SvgCircle cx="270" cy="18" r="20" fill="#f97316" opacity="0.72" />
-          <SvgCircle cx="270" cy="18" r="12" fill="#fdba74" opacity="0.55" />
-          <SvgCircle cx="222" cy="8"  r="14" fill="#4ade80" opacity="0.65" />
-          <Rect x="227" y="0" width="4" height="7" rx="2" fill="#166534" opacity="0.7" />
-          <SvgCircle cx="256" cy="54" r="10" fill="#a855f7" opacity="0.68" />
-          <SvgCircle cx="272" cy="48" r="10" fill="#9333ea" opacity="0.68" />
-          <SvgCircle cx="264" cy="64" r="10" fill="#a855f7" opacity="0.62" />
-          <Ellipse cx="272" cy="96" rx="15" ry="19" fill="#ef4444" opacity="0.72" />
-          <Ellipse cx="272" cy="80" rx="9"  ry="6"  fill="#16a34a" opacity="0.72" />
-          <Path d="M8 4 Q18 16 12 28 Q8 34 6 34 Q4 26 8 14 Q10 8 8 4Z" fill="#fde047" opacity="0.68" />
+          <Rect x="0" y="0" width="300" height="120" fill="#FFF0EC" opacity="0.90" />
+          {/* Watermelon slice — top-right */}
+          <Path d="M 300 5 L 248 25 Q 268 -4 300 5 Z" fill="#7DC840" opacity="0.82" />
+          <Path d="M 300 5 L 250 26 Q 270 -2 300 5 Z" fill="#F8E8E0" opacity="0.88" />
+          <Path d="M 300 5 L 252 27 Q 272  0 300 5 Z" fill="#E85858" opacity="0.82" />
+          <Ellipse cx="268" cy="18" rx="1.8" ry="2.5" fill="#1A1A1A" opacity="0.50" />
+          <Ellipse cx="275" cy="12" rx="1.5" ry="2.2" fill="#1A1A1A" opacity="0.48" />
+          <Ellipse cx="260" cy="24" rx="1.5" ry="2.2" fill="#1A1A1A" opacity="0.45" />
+          {/* Cherry pair — top-center */}
+          <Path d="M 148 30 Q 144 16 136 10" stroke="#5A8828" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          <Path d="M 148 30 Q 152 16 160 10" stroke="#5A8828" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          <SvgCircle cx="136" cy="10" r="8" fill="#D02828" opacity="0.82" />
+          <SvgCircle cx="160" cy="10" r="8" fill="#D02828" opacity="0.82" />
+          <SvgCircle cx="134" cy=" 8" r="2.5" fill="#E85050" opacity="0.45" />
+          <SvgCircle cx="158" cy=" 8" r="2.5" fill="#E85050" opacity="0.45" />
+          {/* Banana — left area */}
+          <Path d="M 28 38 Q 44 22 66 30 Q 68 42 58 50 Q 40 58 28 38 Z" fill="#F5D428" opacity="0.78" />
+          <Path d="M 28 38 Q 40 42 58 50" stroke="#C8A020" strokeWidth="1" fill="none" opacity="0.55" />
+          {/* Orange half — right mid */}
+          <Path d="M 288 58 A 22 22 0 0 0 288 102 Z" fill="#F59030" opacity="0.80" />
+          <SvgCircle cx="288" cy="80" r="12" fill="#F8C060" opacity="0.60" />
+          {/* Blueberries — scattered */}
+          <SvgCircle cx="20"  cy="65" r="6" fill="#6060C8" opacity="0.72" />
+          <SvgCircle cx="12"  cy="75" r="5" fill="#6060C8" opacity="0.65" />
+          <SvgCircle cx="30"  cy="72" r="5" fill="#6060C8" opacity="0.68" />
+          <SvgCircle cx="200" cy="38" r="5" fill="#6060C8" opacity="0.58" />
+          <SvgCircle cx="214" cy="32" r="4" fill="#6060C8" opacity="0.52" />
+          {/* Pink wave — bottom */}
+          <Path d="M 0 90 Q 75 78 150 90 Q 225 102 300 90 L 300 120 L 0 120 Z" fill="#F4A0B0" opacity="0.42" />
+          {/* Pineapple — bottom-left */}
+          <Ellipse cx="24" cy="110" rx="16" ry="20" fill="#F0C030" opacity="0.78" />
+          {[[-8,98],[-2,94],[4,98],[10,94]].map(([dx,dy],i)=>(
+            <Path key={i} d={`M 24 90 Q ${24+dx*0.5} ${dy-6} ${24+dx} ${dy-12}`}
+              stroke="#5A8828" strokeWidth="2" fill="none" strokeLinecap="round" opacity="0.85" />
+          ))}
+          {/* Kiwi — bottom center */}
+          <SvgCircle cx="158" cy="112" r="14" fill="#5A9030" opacity="0.78" />
+          <SvgCircle cx="158" cy="112" r="11" fill="#C8E888" opacity="0.85" />
+          <SvgCircle cx="158" cy="112" r="4"  fill="#F8F0B8" opacity="0.90" />
+          {/* Strawberry — right area */}
+          <Path d="M 240 82 Q 252 82 254 96 Q 254 108 240 114 Q 226 108 226 96 Q 226 82 240 82 Z" fill="#E84040" opacity="0.75" />
+          <Ellipse cx="236" cy="82" rx="4" ry="3" fill="#5A8828" opacity="0.80" transform="rotate(-20 236 82)" />
+          <Ellipse cx="244" cy="80" rx="4" ry="3" fill="#5A8828" opacity="0.80" transform="rotate(20 244 80)" />
         </>
       );
       case "cleangirl": return (
@@ -218,15 +293,34 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
       );
       case "ocean": return (
         <>
-          <Rect x="0" y="0" width="300" height="120" fill="#bae6fd" opacity="0.38" />
-          <Rect x="0" y="55" width="300" height="65"  fill="#0ea5e9" opacity="0.15" />
-          <Path d="M0 86 Q38 72 75 86 Q113 100 150 86 Q188 72 225 86 Q263 100 300 86 L300 120 L0 120 Z" fill="#0284c7" opacity="0.30" />
-          <Path d="M0 96 Q50 82 100 96 Q150 110 200 96 Q250 82 300 96 L300 120 L0 120 Z" fill="#38bdf8" opacity="0.32" />
-          <SvgCircle cx="278" cy="18" r="18" fill="#fde68a" opacity="0.40" />
-          <SvgCircle cx="278" cy="18" r="10" fill="#fbbf24" opacity="0.50" />
-          <SvgCircle cx="258" cy="62" r="7" fill="#38bdf8" opacity="0.50" />
-          <SvgCircle cx="274" cy="50" r="5" fill="#7dd3fc" opacity="0.55" />
-          <SvgCircle cx="268" cy="74" r="4" fill="#38bdf8" opacity="0.45" />
+          <Rect x="0" y="0" width="300" height="120" fill="#C8D8EE" opacity="0.90" />
+          {/* Sailboat — top-left */}
+          <Path d="M 28 48 L 16 70 L 42 70 Z" fill="#F0F8FF" opacity="0.80" />
+          <Path d="M 28 48 L 42 70 L 54 64 Z" fill="#D8EEF8" opacity="0.70" />
+          <Path d="M 14 70 L 44 70" stroke="#A0B8C8" strokeWidth="1.5" strokeLinecap="round" opacity="0.72" />
+          <Path d="M 28 48 L 28 70" stroke="#A0B8C8" strokeWidth="1.2" opacity="0.65" />
+          {/* Tall coral — right side */}
+          <Path d="M 288 80 Q 278 60 272 40 Q 276 30 282 40 Q 280 60 288 80" stroke="#48B0B8" strokeWidth="4.5" fill="none" strokeLinecap="round" opacity="0.80" />
+          <Path d="M 282 44 Q 270 38 268 30 Q 274 25 278 36" stroke="#48B0B8" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.72" />
+          <Path d="M 272 55 Q 285 45 291 36 Q 286 30 280 42" stroke="#48B0B8" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.68" />
+          <Path d="M 268 70 Q 255 52 250 36 Q 255 26 261 38 Q 258 54 268 70" stroke="#8870C8" strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.75" />
+          <Path d="M 258 38 Q 245 34 244 26 Q 250 20 254 32" stroke="#8870C8" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.65" />
+          {/* Starfish — left */}
+          {(() => {const pts = Array.from({length:10},(_,i)=>{const a=(i*Math.PI/5)-Math.PI/2;const r2=i%2===0?16:7;return `${18+Math.cos(a)*r2} ${72+Math.sin(a)*r2}`;});return <Path d={`M ${pts.join(' L ')} Z`} fill="#E8A058" opacity="0.72" />;})()}
+          {/* Water waves — bottom */}
+          <Path d="M 0 84 Q 50 74 100 84 Q 150 94 200 84 Q 250 74 300 84 L 300 120 L 0 120 Z" fill="#A8C8E8" opacity="0.48" />
+          <Path d="M 0 94 Q 50 84 100 94 Q 150 104 200 94 Q 250 84 300 94 L 300 120 L 0 120 Z" fill="#90B8D8" opacity="0.42" />
+          {/* Coral bottom row */}
+          <Path d="M 80 108 Q 72 90 68 76 Q 74 68 80 78 Q 76 92 84 108" stroke="#48B0B8" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.68" />
+          <Path d="M 120 110 Q 112 94 108 80 Q 114 72 120 82 Q 116 96 124 110" stroke="#E880A8" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.65" />
+          {/* Seashell — bottom center */}
+          <Path d="M 155 118 Q 163 110 163 102 Q 163 94 155 92 Q 147 94 147 102 Q 147 110 155 118 Z" fill="none" stroke="#F0E4D0" strokeWidth="1.6" opacity="0.72" />
+          <Path d="M 155 118 L 155 92" stroke="#F0E4D0" strokeWidth="1" fill="none" opacity="0.58" />
+          {/* Bubbles */}
+          <SvgCircle cx="10"  cy="58" r="4"  fill="none" stroke="#C0D8F0" strokeWidth="1.2" opacity="0.58" />
+          <SvgCircle cx="20"  cy="46" r="5"  fill="none" stroke="#C0D8F0" strokeWidth="1.2" opacity="0.52" />
+          <SvgCircle cx="200" cy="60" r="4"  fill="none" stroke="#C0D8F0" strokeWidth="1"   opacity="0.48" />
+          <SvgCircle cx="210" cy="50" r="3"  fill="none" stroke="#C0D8F0" strokeWidth="1"   opacity="0.42" />
         </>
       );
       case "soft": return (
@@ -440,19 +534,50 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
       );
       case "christmas": return (
         <>
-          <Rect x="0" y="0" width="300" height="120" fill="#dbeafe" opacity="0.35" />
-          <Rect x="0"   y="35" width="300" height="1.5" fill="#1d4ed8" opacity="0.18" />
-          <Rect x="0"   y="80" width="300" height="1"   fill="#1d4ed8" opacity="0.14" />
-          <SvgCircle cx="268" cy="18" r="22" fill="#bfdbfe" opacity="0.45" />
-          <SvgCircle cx="268" cy="18" r="12" fill="#93c5fd" opacity="0.35" />
-          <Rect x="248" y="58" width="46" height="3"   rx="1.5" fill="#1d4ed8" opacity="0.22" />
-          <Rect x="256" y="66" width="30" height="2.5" rx="1.2" fill="#60a5fa" opacity="0.30" />
-          <Rect x="252" y="72" width="38" height="2"   rx="1"   fill="#1d4ed8" opacity="0.18" />
-          <SvgCircle cx="258" cy="96" r="10" fill="#bbf7d0" opacity="0.50" />
-          <SvgCircle cx="280" cy="90" r="7"  fill="#d1d5db" opacity="0.55" />
-          <SvgCircle cx="270" cy="106" r="8" fill="#bfdbfe" opacity="0.45" />
-          <SvgCircle cx="10" cy="20"  r="5"  fill="#93c5fd" opacity="0.40" />
-          <SvgCircle cx="8"  cy="100" r="6"  fill="#bbf7d0" opacity="0.38" />
+          <Rect x="0" y="0" width="300" height="120" fill="#DCE8F4" opacity="0.90" />
+          {/* Snowflakes */}
+          {([[40,16,9],[130,24,12],[210,10,8],[264,52,10],[18,72,8],[170,68,7],[240,90,8]]).map(([sx,sy,sr],i) => (
+            <G key={i} opacity={[0.58,0.55,0.48,0.50,0.42,0.38,0.45][i]}>
+              {[0,30,60].map((a,j) => {
+                const r2=(a*Math.PI)/180;
+                return <Path key={j} d={`M${sx-Math.cos(r2)*sr} ${sy-Math.sin(r2)*sr} L${sx+Math.cos(r2)*sr} ${sy+Math.sin(r2)*sr}`}
+                  stroke="#F0F8FF" strokeWidth="1.2" strokeLinecap="round" />;
+              })}
+            </G>
+          ))}
+          {/* Pine trees — left side */}
+          <Path d="M 26 70 L 12 85 L 40 85 Z" fill="#4878A0" opacity="0.72" />
+          <Path d="M 26 58 L 8  78 L 44 78 Z" fill="#4878A0" opacity="0.70" />
+          <Path d="M 26 50 L 16 64 L 36 64 Z" fill="#4878A0" opacity="0.68" />
+          <Path d="M 26 50 L 20 56 L 32 56 Z" fill="#F0F8FF" opacity="0.72" />
+          <Rect x="23" y="85" width="6" height="10" rx="1.5" fill="#6B4A2A" opacity="0.72" />
+          <Path d="M 58 72 L 48 84 L 68 84 Z" fill="#4878A0" opacity="0.60" />
+          <Path d="M 58 62 L 44 78 L 72 78 Z" fill="#4878A0" opacity="0.58" />
+          <Path d="M 58 62 L 50 68 L 66 68 Z" fill="#F0F8FF" opacity="0.65" />
+          <Rect x="55" y="84" width="6" height="8" rx="1.5" fill="#6B4A2A" opacity="0.65" />
+          {/* Cocoa mug — right side */}
+          <Path d="M 254 56 L 255 88 L 286 88 L 287 56 Q 270 61 254 56 Z" fill="#D4E8F4" opacity="0.85" />
+          <Path d="M 254 56 L 255 88 L 286 88 L 287 56 Q 270 61 254 56 Z" stroke="#90B8D0" strokeWidth="1" fill="none" opacity="0.65" />
+          <Path d="M 266 50 Q 270 44 273 38 Q 276 44 278 50" fill="#F0F8FF" opacity="0.88" />
+          <Path d="M 287 64 Q 296 64 296 72 Q 296 80 287 80" stroke="#90B8D0" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.72" />
+          {[0,30,60].map((a,i) => {const rd=(a*Math.PI)/180;return <Path key={i} d={`M270 72 L${270+Math.cos(rd)*8} ${72+Math.sin(rd)*8} M270 72 L${270-Math.cos(rd)*8} ${72-Math.sin(rd)*8}`} stroke="#90B8D0" strokeWidth="0.9" fill="none" opacity="0.58" />;})}
+          {/* Snow hills */}
+          <Path d="M 0 96 Q 50 85 100 96 Q 150 107 200 96 Q 250 85 300 96 L 300 120 L 0 120 Z" fill="#F0F8FF" opacity="0.78" />
+          {/* Penguin — bottom-left */}
+          <Ellipse cx="106" cy="108" rx="12" ry="14" fill="#2A3A4A" opacity="0.82" />
+          <Ellipse cx="106" cy="112" rx="7"  ry="9"  fill="#F0F8FF" opacity="0.90" />
+          <SvgCircle cx="102" cy="103" r="2.5" fill="#F0F8FF" opacity="0.88" />
+          <SvgCircle cx="110" cy="103" r="2.5" fill="#F0F8FF" opacity="0.88" />
+          <SvgCircle cx="102" cy="103" r="1.5" fill="#2A3A4A" opacity="0.80" />
+          <SvgCircle cx="110" cy="103" r="1.5" fill="#2A3A4A" opacity="0.80" />
+          <Path d="M 103 107 Q 106 110 109 107 Q 106 106 103 107 Z" fill="#F8A840" opacity="0.85" />
+          <Rect x="97" y="96" width="18" height="7" rx="2" fill="#4888C0" opacity="0.80" />
+          <SvgCircle cx="106" cy="94" r="3.5" fill="#F0F8FF" opacity="0.88" />
+          {/* Berry branch — bottom */}
+          <Path d="M 175 120 Q 178 104 185 94" stroke="#4878A0" strokeWidth="1.2" fill="none" strokeLinecap="round" opacity="0.62" />
+          <SvgCircle cx="185" cy="94" r="4" fill="#D85858" opacity="0.80" />
+          <SvgCircle cx="180" cy="90" r="3" fill="#D85858" opacity="0.72" />
+          <SvgCircle cx="190" cy="90" r="3" fill="#D85858" opacity="0.70" />
         </>
       );
       default: return (
