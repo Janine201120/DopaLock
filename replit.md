@@ -25,23 +25,38 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Purpose**: Productivity app that blocks distracting apps until daily tasks are completed
 
 **Features:**
-- Daily task checklist with photo proof requirement
-- Blocked apps management (simulated blocking)
-- Progress ring showing task completion
-- Day streak system
-- 30-day history / stats tracking
+- Daily task checklist with optional photo proof (camera on native, image library on web)
+- Blocked apps grid view — each app has a progress ring that fills with task completion
+- Color-coded progress ring: red (0%) → orange (<50%) → amber (<100%) → green (100%)
+- Day streak system with automatic daily reset
+- Level system: Beginner → Consistent (7d) → Discipline Mode (21d) → Unstoppable (60d)
+- Reward system: milestones at 3/7/10/14/21/30 days unlock titles and themes
+- Theme system: Classic (always), Soft & Floral (unlocked at 7d), Minimal Dark (unlocked at 14d)
+- 30-day dot calendar showing daily success/failure
+- Friends leaderboard (manually entered, local data)
+- Motivational toast messages when tasks are completed
+- Animated reward popups with haptics when milestones hit
 - Unlock screen when all tasks are complete
 
 **State:** All state managed locally via AsyncStorage (no backend needed for MVP)
 
 **Key files:**
-- `artifacts/mobile/context/AppContext.tsx` — All app state (tasks, blocked apps, streak, history)
-- `artifacts/mobile/app/(tabs)/index.tsx` — Tasks tab
-- `artifacts/mobile/app/(tabs)/blocked.tsx` — Blocked apps management
-- `artifacts/mobile/app/(tabs)/stats.tsx` — Progress/streak stats
+- `artifacts/mobile/context/ThemeContext.tsx` — Theme state + persistence (must wrap AppProvider)
+- `artifacts/mobile/context/AppContext.tsx` — All app state (tasks, blocked apps, streak, friends, rewards)
+- `artifacts/mobile/constants/colors.ts` — Three theme palettes (default, floral, minimal)
+- `artifacts/mobile/hooks/useColors.ts` — Returns current theme palette via ThemeContext
+- `artifacts/mobile/app/_layout.tsx` — Root layout: ThemeProvider → ErrorBoundary → AppProvider
+- `artifacts/mobile/app/(tabs)/index.tsx` — Tasks tab (progress ring, task cards, FAB)
+- `artifacts/mobile/app/(tabs)/blocked.tsx` — Blocked apps grid with per-app progress rings
+- `artifacts/mobile/app/(tabs)/stats.tsx` — Progress tab (streak hero, stats, calendar, leaderboard)
+- `artifacts/mobile/app/(tabs)/settings.tsx` — Theme picker + rewards display
 - `artifacts/mobile/app/task/[id].tsx` — Task detail with camera/photo proof
 - `artifacts/mobile/app/unlocked.tsx` — Celebration unlock screen
-- `artifacts/mobile/constants/colors.ts` — Design tokens (indigo/navy theme)
+- `artifacts/mobile/components/RewardPopup.tsx` — Animated reward modal
+- `artifacts/mobile/components/MotivationToast.tsx` — Animated completion toast
+- `artifacts/mobile/components/ProgressRing.tsx` — SVG ring with dynamic color
+
+**Important architecture note:** `ThemeProvider` MUST be the outermost wrapper (above `ErrorBoundary`) because `ErrorFallback` calls `useColors()` which depends on `ThemeContext`.
 
 ### API Server
 - **Location**: `artifacts/api-server/`

@@ -1,43 +1,88 @@
+export type ThemeName = "default" | "floral" | "minimal";
+
+const defaultTheme = {
+  text: "#0f172a",
+  tint: "#4f46e5",
+  background: "#f8fafc",
+  foreground: "#0f172a",
+  card: "#ffffff",
+  cardForeground: "#0f172a",
+  primary: "#4f46e5",
+  primaryForeground: "#ffffff",
+  secondary: "#eef2ff",
+  secondaryForeground: "#3730a3",
+  muted: "#f1f5f9",
+  mutedForeground: "#64748b",
+  accent: "#818cf8",
+  accentForeground: "#ffffff",
+  destructive: "#ef4444",
+  destructiveForeground: "#ffffff",
+  success: "#22c55e",
+  successForeground: "#ffffff",
+  warning: "#f59e0b",
+  warningForeground: "#ffffff",
+  border: "#e2e8f0",
+  input: "#e2e8f0",
+};
+
+const floralTheme = {
+  text: "#3b1a34",
+  tint: "#d946a8",
+  background: "#fef6f9",
+  foreground: "#3b1a34",
+  card: "#ffffff",
+  cardForeground: "#3b1a34",
+  primary: "#e879a0",
+  primaryForeground: "#ffffff",
+  secondary: "#fce7f3",
+  secondaryForeground: "#9d174d",
+  muted: "#fdf2f8",
+  mutedForeground: "#be185d",
+  accent: "#c084fc",
+  accentForeground: "#ffffff",
+  destructive: "#f43f5e",
+  destructiveForeground: "#ffffff",
+  success: "#4ade80",
+  successForeground: "#ffffff",
+  warning: "#fb923c",
+  warningForeground: "#ffffff",
+  border: "#fce7f3",
+  input: "#fce7f3",
+};
+
+const minimalTheme = {
+  text: "#fafafa",
+  tint: "#e4e4e7",
+  background: "#09090b",
+  foreground: "#fafafa",
+  card: "#18181b",
+  cardForeground: "#fafafa",
+  primary: "#e4e4e7",
+  primaryForeground: "#09090b",
+  secondary: "#27272a",
+  secondaryForeground: "#a1a1aa",
+  muted: "#27272a",
+  mutedForeground: "#71717a",
+  accent: "#3f3f46",
+  accentForeground: "#fafafa",
+  destructive: "#ef4444",
+  destructiveForeground: "#fafafa",
+  success: "#4ade80",
+  successForeground: "#09090b",
+  warning: "#fbbf24",
+  warningForeground: "#09090b",
+  border: "#27272a",
+  input: "#27272a",
+};
+
 const colors = {
-  light: {
-    text: "#0f172a",
-    tint: "#4f46e5",
-
-    background: "#f8fafc",
-    foreground: "#0f172a",
-
-    card: "#ffffff",
-    cardForeground: "#0f172a",
-
-    primary: "#4f46e5",
-    primaryForeground: "#ffffff",
-
-    secondary: "#eef2ff",
-    secondaryForeground: "#3730a3",
-
-    muted: "#f1f5f9",
-    mutedForeground: "#64748b",
-
-    accent: "#818cf8",
-    accentForeground: "#ffffff",
-
-    destructive: "#ef4444",
-    destructiveForeground: "#ffffff",
-
-    success: "#22c55e",
-    successForeground: "#ffffff",
-
-    warning: "#f59e0b",
-    warningForeground: "#ffffff",
-
-    border: "#e2e8f0",
-    input: "#e2e8f0",
-
-    tabBar: "#ffffff",
-    headerBackground: "#ffffff",
+  themes: {
+    default: defaultTheme,
+    floral: floralTheme,
+    minimal: minimalTheme,
   },
-
-  radius: 12,
+  light: defaultTheme,
+  radius: 14,
 };
 
 export default colors;

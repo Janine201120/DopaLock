@@ -1,0 +1,136 @@
+Prompt:
+
+Update and improve the entire app to make it more engaging, emotional, visually appealing, and slightly game-like. Focus on motivation, rewards, and personalization.
+
+⸻
+
+1. TASK SCREEN IMPROVEMENTS
+	•	Replace boring text with more human, motivating text:
+	•	“Let’s get started”
+	•	“No tasks done yet”
+	•	Add a large circular progress indicator at the top:
+	•	Shows daily completion (0–100%)
+	•	Colors:
+	•	Red = no progress
+	•	Orange = partial
+	•	Green = complete
+	•	Display tasks as modern cards:
+	•	Rounded corners
+	•	Soft shadows
+	•	Each task includes:
+	•	Title
+	•	Optional image proof
+	•	Doodle-style icon (e.g. laundry, cooking)
+
+⸻
+
+2. BLOCKED APPS SCREEN (CORE FEATURE)
+	•	Replace list with a visual layout:
+	•	Show app icons in grid or circular layout
+	•	Add circular progress rings around each app:
+	•	Fill increases as tasks are completed
+	•	100% = app unlocks
+	•	Locked state:
+	•	Greyed-out icons
+	•	Lock symbol
+	•	Partial ring
+	•	Unlocked state:
+	•	Full color icons
+	•	Glow effect
+	•	Full ring
+	•	Add top section:
+	•	“Apps are locked” (red)
+	•	“All apps unlocked” (green)
+	•	Show progress:
+	•	“2 tasks remaining to unlock”
+
+⸻
+
+3. PROGRESS SCREEN (GAMIFICATION)
+	•	Make streak the main focus:
+	•	Large display (e.g. “5 Day Streak”)
+	•	Visual (flame or energy symbol)
+	•	Add level system:
+	•	Beginner → Consistent → Discipline Mode
+	•	Add meaningful stats:
+	•	Apps unlocked this week
+	•	Tasks completed today
+	•	Total completed tasks
+	•	Add 30-day visual history:
+	•	Green = success
+	•	Red = failed
+	•	Grey = inactive
+	•	Improve empty state:
+	•	“Start your first streak today”
+
+⸻
+
+4. REWARD SYSTEM
+	•	Add streak-based rewards:
+
+Examples:
+	•	3 days → small reward
+	•	7 days → bigger reward
+	•	14 days → special reward
+
+Reward types:
+	•	Unlock new themes (e.g. floral styles)
+	•	Extra app usage time (e.g. +10 minutes)
+	•	Titles:
+	•	Beginner
+	•	Focused
+	•	Unstoppable
+	•	Show reward popups:
+	•	“Reward unlocked!”
+	•	Show progress to next reward:
+	•	“2 days until next reward”
+
+⸻
+
+5. MOTIVATIONAL FEEDBACK
+	•	Add popup messages when user progresses:
+	•	“Good job!”
+	•	“Almost there!”
+	•	“One more task!”
+
+⸻
+
+6. THEME SYSTEM
+
+Add selectable themes:
+
+Soft / Floral Theme:
+	•	pastel colors (pink, lavender)
+	•	subtle floral elements
+	•	soft UI, rounded
+
+Minimal / Clean Theme:
+	•	dark or neutral colors
+	•	sharp, clean UI
+	•	no decorations
+
+⸻
+
+7. SOCIAL / FRIEND COMPETITION
+	•	Add friend system (invite or username)
+	•	Show streak comparison:
+	•	“You: 5 days”
+	•	“Friend: 3 days”
+	•	Add leaderboard:
+	•	based on streak or tasks
+	•	Add daily challenge:
+	•	“Complete all tasks today”
+	•	Add messages:
+	•	“You’re ahead!”
+	•	“Catch up!”
+
+⸻
+
+8. OVERALL DESIGN GOAL
+	•	Make the app feel:
+	•	motivating
+	•	rewarding
+	•	slightly addictive
+	•	personal
+	•	Avoid boring list-based design
+	•	Focus on visual progress and emotional feedback

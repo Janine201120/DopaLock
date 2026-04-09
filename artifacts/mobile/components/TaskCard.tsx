@@ -1,11 +1,10 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { useRouter } from "expo-router";
-import React from "react";
+import React, { useRef } from "react";
 import {
   Animated,
   Image,
-  Platform,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -17,13 +16,14 @@ import { useColors } from "@/hooks/useColors";
 
 type Props = {
   task: Task;
+  onComplete?: (message: string) => void;
 };
 
-export function TaskCard({ task }: Props) {
+export function TaskCard({ task, onComplete }: Props) {
   const colors = useColors();
   const router = useRouter();
   const { completeTask, uncompleteTask, removeTask } = useAppContext();
-  const scaleAnim = React.useRef(new Animated.Value(1)).current;
+  const scaleAnim = useRef(new Animated.Value(1)).current;
 
   const handlePress = () => {
     if (task.completed) {
@@ -35,45 +35,42 @@ export function TaskCard({ task }: Props) {
       router.push(`/task/${task.id}`);
     } else {
       Animated.sequence([
-        Animated.timing(scaleAnim, {
-          toValue: 0.95,
-          duration: 80,
-          useNativeDriver: true,
-        }),
-        Animated.spring(scaleAnim, {
-          toValue: 1,
-          useNativeDriver: true,
-        }),
+        Animated.timing(scaleAnim, { toValue: 0.97, duration: 80, useNativeDriver: true }),
+        Animated.spring(scaleAnim, { toValue: 1, friction: 5, useNativeDriver: true }),
       ]).start();
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       completeTask(task.id);
+      onComplete?.("Nice work! Keep going!");
     }
   };
 
   const styles = StyleSheet.create({
+    wrapper: {
+      marginHorizontal: 16,
+      marginVertical: 5,
+    },
     card: {
       backgroundColor: colors.card,
       borderRadius: colors.radius,
-      marginHorizontal: 16,
-      marginVertical: 5,
       padding: 16,
       flexDirection: "row",
       alignItems: "center",
-      borderWidth: 1,
-      borderColor: task.completed ? colors.primary + "30" : colors.border,
+      borderWidth: 1.5,
+      borderColor: task.completed ? colors.success + "40" : colors.border,
       shadowColor: "#000",
-      shadowOffset: { width: 0, height: 1 },
-      shadowOpacity: 0.05,
-      shadowRadius: 4,
-      elevation: 1,
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: task.completed ? 0.03 : 0.07,
+      shadowRadius: 8,
+      elevation: 2,
+      opacity: task.completed ? 0.75 : 1,
     },
     checkBox: {
-      width: 26,
-      height: 26,
-      borderRadius: 13,
+      width: 28,
+      height: 28,
+      borderRadius: 14,
       borderWidth: 2,
-      borderColor: task.completed ? colors.primary : colors.border,
-      backgroundColor: task.completed ? colors.primary : "transparent",
+      borderColor: task.completed ? colors.success : colors.border,
+      backgroundColor: task.completed ? colors.success : "transparent",
       alignItems: "center",
       justifyContent: "center",
       marginRight: 14,
@@ -86,59 +83,77 @@ export function TaskCard({ task }: Props) {
       fontWeight: task.completed ? "400" : "600",
       color: task.completed ? colors.mutedForeground : colors.foreground,
       textDecorationLine: task.completed ? "line-through" : "none",
-      fontFamily: Platform.OS === "ios" ? undefined : "Inter_600SemiBold",
     },
     badgeRow: {
       flexDirection: "row",
       alignItems: "center",
-      marginTop: 4,
+      marginTop: 5,
       gap: 6,
     },
     badge: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 3,
-      paddingHorizontal: 7,
-      paddingVertical: 2,
+      gap: 4,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
       borderRadius: 20,
       backgroundColor: colors.secondary,
     },
     badgeText: {
       fontSize: 11,
-      color: colors.secondaryForeground,
-      fontWeight: "500",
+      color: colors.mutedForeground,
+      fontWeight: "600",
+    },
+    completedBadge: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 20,
+      backgroundColor: colors.success + "20",
+    },
+    completedBadgeText: {
+      fontSize: 11,
+      color: colors.success,
+      fontWeight: "600",
     },
     thumbnail: {
-      width: 36,
-      height: 36,
-      borderRadius: 6,
+      width: 40,
+      height: 40,
+      borderRadius: 8,
+      marginLeft: 10,
+    },
+    chevron: {
       marginLeft: 8,
     },
     deleteBtn: {
-      padding: 6,
+      padding: 8,
       marginLeft: 4,
     },
   });
 
   return (
-    <Animated.View style={{ transform: [{ scale: scaleAnim }] }}>
-      <TouchableOpacity style={styles.card} onPress={handlePress} activeOpacity={0.7}>
+    <Animated.View style={[styles.wrapper, { transform: [{ scale: scaleAnim }] }]}>
+      <TouchableOpacity style={styles.card} onPress={handlePress} activeOpacity={0.75}>
         <View style={styles.checkBox}>
-          {task.completed && <Feather name="check" size={14} color={colors.primaryForeground} />}
+          {task.completed && (
+            <Feather name="check" size={15} color={colors.successForeground} />
+          )}
         </View>
         <View style={styles.content}>
           <Text style={styles.title}>{task.title}</Text>
           <View style={styles.badgeRow}>
             {task.requiresPhoto && !task.completed && (
               <View style={styles.badge}>
-                <Feather name="camera" size={10} color={colors.secondaryForeground} />
-                <Text style={styles.badgeText}>Photo required</Text>
+                <Feather name="camera" size={11} color={colors.mutedForeground} />
+                <Text style={styles.badgeText}>Photo proof</Text>
               </View>
             )}
-            {task.completed && task.completedAt && (
-              <View style={styles.badge}>
-                <Feather name="check-circle" size={10} color={colors.success} />
-                <Text style={[styles.badgeText, { color: colors.success }]}>Done</Text>
+            {task.completed && (
+              <View style={styles.completedBadge}>
+                <Feather name="check-circle" size={11} color={colors.success} />
+                <Text style={styles.completedBadgeText}>Done</Text>
               </View>
             )}
           </View>
@@ -146,7 +161,9 @@ export function TaskCard({ task }: Props) {
         {task.completed && task.photoUri ? (
           <Image source={{ uri: task.photoUri }} style={styles.thumbnail} />
         ) : task.requiresPhoto && !task.completed ? (
-          <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+          <View style={styles.chevron}>
+            <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+          </View>
         ) : null}
         <TouchableOpacity
           style={styles.deleteBtn}
@@ -156,7 +173,7 @@ export function TaskCard({ task }: Props) {
           }}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
-          <Feather name="x" size={16} color={colors.mutedForeground} />
+          <Feather name="x" size={15} color={colors.mutedForeground} />
         </TouchableOpacity>
       </TouchableOpacity>
     </Animated.View>

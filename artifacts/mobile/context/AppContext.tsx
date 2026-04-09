@@ -7,6 +7,9 @@ import React, {
   useState,
 } from "react";
 
+import { type ThemeName } from "@/constants/colors";
+import { useTheme } from "@/context/ThemeContext";
+
 export type Task = {
   id: string;
   title: string;
@@ -31,19 +34,100 @@ export type DayStats = {
   unlocked: boolean;
 };
 
+export type Friend = {
+  id: string;
+  name: string;
+  streak: number;
+  avatar: string;
+};
+
+export type Reward = {
+  id: string;
+  title: string;
+  description: string;
+  streakRequired: number;
+  type: "title" | "theme" | "bonus";
+  value: string;
+  claimed: boolean;
+};
+
+const ALL_REWARDS: Reward[] = [
+  {
+    id: "reward-1",
+    title: "Focused",
+    description: "3-day streak achieved",
+    streakRequired: 3,
+    type: "title",
+    value: "Focused",
+    claimed: false,
+  },
+  {
+    id: "reward-2",
+    title: "Floral Theme",
+    description: "7-day streak — unlock a beautiful floral style",
+    streakRequired: 7,
+    type: "theme",
+    value: "floral",
+    claimed: false,
+  },
+  {
+    id: "reward-3",
+    title: "Consistent",
+    description: "10-day streak achieved",
+    streakRequired: 10,
+    type: "title",
+    value: "Consistent",
+    claimed: false,
+  },
+  {
+    id: "reward-4",
+    title: "Minimal Theme",
+    description: "14-day streak — unlock a sleek dark style",
+    streakRequired: 14,
+    type: "theme",
+    value: "minimal",
+    claimed: false,
+  },
+  {
+    id: "reward-5",
+    title: "Discipline Mode",
+    description: "21-day streak achieved",
+    streakRequired: 21,
+    type: "title",
+    value: "Discipline Mode",
+    claimed: false,
+  },
+  {
+    id: "reward-6",
+    title: "Unstoppable",
+    description: "30-day streak — you are unstoppable",
+    streakRequired: 30,
+    type: "title",
+    value: "Unstoppable",
+    claimed: false,
+  },
+];
+
 type AppContextType = {
   tasks: Task[];
   blockedApps: BlockedApp[];
   streak: number;
   history: DayStats[];
+  friends: Friend[];
+  rewards: Reward[];
+  newReward: Reward | null;
+  userTitle: string;
   allTasksCompleted: boolean;
+  totalTasksEver: number;
   addTask: (title: string, requiresPhoto: boolean) => void;
   removeTask: (id: string) => void;
   completeTask: (id: string, photoUri?: string) => void;
   uncompleteTask: (id: string) => void;
   addBlockedApp: (app: Omit<BlockedApp, "id">) => void;
   removeBlockedApp: (id: string) => void;
-  resetDailyTasks: () => void;
+  addFriend: (name: string, streak: number) => void;
+  removeFriend: (id: string) => void;
+  dismissReward: () => void;
 };
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -54,6 +138,9 @@ const STORAGE_KEYS = {
   STREAK: "@focuslock:streak",
   HISTORY: "@focuslock:history",
   LAST_RESET: "@focuslock:last_reset",
+  FRIENDS: "@focuslock:friends",
+  REWARDS: "@focuslock:rewards",
+  TOTAL_TASKS: "@focuslock:total_tasks",
 };
 
 const DEFAULT_BLOCKED_APPS: BlockedApp[] = [
@@ -61,7 +148,6 @@ const DEFAULT_BLOCKED_APPS: BlockedApp[] = [
   { id: "2", name: "TikTok", icon: "music", color: "#000000" },
   { id: "3", name: "Twitter", icon: "twitter", color: "#1DA1F2" },
   { id: "4", name: "YouTube", icon: "youtube", color: "#FF0000" },
-  { id: "5", name: "Reddit", icon: "globe", color: "#FF4500" },
 ];
 
 const DEFAULT_TASKS: Task[] = [
@@ -96,89 +182,130 @@ function getTodayString(): string {
   return new Date().toISOString().split("T")[0];
 }
 
+function getUserTitle(streak: number, rewards: Reward[]): string {
+  const titleRewards = rewards
+    .filter((r) => r.type === "title" && r.claimed && streak >= r.streakRequired)
+    .sort((a, b) => b.streakRequired - a.streakRequired);
+  return titleRewards[0]?.value ?? "Beginner";
+}
+
 export function AppProvider({ children }: { children: React.ReactNode }) {
+  const { setUnlockedThemes, unlockedThemes } = useTheme();
   const [tasks, setTasks] = useState<Task[]>([]);
   const [blockedApps, setBlockedApps] = useState<BlockedApp[]>([]);
   const [streak, setStreak] = useState(0);
   const [history, setHistory] = useState<DayStats[]>([]);
+  const [friends, setFriends] = useState<Friend[]>([]);
+  const [rewards, setRewards] = useState<Reward[]>(ALL_REWARDS);
+  const [newReward, setNewReward] = useState<Reward | null>(null);
+  const [totalTasksEver, setTotalTasksEver] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     loadData();
   }, []);
 
+  const checkAndUnlockRewards = useCallback(
+    (currentStreak: number, currentRewards: Reward[]) => {
+      let changed = false;
+      const updated = currentRewards.map((r) => {
+        if (!r.claimed && currentStreak >= r.streakRequired) {
+          changed = true;
+          return { ...r, claimed: true };
+        }
+        return r;
+      });
+
+      if (changed) {
+        const newlyUnlocked = updated.find(
+          (r, i) => r.claimed && !currentRewards[i].claimed,
+        );
+        if (newlyUnlocked) setNewReward(newlyUnlocked);
+
+        const themeRewards = updated
+          .filter((r) => r.type === "theme" && r.claimed)
+          .map((r) => r.value as ThemeName);
+        const newUnlocked: ThemeName[] = ["default", ...themeRewards];
+        setUnlockedThemes(newUnlocked);
+        setRewards(updated);
+        AsyncStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(updated));
+      }
+    },
+    [setUnlockedThemes],
+  );
+
   const loadData = async () => {
     try {
-      const [storedTasks, storedApps, storedStreak, storedHistory, lastReset] =
-        await Promise.all([
-          AsyncStorage.getItem(STORAGE_KEYS.TASKS),
-          AsyncStorage.getItem(STORAGE_KEYS.BLOCKED_APPS),
-          AsyncStorage.getItem(STORAGE_KEYS.STREAK),
-          AsyncStorage.getItem(STORAGE_KEYS.HISTORY),
-          AsyncStorage.getItem(STORAGE_KEYS.LAST_RESET),
-        ]);
+      const [
+        storedTasks,
+        storedApps,
+        storedStreak,
+        storedHistory,
+        lastReset,
+        storedFriends,
+        storedRewards,
+        storedTotal,
+      ] = await Promise.all([
+        AsyncStorage.getItem(STORAGE_KEYS.TASKS),
+        AsyncStorage.getItem(STORAGE_KEYS.BLOCKED_APPS),
+        AsyncStorage.getItem(STORAGE_KEYS.STREAK),
+        AsyncStorage.getItem(STORAGE_KEYS.HISTORY),
+        AsyncStorage.getItem(STORAGE_KEYS.LAST_RESET),
+        AsyncStorage.getItem(STORAGE_KEYS.FRIENDS),
+        AsyncStorage.getItem(STORAGE_KEYS.REWARDS),
+        AsyncStorage.getItem(STORAGE_KEYS.TOTAL_TASKS),
+      ]);
 
       const today = getTodayString();
-      const parsedTasks: Task[] = storedTasks
-        ? JSON.parse(storedTasks)
-        : DEFAULT_TASKS;
-      const parsedApps: BlockedApp[] = storedApps
-        ? JSON.parse(storedApps)
-        : DEFAULT_BLOCKED_APPS;
+      const parsedTasks: Task[] = storedTasks ? JSON.parse(storedTasks) : DEFAULT_TASKS;
+      const parsedApps: BlockedApp[] = storedApps ? JSON.parse(storedApps) : DEFAULT_BLOCKED_APPS;
       const parsedStreak: number = storedStreak ? JSON.parse(storedStreak) : 0;
-      const parsedHistory: DayStats[] = storedHistory
-        ? JSON.parse(storedHistory)
-        : [];
+      const parsedHistory: DayStats[] = storedHistory ? JSON.parse(storedHistory) : [];
+      const parsedFriends: Friend[] = storedFriends ? JSON.parse(storedFriends) : [];
+      const parsedRewards: Reward[] = storedRewards ? JSON.parse(storedRewards) : ALL_REWARDS;
+      const parsedTotal: number = storedTotal ? JSON.parse(storedTotal) : 0;
+
+      let finalStreak = parsedStreak;
+      let finalHistory = parsedHistory;
+      let finalTasks = parsedTasks;
 
       if (lastReset && lastReset !== today) {
-        const yesterdayTasks = parsedTasks;
-        const allDone =
-          yesterdayTasks.length > 0 &&
-          yesterdayTasks.every((t) => t.completed);
+        const allDone = parsedTasks.length > 0 && parsedTasks.every((t) => t.completed);
         const dayEntry: DayStats = {
           date: lastReset,
-          tasksCompleted: yesterdayTasks.filter((t) => t.completed).length,
-          totalTasks: yesterdayTasks.length,
+          tasksCompleted: parsedTasks.filter((t) => t.completed).length,
+          totalTasks: parsedTasks.length,
           unlocked: allDone,
         };
-
-        const newHistory = [dayEntry, ...parsedHistory].slice(0, 30);
-        const newStreak = allDone ? parsedStreak + 1 : 0;
-
-        const resetTasks = parsedTasks.map((t) => ({
+        finalHistory = [dayEntry, ...parsedHistory].slice(0, 30);
+        finalStreak = allDone ? parsedStreak + 1 : 0;
+        finalTasks = parsedTasks.map((t) => ({
           ...t,
           completed: false,
           photoUri: undefined,
           completedAt: undefined,
         }));
 
-        setTasks(resetTasks);
-        setStreak(newStreak);
-        setHistory(newHistory);
-
         await Promise.all([
-          AsyncStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(resetTasks)),
-          AsyncStorage.setItem(
-            STORAGE_KEYS.STREAK,
-            JSON.stringify(newStreak),
-          ),
-          AsyncStorage.setItem(
-            STORAGE_KEYS.HISTORY,
-            JSON.stringify(newHistory),
-          ),
+          AsyncStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(finalTasks)),
+          AsyncStorage.setItem(STORAGE_KEYS.STREAK, JSON.stringify(finalStreak)),
+          AsyncStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(finalHistory)),
           AsyncStorage.setItem(STORAGE_KEYS.LAST_RESET, today),
         ]);
+
+        checkAndUnlockRewards(finalStreak, parsedRewards);
       } else {
-        setTasks(parsedTasks);
-        setStreak(parsedStreak);
-        setHistory(parsedHistory);
-        if (!lastReset) {
-          await AsyncStorage.setItem(STORAGE_KEYS.LAST_RESET, today);
-        }
+        if (!lastReset) await AsyncStorage.setItem(STORAGE_KEYS.LAST_RESET, today);
       }
 
+      setTasks(finalTasks);
       setBlockedApps(parsedApps);
-    } catch (e) {
+      setStreak(finalStreak);
+      setHistory(finalHistory);
+      setFriends(parsedFriends);
+      setRewards(parsedRewards);
+      setTotalTasksEver(parsedTotal);
+    } catch (_e) {
       setTasks(DEFAULT_TASKS);
       setBlockedApps(DEFAULT_BLOCKED_APPS);
     } finally {
@@ -193,10 +320,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const saveBlockedApps = useCallback(async (newApps: BlockedApp[]) => {
     setBlockedApps(newApps);
-    await AsyncStorage.setItem(
-      STORAGE_KEYS.BLOCKED_APPS,
-      JSON.stringify(newApps),
-    );
+    await AsyncStorage.setItem(STORAGE_KEYS.BLOCKED_APPS, JSON.stringify(newApps));
   }, []);
 
   const addTask = useCallback(
@@ -214,27 +338,23 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const removeTask = useCallback(
-    (id: string) => {
-      saveTasks(tasks.filter((t) => t.id !== id));
-    },
+    (id: string) => saveTasks(tasks.filter((t) => t.id !== id)),
     [tasks, saveTasks],
   );
 
   const completeTask = useCallback(
-    (id: string, photoUri?: string) => {
+    async (id: string, photoUri?: string) => {
       const updated = tasks.map((t) =>
         t.id === id
-          ? {
-              ...t,
-              completed: true,
-              photoUri,
-              completedAt: new Date().toISOString(),
-            }
+          ? { ...t, completed: true, photoUri, completedAt: new Date().toISOString() }
           : t,
       );
-      saveTasks(updated);
+      await saveTasks(updated);
+      const newTotal = totalTasksEver + 1;
+      setTotalTasksEver(newTotal);
+      await AsyncStorage.setItem(STORAGE_KEYS.TOTAL_TASKS, JSON.stringify(newTotal));
     },
-    [tasks, saveTasks],
+    [tasks, saveTasks, totalTasksEver],
   );
 
   const uncompleteTask = useCallback(
@@ -251,31 +371,45 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const addBlockedApp = useCallback(
     (app: Omit<BlockedApp, "id">) => {
-      const newApp: BlockedApp = { id: generateId(), ...app };
-      saveBlockedApps([...blockedApps, newApp]);
+      saveBlockedApps([...blockedApps, { id: generateId(), ...app }]);
     },
     [blockedApps, saveBlockedApps],
   );
 
   const removeBlockedApp = useCallback(
-    (id: string) => {
-      saveBlockedApps(blockedApps.filter((a) => a.id !== id));
-    },
+    (id: string) => saveBlockedApps(blockedApps.filter((a) => a.id !== id)),
     [blockedApps, saveBlockedApps],
   );
 
-  const resetDailyTasks = useCallback(() => {
-    const reset = tasks.map((t) => ({
-      ...t,
-      completed: false,
-      photoUri: undefined,
-      completedAt: undefined,
-    }));
-    saveTasks(reset);
-  }, [tasks, saveTasks]);
+  const addFriend = useCallback(
+    async (name: string, friendStreak: number) => {
+      const avatars = ["😎", "🦊", "🐼", "🐨", "🦁", "🐯", "🦉", "🐸"];
+      const newFriend: Friend = {
+        id: generateId(),
+        name,
+        streak: friendStreak,
+        avatar: avatars[Math.floor(Math.random() * avatars.length)],
+      };
+      const updated = [...friends, newFriend];
+      setFriends(updated);
+      await AsyncStorage.setItem(STORAGE_KEYS.FRIENDS, JSON.stringify(updated));
+    },
+    [friends],
+  );
 
-  const allTasksCompleted =
-    tasks.length > 0 && tasks.every((t) => t.completed);
+  const removeFriend = useCallback(
+    async (id: string) => {
+      const updated = friends.filter((f) => f.id !== id);
+      setFriends(updated);
+      await AsyncStorage.setItem(STORAGE_KEYS.FRIENDS, JSON.stringify(updated));
+    },
+    [friends],
+  );
+
+  const dismissReward = useCallback(() => setNewReward(null), []);
+
+  const allTasksCompleted = tasks.length > 0 && tasks.every((t) => t.completed);
+  const userTitle = getUserTitle(streak, rewards);
 
   if (!isLoaded) return null;
 
@@ -286,14 +420,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         blockedApps,
         streak,
         history,
+        friends,
+        rewards,
+        newReward,
+        userTitle,
         allTasksCompleted,
+        totalTasksEver,
         addTask,
         removeTask,
         completeTask,
         uncompleteTask,
         addBlockedApp,
         removeBlockedApp,
-        resetDailyTasks,
+        addFriend,
+        removeFriend,
+        dismissReward,
       }}
     >
       {children}

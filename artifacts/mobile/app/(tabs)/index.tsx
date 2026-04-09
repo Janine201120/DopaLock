@@ -13,19 +13,41 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AddTaskSheet } from "@/components/AddTaskSheet";
+import { MotivationToast } from "@/components/MotivationToast";
 import { ProgressRing } from "@/components/ProgressRing";
+import { RewardPopup } from "@/components/RewardPopup";
 import { TaskCard } from "@/components/TaskCard";
 import { useAppContext } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
+
+function getMotivationMessage(completed: number, total: number): string {
+  if (total === 0) return "";
+  if (completed === 1) return "Great start! Keep going!";
+  if (completed === total - 1) return "One more task to unlock!";
+  if (completed === total) return "You did it! Apps unlocked!";
+  if (completed / total >= 0.5) return "More than halfway there!";
+  return "Nice work! Keep the momentum!";
+}
+
+function getHeaderMessage(completed: number, total: number): { title: string; sub: string } {
+  if (total === 0) return { title: "Let's get started", sub: "Add your first task below" };
+  if (completed === 0) return { title: "Ready to crush it?", sub: "No tasks done yet — you got this" };
+  if (completed === total) return { title: "All done!", sub: "Your apps are unlocked" };
+  if (completed / total >= 0.5) return { title: "Almost there!", sub: `${total - completed} task${total - completed !== 1 ? "s" : ""} left to unlock` };
+  return { title: "Keep going!", sub: `${completed} of ${total} tasks done` };
+}
 
 export default function TasksScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { tasks, streak, allTasksCompleted } = useAppContext();
+  const { tasks, streak, allTasksCompleted, newReward, dismissReward } = useAppContext();
   const [showAddTask, setShowAddTask] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const completedCount = tasks.filter((t) => t.completed).length;
+  const { title, sub } = getHeaderMessage(completedCount, tasks.length);
+
   const today = new Date().toLocaleDateString("en-US", {
     weekday: "long",
     month: "long",
@@ -35,32 +57,36 @@ export default function TasksScreen() {
   const webTopPad = Platform.OS === "web" ? 67 : 0;
   const webBottomPad = Platform.OS === "web" ? 34 : 0;
 
+  const handleTaskComplete = (message: string) => {
+    setToastMessage(message);
+  };
+
   const styles = StyleSheet.create({
     container: {
       flex: 1,
       backgroundColor: colors.background,
     },
     header: {
-      paddingTop: insets.top + webTopPad + 8,
+      paddingTop: insets.top + webTopPad + 12,
       paddingHorizontal: 20,
-      paddingBottom: 0,
     },
     dateText: {
-      fontSize: 13,
+      fontSize: 12,
       color: colors.mutedForeground,
-      fontWeight: "500",
+      fontWeight: "600",
       textTransform: "uppercase",
-      letterSpacing: 0.5,
+      letterSpacing: 0.8,
     },
     titleRow: {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
       marginTop: 4,
+      marginBottom: 20,
     },
     title: {
-      fontSize: 28,
-      fontWeight: "800",
+      fontSize: 26,
+      fontWeight: "900",
       color: colors.foreground,
     },
     streakBadge: {
@@ -68,118 +94,128 @@ export default function TasksScreen() {
       alignItems: "center",
       gap: 5,
       backgroundColor: colors.warning + "20",
-      paddingHorizontal: 10,
-      paddingVertical: 5,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
       borderRadius: 20,
+      borderWidth: 1,
+      borderColor: colors.warning + "30",
     },
     streakText: {
       fontSize: 14,
-      fontWeight: "700",
+      fontWeight: "800",
       color: colors.warning,
     },
-    progressSection: {
-      flexDirection: "row",
+    heroSection: {
       alignItems: "center",
-      paddingHorizontal: 20,
-      paddingTop: 20,
-      paddingBottom: 16,
-      gap: 20,
+      paddingVertical: 24,
+      marginHorizontal: 16,
+      marginBottom: 16,
+      backgroundColor: colors.card,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: colors.border,
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.06,
+      shadowRadius: 12,
+      elevation: 3,
     },
-    progressInfo: {
-      flex: 1,
-    },
-    progressLabel: {
-      fontSize: 13,
-      color: colors.mutedForeground,
-      marginBottom: 4,
-    },
-    progressFraction: {
-      fontSize: 15,
-      fontWeight: "700",
+    heroTitle: {
+      fontSize: 22,
+      fontWeight: "800",
       color: colors.foreground,
+      marginTop: 14,
+    },
+    heroSub: {
+      fontSize: 14,
+      color: colors.mutedForeground,
+      marginTop: 4,
     },
     unlockedBanner: {
       marginHorizontal: 16,
       marginBottom: 12,
-      backgroundColor: colors.success + "15",
+      backgroundColor: colors.success + "18",
       borderRadius: colors.radius,
       padding: 14,
       flexDirection: "row",
       alignItems: "center",
       gap: 10,
       borderWidth: 1,
-      borderColor: colors.success + "30",
+      borderColor: colors.success + "35",
     },
     unlockedText: {
       flex: 1,
       fontSize: 14,
-      fontWeight: "600",
+      fontWeight: "700",
       color: colors.success,
     },
-    viewUnlockedBtn: {
+    viewBtn: {
       backgroundColor: colors.success,
-      paddingHorizontal: 12,
-      paddingVertical: 6,
+      paddingHorizontal: 14,
+      paddingVertical: 7,
       borderRadius: 20,
     },
-    viewUnlockedBtnText: {
+    viewBtnText: {
       color: colors.successForeground,
-      fontWeight: "700",
+      fontWeight: "800",
       fontSize: 13,
     },
     sectionHeader: {
       paddingHorizontal: 20,
-      paddingBottom: 8,
+      paddingBottom: 6,
       paddingTop: 4,
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
     },
     sectionTitle: {
-      fontSize: 13,
-      fontWeight: "600",
+      fontSize: 12,
+      fontWeight: "700",
       color: colors.mutedForeground,
       textTransform: "uppercase",
-      letterSpacing: 0.5,
+      letterSpacing: 0.8,
     },
     fab: {
       position: "absolute",
       right: 20,
-      bottom: insets.bottom + webBottomPad + 90,
-      width: 56,
-      height: 56,
-      borderRadius: 28,
+      bottom: insets.bottom + webBottomPad + 88,
+      width: 58,
+      height: 58,
+      borderRadius: 29,
       backgroundColor: colors.primary,
       alignItems: "center",
       justifyContent: "center",
       shadowColor: colors.primary,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.35,
-      shadowRadius: 8,
-      elevation: 6,
+      shadowOffset: { width: 0, height: 6 },
+      shadowOpacity: 0.4,
+      shadowRadius: 12,
+      elevation: 8,
     },
     empty: {
       alignItems: "center",
-      paddingTop: 60,
+      paddingTop: 50,
       paddingHorizontal: 40,
+      gap: 8,
     },
     emptyTitle: {
-      fontSize: 16,
-      fontWeight: "600",
+      fontSize: 17,
+      fontWeight: "700",
       color: colors.mutedForeground,
-      marginTop: 12,
       textAlign: "center",
     },
     emptyBody: {
-      fontSize: 13,
+      fontSize: 14,
       color: colors.mutedForeground,
       textAlign: "center",
-      marginTop: 6,
+      lineHeight: 20,
     },
   });
 
   return (
     <View style={styles.container}>
+      <MotivationToast message={toastMessage} onDone={() => setToastMessage(null)} />
+      <RewardPopup reward={newReward} onDismiss={dismissReward} />
+
       <View style={styles.header}>
         <Text style={styles.dateText}>{today}</Text>
         <View style={styles.titleRow}>
@@ -187,63 +223,60 @@ export default function TasksScreen() {
           {streak > 0 && (
             <View style={styles.streakBadge}>
               <Feather name="zap" size={14} color={colors.warning} />
-              <Text style={styles.streakText}>{streak}</Text>
+              <Text style={styles.streakText}>{streak} day{streak !== 1 ? "s" : ""}</Text>
             </View>
           )}
         </View>
       </View>
 
-      <View style={styles.progressSection}>
-        <ProgressRing completed={completedCount} total={tasks.length} size={88} />
-        <View style={styles.progressInfo}>
-          <Text style={styles.progressLabel}>
-            {tasks.length === 0
-              ? "No tasks yet"
-              : allTasksCompleted
-              ? "All done! Apps unlocked."
-              : `${tasks.length - completedCount} task${tasks.length - completedCount !== 1 ? "s" : ""} remaining`}
-          </Text>
-          <Text style={styles.progressFraction}>
-            {completedCount} of {tasks.length} completed
-          </Text>
-        </View>
-      </View>
-
-      {allTasksCompleted && (
-        <View style={styles.unlockedBanner}>
-          <Feather name="unlock" size={18} color={colors.success} />
-          <Text style={styles.unlockedText}>All blocked apps are now unlocked!</Text>
-          <TouchableOpacity
-            style={styles.viewUnlockedBtn}
-            onPress={() => router.push("/unlocked")}
-          >
-            <Text style={styles.viewUnlockedBtnText}>View</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-
-      <View style={styles.sectionHeader}>
-        <Text style={styles.sectionTitle}>
-          {tasks.length > 0 ? `${tasks.length} task${tasks.length !== 1 ? "s" : ""}` : ""}
-        </Text>
-      </View>
-
       <FlatList
         data={tasks}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <TaskCard task={item} />}
+        renderItem={({ item }) => (
+          <TaskCard task={item} onComplete={handleTaskComplete} />
+        )}
+        showsVerticalScrollIndicator={false}
+        scrollEnabled={tasks.length > 0}
         contentContainerStyle={{
           paddingBottom: insets.bottom + webBottomPad + 100,
           flexGrow: tasks.length === 0 ? 1 : undefined,
         }}
-        scrollEnabled={tasks.length > 0}
-        showsVerticalScrollIndicator={false}
+        ListHeaderComponent={
+          <>
+            <View style={styles.heroSection}>
+              <ProgressRing completed={completedCount} total={tasks.length} size={120} strokeWidth={10} />
+              <Text style={styles.heroTitle}>{title}</Text>
+              <Text style={styles.heroSub}>{sub}</Text>
+            </View>
+
+            {allTasksCompleted && (
+              <View style={styles.unlockedBanner}>
+                <Feather name="unlock" size={18} color={colors.success} />
+                <Text style={styles.unlockedText}>All blocked apps are now unlocked!</Text>
+                <TouchableOpacity
+                  style={styles.viewBtn}
+                  onPress={() => router.push("/unlocked")}
+                >
+                  <Text style={styles.viewBtnText}>View</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            {tasks.length > 0 && (
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>
+                  {tasks.length} task{tasks.length !== 1 ? "s" : ""}
+                </Text>
+              </View>
+            )}
+          </>
+        }
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Feather name="clipboard" size={44} color={colors.border} />
+            <Feather name="clipboard" size={48} color={colors.border} />
             <Text style={styles.emptyTitle}>No tasks yet</Text>
             <Text style={styles.emptyBody}>
-              Tap the + button to add your first daily task
+              Tap the + button to add tasks that will unlock your apps
             </Text>
           </View>
         }

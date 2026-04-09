@@ -2,10 +2,8 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useRef, useState } from "react";
 import {
-  Animated,
   Keyboard,
   Modal,
-  Platform,
   StyleSheet,
   Switch,
   Text,
@@ -45,28 +43,28 @@ export function AddTaskSheet({ visible, onClose }: Props) {
   const styles = StyleSheet.create({
     overlay: {
       flex: 1,
-      backgroundColor: "rgba(0,0,0,0.4)",
+      backgroundColor: "rgba(0,0,0,0.45)",
       justifyContent: "flex-end",
     },
     sheet: {
       backgroundColor: colors.card,
-      borderTopLeftRadius: 24,
-      borderTopRightRadius: 24,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
       paddingTop: 12,
       paddingHorizontal: 20,
-      paddingBottom: insets.bottom + 16,
+      paddingBottom: insets.bottom + 20,
     },
     handle: {
-      width: 36,
+      width: 40,
       height: 4,
       borderRadius: 2,
       backgroundColor: colors.border,
       alignSelf: "center",
-      marginBottom: 20,
+      marginBottom: 24,
     },
     title: {
-      fontSize: 18,
-      fontWeight: "700",
+      fontSize: 20,
+      fontWeight: "800",
       color: colors.foreground,
       marginBottom: 20,
     },
@@ -84,7 +82,7 @@ export function AddTaskSheet({ visible, onClose }: Props) {
       flexDirection: "row",
       alignItems: "center",
       justifyContent: "space-between",
-      paddingVertical: 12,
+      paddingVertical: 14,
       borderTopWidth: 1,
       borderTopColor: colors.border,
       marginBottom: 20,
@@ -92,17 +90,17 @@ export function AddTaskSheet({ visible, onClose }: Props) {
     rowLeft: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 10,
+      gap: 12,
     },
     rowLabel: {
       fontSize: 15,
       color: colors.foreground,
-      fontWeight: "500",
+      fontWeight: "600",
     },
     rowSub: {
       fontSize: 12,
       color: colors.mutedForeground,
-      marginTop: 1,
+      marginTop: 2,
     },
     addBtn: {
       backgroundColor: colors.primary,
@@ -127,12 +125,11 @@ export function AddTaskSheet({ visible, onClose }: Props) {
           <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
             <View style={styles.sheet}>
               <View style={styles.handle} />
-              <Text style={styles.title}>Add Task</Text>
-
+              <Text style={styles.title}>New Task</Text>
               <TextInput
                 ref={inputRef}
                 style={styles.input}
-                placeholder="What needs to be done?"
+                placeholder="What will you accomplish today?"
                 placeholderTextColor={colors.mutedForeground}
                 value={title}
                 onChangeText={setTitle}
@@ -140,13 +137,12 @@ export function AddTaskSheet({ visible, onClose }: Props) {
                 returnKeyType="done"
                 onSubmitEditing={handleAdd}
               />
-
               <View style={styles.row}>
                 <View style={styles.rowLeft}>
                   <Feather name="camera" size={18} color={colors.primary} />
                   <View>
                     <Text style={styles.rowLabel}>Require photo proof</Text>
-                    <Text style={styles.rowSub}>User must take a photo to complete</Text>
+                    <Text style={styles.rowSub}>Take a photo to confirm completion</Text>
                   </View>
                 </View>
                 <Switch
@@ -156,7 +152,6 @@ export function AddTaskSheet({ visible, onClose }: Props) {
                   thumbColor={requiresPhoto ? colors.primary : colors.mutedForeground}
                 />
               </View>
-
               <TouchableOpacity
                 style={[styles.addBtn, !title.trim() && styles.addBtnDisabled]}
                 onPress={handleAdd}

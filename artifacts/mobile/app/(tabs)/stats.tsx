@@ -1,135 +1,141 @@
 import { Feather } from "@expo/vector-icons";
-import React from "react";
+import * as Haptics from "expo-haptics";
+import React, { useState } from "react";
 import {
+  Alert,
   FlatList,
+  Modal,
   Platform,
+  ScrollView,
   StyleSheet,
   Text,
+  TextInput,
+  TouchableOpacity,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useAppContext } from "@/context/AppContext";
+import { type Friend, useAppContext } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 
-function StatCard({
-  icon,
-  value,
-  label,
-  color,
-}: {
-  icon: keyof typeof Feather.glyphMap;
-  value: string;
-  label: string;
-  color: string;
-}) {
+const LEVELS = [
+  { name: "Beginner", minStreak: 0, icon: "star", color: "#94a3b8" },
+  { name: "Consistent", minStreak: 7, icon: "zap", color: "#f59e0b" },
+  { name: "Discipline Mode", minStreak: 21, icon: "shield", color: "#8b5cf6" },
+  { name: "Unstoppable", minStreak: 60, icon: "award", color: "#ef4444" },
+];
+
+function getLevel(streak: number) {
+  return [...LEVELS].reverse().find((l) => streak >= l.minStreak) ?? LEVELS[0];
+}
+
+function getNextLevel(streak: number) {
+  return LEVELS.find((l) => streak < l.minStreak);
+}
+
+function MonthGrid({ history }: { history: Array<{ date: string; unlocked: boolean }> }) {
   const colors = useColors();
+  const days = [];
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const dateStr = d.toISOString().split("T")[0];
+    const found = history.find((h) => h.date === dateStr);
+    days.push({ date: dateStr, status: found ? (found.unlocked ? "success" : "fail") : "inactive" });
+  }
+
   const styles = StyleSheet.create({
-    card: {
-      flex: 1,
-      backgroundColor: colors.card,
-      borderRadius: colors.radius,
-      padding: 16,
-      alignItems: "center",
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
-    iconContainer: {
-      width: 44,
-      height: 44,
-      borderRadius: 22,
-      backgroundColor: color + "20",
+    container: { flexDirection: "row", flexWrap: "wrap", gap: 5, padding: 16 },
+    dot: {
+      width: 28,
+      height: 28,
+      borderRadius: 6,
       alignItems: "center",
       justifyContent: "center",
-      marginBottom: 10,
     },
-    value: {
-      fontSize: 26,
-      fontWeight: "800",
-      color: colors.foreground,
-    },
-    label: {
-      fontSize: 12,
-      color: colors.mutedForeground,
-      textAlign: "center",
-      marginTop: 2,
-      fontWeight: "500",
-    },
+    dotLabel: { fontSize: 9, fontWeight: "700" },
   });
+
+  const dotColor = (status: string) => {
+    if (status === "success") return { bg: colors.success + "25", text: colors.success };
+    if (status === "fail") return { bg: colors.destructive + "20", text: colors.destructive };
+    return { bg: colors.muted, text: colors.mutedForeground };
+  };
+
   return (
-    <View style={styles.card}>
-      <View style={styles.iconContainer}>
-        <Feather name={icon} size={20} color={color} />
-      </View>
-      <Text style={styles.value}>{value}</Text>
-      <Text style={styles.label}>{label}</Text>
+    <View style={styles.container}>
+      {days.map((d, i) => {
+        const c = dotColor(d.status);
+        const day = new Date(d.date + "T00:00:00").getDate();
+        return (
+          <View key={i} style={[styles.dot, { backgroundColor: c.bg }]}>
+            <Text style={[styles.dotLabel, { color: c.text }]}>{day}</Text>
+          </View>
+        );
+      })}
     </View>
   );
 }
 
-function DayRow({ date, tasksCompleted, totalTasks, unlocked }: {
-  date: string;
-  tasksCompleted: number;
-  totalTasks: number;
-  unlocked: boolean;
-}) {
+function FriendRow({ friend, myStreak, onRemove }: { friend: Friend; myStreak: number; onRemove: () => void }) {
   const colors = useColors();
-  const formattedDate = new Date(date + "T00:00:00").toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-  });
-
+  const isAhead = myStreak > friend.streak;
   const styles = StyleSheet.create({
     row: {
       flexDirection: "row",
       alignItems: "center",
-      paddingVertical: 12,
-      paddingHorizontal: 20,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border,
+      padding: 14,
+      marginHorizontal: 16,
+      marginBottom: 8,
+      backgroundColor: colors.card,
+      borderRadius: colors.radius,
+      borderWidth: 1,
+      borderColor: colors.border,
+      gap: 12,
     },
-    dot: {
-      width: 10,
-      height: 10,
-      borderRadius: 5,
-      backgroundColor: unlocked ? colors.success : colors.destructive,
-      marginRight: 12,
+    avatar: {
+      width: 44,
+      height: 44,
+      borderRadius: 22,
+      backgroundColor: colors.secondary,
+      alignItems: "center",
+      justifyContent: "center",
     },
-    date: {
-      fontSize: 14,
-      color: colors.foreground,
-      fontWeight: "500",
-      flex: 1,
-    },
-    count: {
-      fontSize: 13,
-      color: colors.mutedForeground,
-      marginRight: 8,
-    },
+    avatarText: { fontSize: 22 },
+    name: { fontSize: 15, fontWeight: "700", color: colors.foreground },
+    streak: { fontSize: 13, color: colors.mutedForeground },
     badge: {
-      paddingHorizontal: 8,
-      paddingVertical: 3,
+      marginLeft: "auto",
+      paddingHorizontal: 10,
+      paddingVertical: 4,
       borderRadius: 12,
-      backgroundColor: unlocked ? colors.success + "20" : colors.destructive + "10",
+      backgroundColor: isAhead ? colors.success + "20" : colors.warning + "20",
     },
     badgeText: {
-      fontSize: 11,
+      fontSize: 12,
       fontWeight: "700",
-      color: unlocked ? colors.success : colors.destructive,
+      color: isAhead ? colors.success : colors.warning,
     },
+    removeBtn: { padding: 6, marginLeft: 4 },
   });
 
   return (
     <View style={styles.row}>
-      <View style={styles.dot} />
-      <Text style={styles.date}>{formattedDate}</Text>
-      <Text style={styles.count}>{tasksCompleted}/{totalTasks}</Text>
-      <View style={styles.badge}>
-        <Text style={styles.badgeText}>
-          {unlocked ? "Unlocked" : "Locked"}
+      <View style={styles.avatar}>
+        <Text style={styles.avatarText}>{friend.avatar}</Text>
+      </View>
+      <View>
+        <Text style={styles.name}>{friend.name}</Text>
+        <Text style={styles.streak}>
+          <Feather name="zap" size={11} color={colors.warning} /> {friend.streak} day streak
         </Text>
       </View>
+      <View style={styles.badge}>
+        <Text style={styles.badgeText}>{isAhead ? "You're ahead!" : myStreak === friend.streak ? "Tied!" : "Catch up!"}</Text>
+      </View>
+      <TouchableOpacity style={styles.removeBtn} onPress={onRemove} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+        <Feather name="x" size={15} color={colors.mutedForeground} />
+      </TouchableOpacity>
     </View>
   );
 }
@@ -137,111 +143,387 @@ function DayRow({ date, tasksCompleted, totalTasks, unlocked }: {
 export default function StatsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { streak, history, tasks } = useAppContext();
+  const { streak, history, tasks, friends, rewards, addFriend, removeFriend, totalTasksEver } = useAppContext();
+  const [showAddFriend, setShowAddFriend] = useState(false);
+  const [friendName, setFriendName] = useState("");
+  const [friendStreak, setFriendStreak] = useState("");
 
   const webTopPad = Platform.OS === "web" ? 67 : 0;
   const webBottomPad = Platform.OS === "web" ? 34 : 0;
 
-  const totalDays = history.length;
-  const unlockedDays = history.filter((d) => d.unlocked).length;
-  const successRate =
-    totalDays === 0 ? 0 : Math.round((unlockedDays / totalDays) * 100);
+  const level = getLevel(streak);
+  const nextLevel = getNextLevel(streak);
+  const unlockedThisWeek = history.filter((d) => {
+    const date = new Date(d.date + "T00:00:00");
+    const weekAgo = new Date();
+    weekAgo.setDate(weekAgo.getDate() - 7);
+    return date >= weekAgo && d.unlocked;
+  }).length;
+  const completedToday = tasks.filter((t) => t.completed).length;
+  const successRate = history.length === 0 ? 0 : Math.round((history.filter((d) => d.unlocked).length / history.length) * 100);
+
+  const nextReward = rewards.find((r) => !r.claimed);
+  const daysToNextReward = nextReward ? nextReward.streakRequired - streak : null;
+
+  const leaderboard = [
+    { id: "me", name: "You", streak, avatar: "🏆", isMe: true },
+    ...friends.map((f) => ({ ...f, isMe: false })),
+  ].sort((a, b) => b.streak - a.streak);
+
+  const handleAddFriend = () => {
+    const name = friendName.trim();
+    const s = parseInt(friendStreak, 10);
+    if (!name || isNaN(s) || s < 0) {
+      Alert.alert("Invalid input", "Please enter a valid name and streak count.");
+      return;
+    }
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    addFriend(name, s);
+    setFriendName("");
+    setFriendStreak("");
+    setShowAddFriend(false);
+  };
 
   const styles = StyleSheet.create({
-    container: {
-      flex: 1,
-      backgroundColor: colors.background,
-    },
+    container: { flex: 1, backgroundColor: colors.background },
     header: {
-      paddingTop: insets.top + webTopPad + 8,
+      paddingTop: insets.top + webTopPad + 12,
       paddingHorizontal: 20,
       paddingBottom: 16,
     },
-    title: {
-      fontSize: 28,
-      fontWeight: "800",
-      color: colors.foreground,
+    title: { fontSize: 28, fontWeight: "900", color: colors.foreground },
+    subtitle: { fontSize: 13, color: colors.mutedForeground, marginTop: 4 },
+    streakHero: {
+      marginHorizontal: 16,
+      marginBottom: 16,
+      borderRadius: 24,
+      padding: 24,
+      backgroundColor: colors.card,
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: colors.border,
+      shadowColor: "#000",
+      shadowOffset: { width: 0, height: 3 },
+      shadowOpacity: 0.08,
+      shadowRadius: 12,
+      elevation: 4,
     },
-    subtitle: {
-      fontSize: 13,
+    streakNum: { fontSize: 64, fontWeight: "900", color: colors.foreground, lineHeight: 70 },
+    streakLabel: { fontSize: 16, color: colors.mutedForeground, fontWeight: "600" },
+    levelBadge: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      paddingHorizontal: 14,
+      paddingVertical: 6,
+      borderRadius: 20,
+      marginTop: 14,
+      borderWidth: 1,
+    },
+    levelText: { fontSize: 14, fontWeight: "800" },
+    nextLevelText: {
+      fontSize: 12,
       color: colors.mutedForeground,
-      marginTop: 4,
+      marginTop: 8,
+      textAlign: "center",
+    },
+    rewardHint: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 6,
+      marginTop: 12,
+      backgroundColor: colors.warning + "15",
+      paddingHorizontal: 14,
+      paddingVertical: 7,
+      borderRadius: 20,
+    },
+    rewardHintText: {
+      fontSize: 13,
+      color: colors.warning,
+      fontWeight: "600",
     },
     statsGrid: {
       flexDirection: "row",
-      paddingHorizontal: 16,
-      gap: 12,
-      marginBottom: 24,
+      flexWrap: "wrap",
+      marginHorizontal: 10,
+      marginBottom: 16,
+      gap: 8,
     },
+    statCard: {
+      flex: 1,
+      minWidth: "28%",
+      backgroundColor: colors.card,
+      borderRadius: colors.radius,
+      padding: 14,
+      alignItems: "center",
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    statValue: { fontSize: 24, fontWeight: "900", color: colors.foreground, marginTop: 6 },
+    statLabel: { fontSize: 11, color: colors.mutedForeground, textAlign: "center", marginTop: 3, fontWeight: "600" },
     sectionLabel: {
       paddingHorizontal: 20,
-      paddingBottom: 4,
-      fontSize: 13,
-      fontWeight: "600",
+      paddingBottom: 10,
+      paddingTop: 4,
+      fontSize: 12,
+      fontWeight: "700",
       color: colors.mutedForeground,
       textTransform: "uppercase",
-      letterSpacing: 0.5,
+      letterSpacing: 0.8,
     },
-    emptyHistory: {
+    monthCard: {
+      marginHorizontal: 16,
+      backgroundColor: colors.card,
+      borderRadius: 18,
+      borderWidth: 1,
+      borderColor: colors.border,
+      marginBottom: 16,
+      overflow: "hidden",
+    },
+    monthLegend: {
+      flexDirection: "row",
+      paddingHorizontal: 16,
+      paddingBottom: 12,
+      gap: 16,
+    },
+    legendItem: { flexDirection: "row", alignItems: "center", gap: 5 },
+    legendDot: { width: 10, height: 10, borderRadius: 3 },
+    legendText: { fontSize: 11, color: colors.mutedForeground, fontWeight: "500" },
+    addFriendBtn: {
+      marginHorizontal: 16,
+      marginBottom: 8,
+      borderRadius: colors.radius,
+      padding: 14,
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 8,
+      backgroundColor: colors.secondary,
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      borderStyle: "dashed",
+    },
+    addFriendBtnText: { fontSize: 15, fontWeight: "700", color: colors.primary },
+    overlay: {
+      flex: 1,
+      backgroundColor: "rgba(0,0,0,0.45)",
+      justifyContent: "flex-end",
+    },
+    sheet: {
+      backgroundColor: colors.card,
+      borderTopLeftRadius: 28,
+      borderTopRightRadius: 28,
+      padding: 24,
+      paddingBottom: insets.bottom + 24,
+    },
+    sheetTitle: { fontSize: 20, fontWeight: "800", color: colors.foreground, marginBottom: 20 },
+    input: {
+      borderWidth: 1.5,
+      borderColor: colors.border,
+      borderRadius: colors.radius,
+      padding: 14,
+      fontSize: 16,
+      color: colors.foreground,
+      backgroundColor: colors.background,
+      marginBottom: 12,
+    },
+    sheetBtn: {
+      backgroundColor: colors.primary,
+      borderRadius: colors.radius,
+      padding: 15,
+      alignItems: "center",
+      marginTop: 4,
+    },
+    sheetBtnText: { color: colors.primaryForeground, fontWeight: "700", fontSize: 16 },
+    emptyFriends: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 8 },
+    emptyFriendsText: { fontSize: 14, color: colors.mutedForeground, textAlign: "center" },
+    leaderRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      padding: 14,
+      marginHorizontal: 16,
+      marginBottom: 6,
+      backgroundColor: colors.card,
+      borderRadius: colors.radius,
+      borderWidth: 1,
+      borderColor: colors.border,
+      gap: 12,
+    },
+    rankNum: { fontSize: 16, fontWeight: "900", color: colors.mutedForeground, width: 22 },
+    avatar: {
+      width: 40, height: 40, borderRadius: 20,
+      backgroundColor: colors.secondary,
+      alignItems: "center", justifyContent: "center",
+    },
+    avatarText: { fontSize: 20 },
+    leaderName: { flex: 1, fontSize: 15, fontWeight: "700", color: colors.foreground },
+    leaderStreak: { fontSize: 14, color: colors.mutedForeground },
+    emptyStreak: {
       alignItems: "center",
       paddingTop: 40,
       paddingHorizontal: 40,
+      paddingBottom: 20,
     },
-    emptyText: {
-      fontSize: 14,
-      color: colors.mutedForeground,
-      textAlign: "center",
-      marginTop: 10,
-    },
+    emptyStreakTitle: { fontSize: 16, fontWeight: "700", color: colors.mutedForeground, marginTop: 12, textAlign: "center" },
+    emptyStreakBody: { fontSize: 13, color: colors.mutedForeground, textAlign: "center", marginTop: 6 },
   });
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Text style={styles.title}>Progress</Text>
-        <Text style={styles.subtitle}>Track your daily discipline</Text>
-      </View>
-
-      <View style={styles.statsGrid}>
-        <StatCard
-          icon="zap"
-          value={`${streak}`}
-          label="Day Streak"
-          color={colors.warning}
-        />
-        <StatCard
-          icon="check-circle"
-          value={`${successRate}%`}
-          label="Success Rate"
-          color={colors.success}
-        />
-        <StatCard
-          icon="calendar"
-          value={`${totalDays}`}
-          label="Days Tracked"
-          color={colors.primary}
-        />
-      </View>
-
-      <Text style={styles.sectionLabel}>History (Last 30 Days)</Text>
-
-      <FlatList
-        data={history}
-        keyExtractor={(item) => item.date}
-        renderItem={({ item }) => <DayRow {...item} />}
-        contentContainerStyle={{
-          paddingBottom: insets.bottom + webBottomPad + 80,
-        }}
+      <ScrollView
         showsVerticalScrollIndicator={false}
-        ListEmptyComponent={
-          <View style={styles.emptyHistory}>
-            <Feather name="bar-chart-2" size={44} color={colors.border} />
-            <Text style={styles.emptyText}>
-              No history yet. Complete a full day to see your progress here.
+        contentContainerStyle={{ paddingBottom: insets.bottom + webBottomPad + 80 }}
+      >
+        <View style={styles.header}>
+          <Text style={styles.title}>Progress</Text>
+          <Text style={styles.subtitle}>Track your discipline</Text>
+        </View>
+
+        {streak === 0 ? (
+          <View style={[styles.streakHero, { paddingVertical: 36 }]}>
+            <Feather name="zap" size={48} color={colors.border} />
+            <Text style={[styles.streakLabel, { marginTop: 14, fontSize: 17, fontWeight: "700" }]}>
+              Start your first streak today
+            </Text>
+            <Text style={{ fontSize: 13, color: colors.mutedForeground, textAlign: "center", marginTop: 6, lineHeight: 20 }}>
+              Complete all your tasks to build your streak and unlock rewards
             </Text>
           </View>
-        }
-      />
+        ) : (
+          <View style={styles.streakHero}>
+            <Feather name="zap" size={32} color={colors.warning} />
+            <Text style={styles.streakNum}>{streak}</Text>
+            <Text style={styles.streakLabel}>Day Streak</Text>
+            <View style={[styles.levelBadge, { borderColor: level.color + "40", backgroundColor: level.color + "15" }]}>
+              <Feather name={level.icon as keyof typeof Feather.glyphMap} size={14} color={level.color} />
+              <Text style={[styles.levelText, { color: level.color }]}>{level.name}</Text>
+            </View>
+            {nextLevel && (
+              <Text style={styles.nextLevelText}>
+                {nextLevel.minStreak - streak} days until "{nextLevel.name}"
+              </Text>
+            )}
+            {daysToNextReward !== null && daysToNextReward > 0 && (
+              <View style={styles.rewardHint}>
+                <Feather name="gift" size={14} color={colors.warning} />
+                <Text style={styles.rewardHintText}>
+                  {daysToNextReward} day{daysToNextReward !== 1 ? "s" : ""} until next reward
+                </Text>
+              </View>
+            )}
+          </View>
+        )}
+
+        <View style={styles.statsGrid}>
+          {[
+            { icon: "check-circle", value: `${completedToday}`, label: "Done Today", color: colors.primary },
+            { icon: "unlock", value: `${unlockedThisWeek}`, label: "Unlocked This Week", color: colors.success },
+            { icon: "list", value: `${totalTasksEver}`, label: "Total Tasks Done", color: colors.accent },
+            { icon: "percent", value: `${successRate}%`, label: "Success Rate", color: colors.warning },
+          ].map((s) => (
+            <View key={s.label} style={styles.statCard}>
+              <Feather name={s.icon as keyof typeof Feather.glyphMap} size={20} color={s.color} />
+              <Text style={styles.statValue}>{s.value}</Text>
+              <Text style={styles.statLabel}>{s.label}</Text>
+            </View>
+          ))}
+        </View>
+
+        <Text style={styles.sectionLabel}>30-Day History</Text>
+        <View style={styles.monthCard}>
+          <MonthGrid history={history} />
+          <View style={styles.monthLegend}>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: colors.success + "40" }]} />
+              <Text style={styles.legendText}>Unlocked</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: colors.destructive + "40" }]} />
+              <Text style={styles.legendText}>Missed</Text>
+            </View>
+            <View style={styles.legendItem}>
+              <View style={[styles.legendDot, { backgroundColor: colors.muted }]} />
+              <Text style={styles.legendText}>No data</Text>
+            </View>
+          </View>
+        </View>
+
+        <Text style={styles.sectionLabel}>Friends Leaderboard</Text>
+        {friends.length > 0
+          ? leaderboard.map((entry, i) => (
+              <View key={entry.id} style={[styles.leaderRow, entry.isMe && { borderColor: colors.primary + "40", backgroundColor: colors.primary + "08" }]}>
+                <Text style={[styles.rankNum, i === 0 && { color: colors.warning }]}>
+                  {i + 1}
+                </Text>
+                <View style={styles.avatar}>
+                  <Text style={styles.avatarText}>{entry.avatar}</Text>
+                </View>
+                <Text style={[styles.leaderName, entry.isMe && { color: colors.primary }]}>
+                  {entry.name}{entry.isMe ? " (You)" : ""}
+                </Text>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+                  <Feather name="zap" size={14} color={colors.warning} />
+                  <Text style={styles.leaderStreak}>{entry.streak}</Text>
+                </View>
+              </View>
+            ))
+          : (
+            <View style={styles.emptyFriends}>
+              <Text style={styles.emptyFriendsText}>
+                Add friends to compare streaks and stay motivated together
+              </Text>
+            </View>
+          )}
+
+        <TouchableOpacity
+          style={styles.addFriendBtn}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            setShowAddFriend(true);
+          }}
+        >
+          <Feather name="user-plus" size={18} color={colors.primary} />
+          <Text style={styles.addFriendBtnText}>Add Friend</Text>
+        </TouchableOpacity>
+      </ScrollView>
+
+      <Modal
+        visible={showAddFriend}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setShowAddFriend(false)}
+      >
+        <TouchableOpacity
+          style={styles.overlay}
+          activeOpacity={1}
+          onPress={() => setShowAddFriend(false)}
+        >
+          <TouchableOpacity activeOpacity={1}>
+            <View style={styles.sheet}>
+              <Text style={styles.sheetTitle}>Add Friend</Text>
+              <TextInput
+                style={styles.input}
+                placeholder="Friend's name"
+                placeholderTextColor={colors.mutedForeground}
+                value={friendName}
+                onChangeText={setFriendName}
+                autoFocus
+              />
+              <TextInput
+                style={styles.input}
+                placeholder="Their current streak (days)"
+                placeholderTextColor={colors.mutedForeground}
+                value={friendStreak}
+                onChangeText={setFriendStreak}
+                keyboardType="number-pad"
+              />
+              <TouchableOpacity style={styles.sheetBtn} onPress={handleAddFriend}>
+                <Text style={styles.sheetBtnText}>Add to Leaderboard</Text>
+              </TouchableOpacity>
+            </View>
+          </TouchableOpacity>
+        </TouchableOpacity>
+      </Modal>
     </View>
   );
 }
