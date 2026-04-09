@@ -174,79 +174,76 @@ function ForestBackground() {
 }
 
 function SummerBackground() {
-  const sunWarm  = "#FFD966"; // soft warm yellow for sun body
-  const sunGlow  = "#FFE8A3"; // very pale for glow halos
-  const sunRay   = "#FFCA60"; // rays — warm but low opacity
-  const glassCol = "#BDE0FE"; // drink glass — soft blue
-  const lemonCol = "#FFD966"; // lemon — same warm yellow
+  // Pastel, airy palette — nothing saturated
+  const sunHalo  = "#F5DEC8"; // very pale warm blush for glow
+  const sunBody  = "#F0CBA8"; // soft peach-warm sun body
+  const rayTone  = "#F0D0B0"; // barely-there ray color
+  const glassC   = "#DAEDF0"; // soft icy blue glass
+  const lemonC   = "#F5E8C0"; // very pale lemon
 
   const W = width;
   const H = height;
 
-  // Sun sits partially off-screen in the top-right
-  const SX = W - 20;
-  const SY = 30;
-  const SR = 70; // large halo radius
+  // Sun mostly off-screen, upper-right — only halos bleed in
+  const SX = W + 10;
+  const SY = -10;
+  const SR = 80;
 
-  // 8 long rays — very subtle, like morning light
-  const rayAngles = [160, 180, 195, 210, 225, 240, 255, 270];
+  // Light streaks fanning downward-left — very subtle
+  const rayAngles = [175, 195, 215, 235, 255];
 
   return (
     <View style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}>
       <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
 
-        {/* ── SUN — soft light emanating from top-right ── */}
-        {/* Outer glow halos — feel like sunlight, not a graphic */}
-        <Circle cx={SX} cy={SY} r={SR + 60} fill={sunGlow} opacity="0.06" />
-        <Circle cx={SX} cy={SY} r={SR + 36} fill={sunGlow} opacity="0.09" />
-        <Circle cx={SX} cy={SY} r={SR + 18} fill={sunGlow} opacity="0.12" />
-        <Circle cx={SX} cy={SY} r={SR}      fill={sunWarm} opacity="0.38" />
-        <Circle cx={SX} cy={SY} r={SR - 14} fill={sunWarm} opacity="0.30" />
+        {/* ── SUN HALOS — only atmosphere, no solid disk visible ── */}
+        <Circle cx={SX} cy={SY} r={SR + 90} fill={sunHalo} opacity="0.07" />
+        <Circle cx={SX} cy={SY} r={SR + 55} fill={sunHalo} opacity="0.09" />
+        <Circle cx={SX} cy={SY} r={SR + 28} fill={sunBody} opacity="0.11" />
+        <Circle cx={SX} cy={SY} r={SR}      fill={sunBody} opacity="0.13" />
 
-        {/* Sun rays — barely visible, like light streaks */}
+        {/* Light rays — almost invisible streaks */}
         {rayAngles.map((angle, i) => {
           const rad = (angle * Math.PI) / 180;
-          const x1 = SX + Math.cos(rad) * (SR + 2);
-          const y1 = SY + Math.sin(rad) * (SR + 2);
-          const x2 = SX + Math.cos(rad) * (SR + 80 + i * 10);
-          const y2 = SY + Math.sin(rad) * (SR + 80 + i * 10);
+          const x1 = SX + Math.cos(rad) * SR;
+          const y1 = SY + Math.sin(rad) * SR;
+          const x2 = SX + Math.cos(rad) * (SR + 100 + i * 18);
+          const y2 = SY + Math.sin(rad) * (SR + 100 + i * 18);
           return (
             <Path key={i}
               d={`M${x1} ${y1} L${x2} ${y2}`}
-              stroke={sunRay} strokeWidth={3 - i * 0.2} strokeLinecap="round"
-              opacity={0.09 - i * 0.005}
+              stroke={rayTone}
+              strokeWidth={2.5 - i * 0.3}
+              strokeLinecap="round"
+              opacity={0.08 - i * 0.008}
             />
           );
         })}
 
-        {/* ── DRINK GLASS — bottom-right corner, minimal outline style ── */}
-        <G transform={`translate(${W - 18}, ${H - 80})`} opacity="0.38">
-          {/* Glass: simple trapezoid */}
-          <Path d="M -12 -38 L -8 28 L 8 28 L 12 -38 Z"
-            fill={glassCol} opacity="0.40" />
-          <Path d="M -12 -38 L -8 28 L 8 28 L 12 -38 Z"
-            stroke={glassCol} strokeWidth="1.5" fill="none" opacity="0.80" />
-          {/* Liquid level */}
-          <Path d="M -8 2 Q 0 6 8 2 L 8 28 L -8 28 Z"
-            fill={glassCol} opacity="0.35" />
-          {/* Straw — thin, warm tone */}
-          <Path d="M 4 28 L 0 -50"
-            stroke="#F4A261" strokeWidth="2" strokeLinecap="round" opacity="0.70" />
+        {/* ── DRINK GLASS — bottom-right, thin line only ── */}
+        <G transform={`translate(${W - 14}, ${H - 90})`} opacity="0.30">
+          <Path d="M -10 -36 L -7 30 L 7 30 L 10 -36 Z"
+            stroke={glassC} strokeWidth="1.2" fill="none" opacity="0.90" />
+          <Path d="M -7 8 Q 0 12 7 8 L 7 30 L -7 30 Z"
+            fill={glassC} opacity="0.40" />
+          {/* Thin straw */}
+          <Path d="M 3 30 L 0 -52"
+            stroke="#E6B8A2" strokeWidth="1.5" strokeLinecap="round" opacity="0.75" />
         </G>
 
-        {/* ── LEMON SLICE — bottom-left corner, very small ── */}
-        <G transform={`translate(18, ${H - 45})`} opacity="0.32">
-          <Circle cx="0" cy="0" r="22" fill={lemonCol} />
-          <Circle cx="0" cy="0" r="18" fill="#FFE580" />
+        {/* ── LEMON SLICE — bottom-left, tiny + airy ── */}
+        <G transform={`translate(14, ${H - 42})`} opacity="0.26">
+          <Circle cx="0" cy="0" r="20" fill={lemonC} />
+          <Circle cx="0" cy="0" r="16" fill="#F8EED4" />
           {[0, 60, 120, 180, 240, 300].map((a, i) => {
             const rad = (a * Math.PI) / 180;
             return (
               <Path key={i}
-                d={`M 0 0 L ${Math.cos(rad)*18} ${Math.sin(rad)*18}`}
-                stroke="#F4A261" strokeWidth="1" opacity="0.55" />
+                d={`M 0 0 L ${Math.cos(rad)*16} ${Math.sin(rad)*16}`}
+                stroke="#E6C890" strokeWidth="0.8" opacity="0.60" />
             );
           })}
-          <Circle cx="0" cy="0" r="3" fill="#F4A261" opacity="0.60" />
+          <Circle cx="0" cy="0" r="2.5" fill="#E6C890" opacity="0.65" />
         </G>
 
       </Svg>

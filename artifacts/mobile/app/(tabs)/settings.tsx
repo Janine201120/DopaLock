@@ -92,7 +92,7 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
     soft:      { h: "#1e0a3c", c1: "#1e1b4b", c2: "#3b1b8a", c3: "#1a0a40", c4: "#2d1069", ic: "#a78bfa", tx: "#c4b5fd", nb: "#0f0520", ni: "#8b5cf6", lc: "#7c5cbf", dark: true  },
     minimal:   { h: "#18181b", c1: "#27272a", c2: "#3f3f46", c3: "#52525b", c4: "#18181b", ic: "#a1a1aa", tx: "#d4d4d8", nb: "#09090b", ni: "#71717a", lc: "#71717a", dark: true  },
     autumn:    { h: "#fef3c7", c1: "#fed7aa", c2: "#d4a96a", c3: "#fef3c7", c4: "#e8c8a0", ic: "#d97706", tx: "#451a03", nb: "#fffbeb", ni: "#92400e", lc: "#92400e", dark: false },
-    summer:    { h: "#FFF6D6", c1: "#FFE8A3", c2: "#FFD6A5", c3: "#E2F0CB", c4: "#BDE0FE", ic: "#F4A261", tx: "#78350f", nb: "#FFF6D6", ni: "#F4A261", lc: "#a16207", dark: false },
+    summer:    { h: "#FDF8EC", c1: "#FCEFE3", c2: "#FADADD", c3: "#EAF4F4", c4: "#FFF1CC", ic: "#E6B8A2", tx: "#6b4030", nb: "#FDF8EC", ni: "#E6B8A2", lc: "#a06040", dark: false },
     sunset:    { h: "#ffebd4", c1: "#fed7aa", c2: "#fda4af", c3: "#f5d0fe", c4: "#fecaca", ic: "#ea580c", tx: "#7c2d12", nb: "#fff7ed", ni: "#ea580c", lc: "#c2410c", dark: false },
     candy:     { h: "#fae8ff", c1: "#fce7f3", c2: "#d1fae5", c3: "#fef9c3", c4: "#dbeafe", ic: "#ec4899", tx: "#500724", nb: "#fdf4ff", ni: "#ec4899", lc: "#c026d3", dark: false },
     christmas: { h: "#dbeafe", c1: "#bfdbfe", c2: "#d1d5db", c3: "#bbf7d0", c4: "#e5e7eb", ic: "#1d4ed8", tx: "#1e3a8a", nb: "#f0f9ff", ni: "#1d4ed8", lc: "#1e40af", dark: false },
@@ -272,49 +272,51 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
         </>
       );
       case "summer": return (() => {
-        const sunW  = "#FFD966"; // warm soft yellow
-        const sunG  = "#FFE8A3"; // pale glow
-        const rayC  = "#FFCA60"; // ray color
-        const glass = "#BDE0FE"; // drink glass
-        const lem   = "#FFD966"; // lemon
-        const SX = 300; const SY = 0; const SR = 60;
-        const rayAngles = [160, 185, 210, 235, 260];
+        const halo  = "#F5DEC8"; // pastel blush halo
+        const body  = "#F0CBA8"; // soft peach sun
+        const rayC  = "#F0D0B0"; // barely-there rays
+        const glC   = "#DAEDF0"; // icy glass
+        const lemC  = "#F5E8C0"; // pale lemon
+        const SX = 300; const SY = 0; const SR = 50;
+        const rayA  = [175, 200, 225, 250];
         return (
           <>
-            <Rect x="0" y="0" width="300" height="120" fill="#FFF6D6" opacity="0.65" />
+            <Rect x="0" y="0" width="300" height="120" fill="#FDF8EC" opacity="0.70" />
 
-            {/* Sun — top-right, glow halos only (soft, like light) */}
-            <SvgCircle cx={SX} cy={SY} r={SR + 55} fill={sunG} opacity="0.08" />
-            <SvgCircle cx={SX} cy={SY} r={SR + 32} fill={sunG} opacity="0.12" />
-            <SvgCircle cx={SX} cy={SY} r={SR + 14} fill={sunW} opacity="0.20" />
-            <SvgCircle cx={SX} cy={SY} r={SR}      fill={sunW} opacity="0.30" />
+            {/* Sun — only atmosphere halos, no harsh disk */}
+            <SvgCircle cx={SX} cy={SY} r={SR + 80} fill={halo} opacity="0.08" />
+            <SvgCircle cx={SX} cy={SY} r={SR + 48} fill={halo} opacity="0.11" />
+            <SvgCircle cx={SX} cy={SY} r={SR + 22} fill={body} opacity="0.15" />
+            <SvgCircle cx={SX} cy={SY} r={SR}      fill={body} opacity="0.18" />
 
-            {/* Rays — very soft, blended */}
-            {rayAngles.map((angle, i) => {
+            {/* Rays — barely visible */}
+            {rayA.map((angle, i) => {
               const rad = (angle * Math.PI) / 180;
-              const x1 = SX + Math.cos(rad) * (SR + 2);
-              const y1 = SY + Math.sin(rad) * (SR + 2);
-              const x2 = SX + Math.cos(rad) * (SR + 65 + i * 8);
-              const y2 = SY + Math.sin(rad) * (SR + 65 + i * 8);
+              const x1 = SX + Math.cos(rad) * SR;
+              const y1 = SY + Math.sin(rad) * SR;
+              const x2 = SX + Math.cos(rad) * (SR + 55 + i * 10);
+              const y2 = SY + Math.sin(rad) * (SR + 55 + i * 10);
               return <Path key={i} d={`M${x1} ${y1} L${x2} ${y2}`}
-                stroke={rayC} strokeWidth="2.5" strokeLinecap="round" opacity={0.12 - i * 0.01} />;
+                stroke={rayC} strokeWidth="1.8" strokeLinecap="round" opacity={0.10 - i * 0.015} />;
             })}
 
-            {/* Drink glass — bottom-right, subtle outline */}
-            <Path d="M285 70 L288 108 L298 108 L301 70 Z" fill={glass} opacity="0.28" />
-            <Path d="M285 70 L288 108 L298 108 L301 70 Z" stroke={glass} strokeWidth="1.2" fill="none" opacity="0.60" />
-            <Path d="M288 90 Q293 93 298 90 L298 108 L288 108 Z" fill={glass} opacity="0.22" />
-            <Path d="M295 108 L292 58" stroke="#F4A261" strokeWidth="1.8" strokeLinecap="round" opacity="0.55" />
+            {/* Drink glass — thin line only, corner */}
+            <Path d="M286 72 L289 108 L299 108 L302 72 Z"
+              stroke={glC} strokeWidth="1.0" fill="none" opacity="0.65" />
+            <Path d="M289 92 Q294 95 299 92 L299 108 L289 108 Z"
+              fill={glC} opacity="0.30" />
+            <Path d="M296 108 L293 62"
+              stroke="#E6B8A2" strokeWidth="1.2" strokeLinecap="round" opacity="0.55" />
 
-            {/* Lemon slice — bottom-left, small + low opacity */}
-            <SvgCircle cx="12" cy="114" r="16" fill={lem} opacity="0.45" />
-            <SvgCircle cx="12" cy="114" r="12" fill="#FFE580" opacity="0.50" />
+            {/* Lemon — tiny, pastel, bottom-left */}
+            <SvgCircle cx="11" cy="113" r="13" fill={lemC} opacity="0.50" />
+            <SvgCircle cx="11" cy="113" r="10" fill="#F8EED4" opacity="0.55" />
             {[0, 60, 120, 180, 240, 300].map((a, i) => {
               const rad = (a * Math.PI) / 180;
-              return <Path key={i} d={`M 12 114 L ${12 + Math.cos(rad)*12} ${114 + Math.sin(rad)*12}`}
-                stroke="#F4A261" strokeWidth="0.9" opacity="0.40" />;
+              return <Path key={i} d={`M 11 113 L ${11 + Math.cos(rad)*10} ${113 + Math.sin(rad)*10}`}
+                stroke="#E6C890" strokeWidth="0.7" opacity="0.45" />;
             })}
-            <SvgCircle cx="12" cy="114" r="2.5" fill="#F4A261" opacity="0.45" />
+            <SvgCircle cx="11" cy="113" r="2" fill="#E6C890" opacity="0.50" />
           </>
         );
       })();
