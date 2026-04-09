@@ -548,6 +548,65 @@ export default function SettingsScreen() {
       marginLeft: "auto",
     },
     nearUnlockText: { fontSize: 10, fontWeight: "800" },
+
+    quickThemeCard: {
+      marginHorizontal: 16,
+      marginBottom: 16,
+      backgroundColor: colors.card,
+      borderRadius: 20,
+      padding: 16,
+      borderWidth: 1,
+      borderColor: colors.border,
+    },
+    quickThemeHeader: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "space-between",
+      marginBottom: 16,
+    },
+    quickThemeTitle: {
+      fontSize: 17,
+      fontWeight: "800",
+      color: colors.foreground,
+    },
+    quickThemeSubtitle: {
+      fontSize: 12,
+      color: colors.mutedForeground,
+      marginTop: 2,
+      fontWeight: "600",
+    },
+    quickThemeDots: {
+      flexDirection: "row",
+      gap: 5,
+    },
+    quickThemePreviewDot: {
+      width: 18,
+      height: 18,
+      borderRadius: 9,
+    },
+    quickThemeRow: {
+      flexDirection: "row",
+      gap: 10,
+      paddingBottom: 4,
+    },
+    quickThemeSwatch: {
+      alignItems: "center",
+      gap: 4,
+      borderRadius: 16,
+      padding: 4,
+      borderWidth: 2,
+      borderColor: "transparent",
+    },
+    quickThemeSwatchInner: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    quickThemeSwatchLabel: {
+      fontSize: 16,
+    },
   });
 
   const filteredThemes =
@@ -821,6 +880,52 @@ export default function SettingsScreen() {
               <Text style={styles.noUpcomingText}>🏆 All rewards claimed!</Text>
             </View>
           )}
+        </View>
+
+        {/* Quick Theme Switcher */}
+        <Text style={styles.sectionLabel}>Theme</Text>
+        <View style={styles.quickThemeCard}>
+          <View style={styles.quickThemeHeader}>
+            <View>
+              <Text style={styles.quickThemeTitle}>
+                {ALL_THEMES.find((t) => t.id === themeName)?.emoji}{" "}
+                {ALL_THEMES.find((t) => t.id === themeName)?.name ?? "Classic"}
+              </Text>
+              <Text style={styles.quickThemeSubtitle}>Active theme</Text>
+            </View>
+            <View style={styles.quickThemeDots}>
+              {ALL_THEMES.find((t) => t.id === themeName)?.preview.map((c, i) => (
+                <View key={i} style={[styles.quickThemePreviewDot, { backgroundColor: c }]} />
+              ))}
+            </View>
+          </View>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.quickThemeRow}
+          >
+            {ALL_THEMES.filter((t) => unlockedThemes.includes(t.id)).map((theme) => {
+              const isActive = themeName === theme.id;
+              return (
+                <TouchableOpacity
+                  key={theme.id}
+                  style={[styles.quickThemeSwatch, isActive && { borderColor: theme.preview[0], borderWidth: 2.5 }]}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    setTheme(theme.id);
+                  }}
+                  activeOpacity={0.8}
+                >
+                  <View style={[styles.quickThemeSwatchInner, { backgroundColor: theme.preview[0] }]}>
+                    {isActive && <Feather name="check" size={14} color="#fff" />}
+                  </View>
+                  <Text style={[styles.quickThemeSwatchLabel, { color: isActive ? colors.foreground : colors.mutedForeground }]}>
+                    {theme.emoji}
+                  </Text>
+                </TouchableOpacity>
+              );
+            })}
+          </ScrollView>
         </View>
 
         {/* Theme Store */}

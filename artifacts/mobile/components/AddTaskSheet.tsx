@@ -1,9 +1,10 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   Keyboard,
   Modal,
+  ScrollView,
   StyleSheet,
   Switch,
   Text,
@@ -16,6 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAppContext } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
+import { ICON_OPTIONS, getTaskIcon, type TaskIconInfo } from "@/utils/taskIcons";
 
 type Props = {
   visible: boolean;
@@ -28,15 +30,35 @@ export function AddTaskSheet({ visible, onClose }: Props) {
   const { addTask } = useAppContext();
   const [title, setTitle] = useState("");
   const [requiresPhoto, setRequiresPhoto] = useState(false);
+  const [selectedIcon, setSelectedIcon] = useState<TaskIconInfo>(ICON_OPTIONS[0]);
+  const [iconLockedByUser, setIconLockedByUser] = useState(false);
   const inputRef = useRef<TextInput>(null);
+
+  useEffect(() => {
+    if (!iconLockedByUser && title.trim()) {
+      const detected = getTaskIcon(title);
+      setSelectedIcon(detected);
+    }
+  }, [title, iconLockedByUser]);
+
+  useEffect(() => {
+    if (!visible) {
+      setTitle("");
+      setRequiresPhoto(false);
+      setSelectedIcon(ICON_OPTIONS[0]);
+      setIconLockedByUser(false);
+    }
+  }, [visible]);
 
   const handleAdd = () => {
     const trimmed = title.trim();
     if (!trimmed) return;
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    addTask(trimmed, requiresPhoto);
+    addTask(trimmed, requiresPhoto, selectedIcon.icon);
     setTitle("");
     setRequiresPhoto(false);
+    setSelectedIcon(ICON_OPTIONS[0]);
+    setIconLockedByUser(false);
     onClose();
   };
 
@@ -48,11 +70,11 @@ export function AddTaskSheet({ visible, onClose }: Props) {
     },
     sheet: {
       backgroundColor: colors.card,
-      borderTopLeftRadius: 28,
-      borderTopRightRadius: 28,
+      borderTopLeftRadius: 32,
+      borderTopRightRadius: 32,
       paddingTop: 12,
       paddingHorizontal: 20,
-      paddingBottom: insets.bottom + 20,
+      paddingBottom: insets.bottom + 24,
     },
     handle: {
       width: 40,
@@ -62,20 +84,86 @@ export function AddTaskSheet({ visible, onClose }: Props) {
       alignSelf: "center",
       marginBottom: 24,
     },
-    title: {
-      fontSize: 20,
-      fontWeight: "800",
-      color: colors.foreground,
+    titleRow: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 14,
       marginBottom: 20,
+    },
+    iconPreview: {
+      width: 52,
+      height: 52,
+      borderRadius: 16,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    sheetTitle: {
+      fontSize: 22,
+      fontWeight: "900",
+      color: colors.foreground,
+    },
+    sheetSub: {
+      fontSize: 13,
+      color: colors.mutedForeground,
+      marginTop: 2,
     },
     input: {
       borderWidth: 1.5,
       borderColor: colors.border,
-      borderRadius: colors.radius,
+      borderRadius: 16,
       padding: 14,
       fontSize: 16,
       color: colors.foreground,
       backgroundColor: colors.background,
+      marginBottom: 16,
+    },
+    iconSectionLabel: {
+      fontSize: 12,
+      fontWeight: "700",
+      color: colors.mutedForeground,
+      textTransform: "uppercase",
+      letterSpacing: 0.8,
+      marginBottom: 10,
+    },
+    iconScroll: {
+      marginBottom: 16,
+      marginHorizontal: -4,
+    },
+    iconScrollContent: {
+      paddingHorizontal: 4,
+      gap: 8,
+      flexDirection: "row",
+    },
+    iconOption: {
+      alignItems: "center",
+      gap: 5,
+      paddingVertical: 6,
+      paddingHorizontal: 4,
+      borderRadius: 14,
+    },
+    iconOptionBubble: {
+      width: 44,
+      height: 44,
+      borderRadius: 14,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 2,
+      borderColor: "transparent",
+    },
+    iconOptionBubbleSelected: {
+      borderWidth: 2,
+    },
+    iconOptionLabel: {
+      fontSize: 10,
+      fontWeight: "700",
+      color: colors.mutedForeground,
+    },
+    iconOptionLabelSelected: {
+      color: colors.foreground,
+    },
+    divider: {
+      height: 1,
+      backgroundColor: colors.border,
       marginBottom: 16,
     },
     row: {
@@ -104,7 +192,7 @@ export function AddTaskSheet({ visible, onClose }: Props) {
     },
     addBtn: {
       backgroundColor: colors.primary,
-      borderRadius: colors.radius,
+      borderRadius: 16,
       padding: 16,
       alignItems: "center",
     },
@@ -113,7 +201,7 @@ export function AddTaskSheet({ visible, onClose }: Props) {
     },
     addBtnText: {
       color: colors.primaryForeground,
-      fontWeight: "700",
+      fontWeight: "800",
       fontSize: 16,
     },
   });
@@ -125,11 +213,25 @@ export function AddTaskSheet({ visible, onClose }: Props) {
           <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
             <View style={styles.sheet}>
               <View style={styles.handle} />
-              <Text style={styles.title}>New Task</Text>
+
+              <View style={styles.titleRow}>
+                <View style={[styles.iconPreview, { backgroundColor: selectedIcon.bg }]}>
+                  <Feather
+                    name={selectedIcon.icon as any}
+                    size={22}
+                    color={selectedIcon.color}
+                  />
+                </View>
+                <View>
+                  <Text style={styles.sheetTitle}>New Task</Text>
+                  <Text style={styles.sheetSub}>What will you accomplish?</Text>
+                </View>
+              </View>
+
               <TextInput
                 ref={inputRef}
                 style={styles.input}
-                placeholder="What will you accomplish today?"
+                placeholder="e.g. Exercise for 20 minutes"
                 placeholderTextColor={colors.mutedForeground}
                 value={title}
                 onChangeText={setTitle}
@@ -137,6 +239,52 @@ export function AddTaskSheet({ visible, onClose }: Props) {
                 returnKeyType="done"
                 onSubmitEditing={handleAdd}
               />
+
+              <Text style={styles.iconSectionLabel}>Choose icon</Text>
+
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                style={styles.iconScroll}
+                contentContainerStyle={styles.iconScrollContent}
+              >
+                {ICON_OPTIONS.map((opt) => {
+                  const isSelected = opt.icon === selectedIcon.icon;
+                  return (
+                    <TouchableOpacity
+                      key={opt.icon}
+                      style={styles.iconOption}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        setSelectedIcon(opt);
+                        setIconLockedByUser(true);
+                      }}
+                      activeOpacity={0.7}
+                    >
+                      <View
+                        style={[
+                          styles.iconOptionBubble,
+                          { backgroundColor: opt.bg },
+                          isSelected && {
+                            borderColor: opt.color,
+                          },
+                        ]}
+                      >
+                        <Feather name={opt.icon as any} size={18} color={opt.color} />
+                      </View>
+                      <Text
+                        style={[
+                          styles.iconOptionLabel,
+                          isSelected && styles.iconOptionLabelSelected,
+                        ]}
+                      >
+                        {opt.label}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </ScrollView>
+
               <View style={styles.row}>
                 <View style={styles.rowLeft}>
                   <Feather name="camera" size={18} color={colors.primary} />
@@ -152,6 +300,7 @@ export function AddTaskSheet({ visible, onClose }: Props) {
                   thumbColor={requiresPhoto ? colors.primary : colors.mutedForeground}
                 />
               </View>
+
               <TouchableOpacity
                 style={[styles.addBtn, !title.trim() && styles.addBtnDisabled]}
                 onPress={handleAdd}

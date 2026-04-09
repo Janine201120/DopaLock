@@ -27,10 +27,14 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 **Features:**
 - Daily task checklist with optional photo proof (camera on native, image library on web)
 - Blocked apps grid view — each app has a progress ring that fills with task completion
+- Task icons auto-detected from keywords: bed→🌙moon, exercise→⚡activity, cook→☕coffee, clean→💨wind, study→📖book-open, etc. — 17 categories
+- Icon picker in AddTaskSheet: auto-suggests icon while typing, 15 manual options in a scrollable row
+- Visual task cards: colored rounded-square icon bubble (acts as checkbox) + title + photo thumbnail
 - Color-coded progress ring: red (0%) → orange (<50%) → amber (<100%) → green (100%)
 - Day streak system with automatic daily reset
 - Level system: Beginner → Consistent (7d) → Discipline Mode (21d) → Unstoppable (60d)
 - Reward system: milestones at 3/7/10/14/21/30 days unlock titles and themes
+- **Quick theme switcher** in Settings: one-tap color swatches for all unlocked themes; full Theme Store below for browsing/unlocking
 - **13 themes** across 5 categories: Standard, Lifestyle, Nature, Fun, Seasonal — all unlockable by streak
 - **Level system** with XP progress bar: Beginner → Consistent → Discipline Mode → Unstoppable
 - **Dynamic reward intervals**: short (2-5d), medium (7-14d), long (18-25d), rare (30d+) with randomized reward pool

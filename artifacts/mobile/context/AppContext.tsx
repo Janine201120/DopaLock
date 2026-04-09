@@ -9,6 +9,7 @@ import React, {
 
 import { type ThemeName } from "@/constants/colors";
 import { useTheme } from "@/context/ThemeContext";
+import { getTaskIcon } from "@/utils/taskIcons";
 
 export type Task = {
   id: string;
@@ -18,6 +19,7 @@ export type Task = {
   photoUri?: string;
   completedAt?: string;
   createdAt: string;
+  icon?: string;
 };
 
 export type BlockedApp = {
@@ -82,7 +84,7 @@ type AppContextType = {
   totalTasksEver: number;
   boosts: Boosts;
   weeklyCompetition: WeeklyCompetition;
-  addTask: (title: string, requiresPhoto: boolean) => void;
+  addTask: (title: string, requiresPhoto: boolean, icon?: string) => void;
   removeTask: (id: string) => void;
   completeTask: (id: string, photoUri?: string) => void;
   uncompleteTask: (id: string) => void;
@@ -126,6 +128,7 @@ const DEFAULT_TASKS: Task[] = [
     requiresPhoto: false,
     completed: false,
     createdAt: new Date().toISOString(),
+    icon: "moon",
   },
   {
     id: "default-2",
@@ -133,6 +136,7 @@ const DEFAULT_TASKS: Task[] = [
     requiresPhoto: true,
     completed: false,
     createdAt: new Date().toISOString(),
+    icon: "activity",
   },
   {
     id: "default-3",
@@ -140,6 +144,7 @@ const DEFAULT_TASKS: Task[] = [
     requiresPhoto: true,
     completed: false,
     createdAt: new Date().toISOString(),
+    icon: "coffee",
   },
 ];
 
@@ -484,13 +489,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const addTask = useCallback(
-    (title: string, requiresPhoto: boolean) => {
+    (title: string, requiresPhoto: boolean, icon?: string) => {
+      const autoIcon = icon ?? getTaskIcon(title).icon;
       const newTask: Task = {
         id: generateId(),
         title,
         requiresPhoto,
         completed: false,
         createdAt: new Date().toISOString(),
+        icon: autoIcon,
       };
       saveTasks([...tasks, newTask]);
     },
