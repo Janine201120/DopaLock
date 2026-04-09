@@ -25,8 +25,8 @@ function NativeTabLayout() {
         <Label>Progress</Label>
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="settings">
-        <Icon sf={{ default: "gearshape", selected: "gearshape.fill" }} />
-        <Label>Settings</Label>
+        <Icon sf={{ default: "gift", selected: "gift.fill" }} />
+        <Label>Rewards</Label>
       </NativeTabs.Trigger>
     </NativeTabs>
   );
@@ -106,12 +106,12 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="settings"
         options={{
-          title: "Settings",
+          title: "Rewards",
           tabBarIcon: ({ color }) =>
             isIOS ? (
-              <SymbolView name="gearshape" tintColor={color} size={24} />
+              <SymbolView name="gift" tintColor={color} size={24} />
             ) : (
-              <Feather name="settings" size={22} color={color} />
+              <Feather name="gift" size={22} color={color} />
             ),
         }}
       />

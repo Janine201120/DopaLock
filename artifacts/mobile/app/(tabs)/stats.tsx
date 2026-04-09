@@ -196,51 +196,76 @@ export default function StatsScreen() {
     streakHero: {
       marginHorizontal: 16,
       marginBottom: 16,
-      borderRadius: 24,
-      padding: 24,
+      borderRadius: colors.radius + 4,
+      padding: 20,
       backgroundColor: colors.card,
-      alignItems: "center",
       borderWidth: 1,
       borderColor: colors.border,
       shadowColor: "#000",
       shadowOffset: { width: 0, height: 3 },
-      shadowOpacity: 0.08,
+      shadowOpacity: 0.07,
       shadowRadius: 12,
       elevation: 4,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 20,
+      overflow: "hidden",
     },
-    streakNum: { fontSize: 64, fontWeight: "900", color: colors.foreground, lineHeight: 70 },
-    streakLabel: { fontSize: 16, color: colors.mutedForeground, fontWeight: "600" },
+    streakLeft: {
+      alignItems: "center",
+      justifyContent: "center",
+      gap: 2,
+    },
+    streakEmoji: { fontSize: 36 },
+    streakNum: { fontSize: 64, fontWeight: "900", color: colors.foreground, lineHeight: 68 },
+    streakLabel: { fontSize: 13, color: colors.mutedForeground, fontWeight: "600" },
+    streakRight: { flex: 1 },
+    streakTitle: { fontSize: 20, fontWeight: "800", color: colors.foreground },
+    streakSub: { fontSize: 13, color: colors.mutedForeground, marginTop: 2, marginBottom: 12 },
     levelBadge: {
       flexDirection: "row",
       alignItems: "center",
       gap: 6,
-      paddingHorizontal: 14,
-      paddingVertical: 6,
-      borderRadius: 20,
-      marginTop: 14,
+      paddingHorizontal: 12,
+      paddingVertical: 5,
+      borderRadius: 16,
+      marginBottom: 8,
+      alignSelf: "flex-start",
       borderWidth: 1,
     },
-    levelText: { fontSize: 14, fontWeight: "800" },
+    levelText: { fontSize: 13, fontWeight: "800" },
+    xpBarBg: {
+      height: 6,
+      backgroundColor: colors.border,
+      borderRadius: 3,
+      overflow: "hidden",
+    },
+    xpBarFill: {
+      height: 6,
+      borderRadius: 3,
+      backgroundColor: colors.primary,
+    },
+    xpLabel: { fontSize: 11, color: colors.mutedForeground, marginTop: 4, fontWeight: "600" },
     nextLevelText: {
       fontSize: 12,
       color: colors.mutedForeground,
-      marginTop: 8,
-      textAlign: "center",
+      marginTop: 4,
     },
     rewardHint: {
       flexDirection: "row",
       alignItems: "center",
       gap: 6,
-      marginTop: 12,
+      marginTop: 8,
       backgroundColor: colors.warning + "15",
-      paddingHorizontal: 14,
-      paddingVertical: 7,
-      borderRadius: 20,
+      paddingHorizontal: 12,
+      paddingVertical: 6,
+      borderRadius: 16,
+      alignSelf: "flex-start",
     },
     rewardHintText: {
-      fontSize: 13,
+      fontSize: 12,
       color: colors.warning,
-      fontWeight: "600",
+      fontWeight: "700",
     },
     statsGrid: {
       flexDirection: "row",
@@ -380,37 +405,62 @@ export default function StatsScreen() {
         </View>
 
         {streak === 0 ? (
-          <View style={[styles.streakHero, { paddingVertical: 36 }]}>
-            <Feather name="zap" size={48} color={colors.border} />
-            <Text style={[styles.streakLabel, { marginTop: 14, fontSize: 17, fontWeight: "700" }]}>
+          <View style={[styles.streakHero, { flexDirection: "column", alignItems: "center", paddingVertical: 32 }]}>
+            <Text style={{ fontSize: 48 }}>🔥</Text>
+            <Text style={[styles.streakTitle, { marginTop: 10, textAlign: "center" }]}>
               Start your first streak today
             </Text>
             <Text style={{ fontSize: 13, color: colors.mutedForeground, textAlign: "center", marginTop: 6, lineHeight: 20 }}>
-              Complete all your tasks to build your streak and unlock rewards
+              Complete all tasks to build your streak and unlock rewards
             </Text>
           </View>
         ) : (
           <View style={styles.streakHero}>
-            <Feather name="zap" size={32} color={colors.warning} />
-            <Text style={styles.streakNum}>{streak}</Text>
-            <Text style={styles.streakLabel}>Day Streak</Text>
-            <View style={[styles.levelBadge, { borderColor: level.color + "40", backgroundColor: level.color + "15" }]}>
-              <Feather name={level.icon as keyof typeof Feather.glyphMap} size={14} color={level.color} />
-              <Text style={[styles.levelText, { color: level.color }]}>{level.name}</Text>
+            {/* LEFT: fire emoji + big number */}
+            <View style={styles.streakLeft}>
+              <Text style={styles.streakEmoji}>🔥</Text>
+              <Text style={styles.streakNum}>{streak}</Text>
+              <Text style={styles.streakLabel}>Day{"\n"}Streak</Text>
             </View>
-            {nextLevel && (
-              <Text style={styles.nextLevelText}>
-                {nextLevel.minStreak - streak} days until "{nextLevel.name}"
+
+            {/* RIGHT: title + level + XP bar */}
+            <View style={styles.streakRight}>
+              <Text style={styles.streakTitle}>
+                {streak >= 21 ? "Unstoppable! 💪" : streak >= 7 ? "On fire! ⚡" : "You're doing great! 🎯"}
               </Text>
-            )}
-            {daysToNextReward !== null && daysToNextReward > 0 && (
-              <View style={styles.rewardHint}>
-                <Feather name="gift" size={14} color={colors.warning} />
-                <Text style={styles.rewardHintText}>
-                  {daysToNextReward} day{daysToNextReward !== 1 ? "s" : ""} until next reward
+              <Text style={styles.streakSub}>
+                {streak >= 21 ? "Discipline Mode activated" : streak >= 7 ? "Keep the momentum going" : "Keep your streak alive 🔥"}
+              </Text>
+
+              <View style={[styles.levelBadge, { borderColor: level.color + "40", backgroundColor: level.color + "12" }]}>
+                <Feather name={level.icon as keyof typeof Feather.glyphMap} size={12} color={level.color} />
+                <Text style={[styles.levelText, { color: level.color }]}>
+                  {level.name}
                 </Text>
               </View>
-            )}
+
+              {nextLevel && (() => {
+                const progress = (streak - level.minStreak) / (nextLevel.minStreak - level.minStreak);
+                const xpCurrent = Math.round(progress * 500);
+                return (
+                  <>
+                    <View style={styles.xpBarBg}>
+                      <View style={[styles.xpBarFill, { width: `${Math.round(progress * 100)}%` }]} />
+                    </View>
+                    <Text style={styles.xpLabel}>{xpCurrent} / 500 XP</Text>
+                  </>
+                );
+              })()}
+
+              {daysToNextReward !== null && daysToNextReward > 0 && (
+                <View style={styles.rewardHint}>
+                  <Feather name="gift" size={12} color={colors.warning} />
+                  <Text style={styles.rewardHintText}>
+                    Reward in {daysToNextReward}d
+                  </Text>
+                </View>
+              )}
+            </View>
           </View>
         )}
 

@@ -13,6 +13,7 @@ import {
 import Svg, { Circle } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ThemeBackground } from "@/components/ThemeBackground";
 import { type BlockedApp, useAppContext } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -31,13 +32,6 @@ const APP_PRESETS = [
   { name: "Netflix", icon: "film", color: "#E50914" },
 ];
 
-function getProgressColor(progress: number, primaryColor: string): string {
-  if (progress === 0) return "#ef4444";
-  if (progress < 0.5) return "#f97316";
-  if (progress < 1) return "#f59e0b";
-  return primaryColor;
-}
-
 function AppCell({
   app,
   progress,
@@ -51,83 +45,104 @@ function AppCell({
 }) {
   const colors = useColors();
   const { removeBlockedApp } = useAppContext();
-  const ringSize = 96;
+  const ringSize = 88;
   const strokeWidth = 6;
   const radius = (ringSize - strokeWidth) / 2;
   const circumference = 2 * Math.PI * radius;
   const offset = circumference * (1 - progress);
-  const ringColor = getProgressColor(progress, colors.primary);
+
+  // Ring color: use primary when unlocked, otherwise warm amber progress
+  const ringColor = isUnlocked
+    ? colors.success
+    : progress === 0
+    ? colors.border
+    : colors.primary;
+
+  const pct = Math.round(progress * 100);
 
   const styles = StyleSheet.create({
     cell: {
       width: "47%",
       margin: "1.5%",
       alignItems: "center",
-      paddingVertical: 20,
-      paddingHorizontal: 12,
+      paddingTop: 16,
+      paddingBottom: 14,
+      paddingHorizontal: 8,
       backgroundColor: colors.card,
       borderRadius: colors.radius + 4,
       borderWidth: 1.5,
-      borderColor: isUnlocked ? colors.success + "45" : colors.border,
+      borderColor: isUnlocked ? colors.success + "40" : colors.border,
       shadowColor: isUnlocked ? colors.success : "#000",
       shadowOffset: { width: 0, height: 3 },
-      shadowOpacity: isUnlocked ? 0.12 : 0.07,
-      shadowRadius: isUnlocked ? 10 : 8,
-      elevation: isUnlocked ? 4 : 2,
+      shadowOpacity: isUnlocked ? 0.14 : 0.07,
+      shadowRadius: isUnlocked ? 12 : 8,
+      elevation: isUnlocked ? 5 : 2,
+      position: "relative",
+    },
+    pctBadge: {
+      position: "absolute",
+      top: 10,
+      left: 10,
+      backgroundColor: isUnlocked ? colors.success + "20" : colors.primary + "18",
+      paddingHorizontal: 8,
+      paddingVertical: 3,
+      borderRadius: 12,
+    },
+    pctText: {
+      fontSize: 12,
+      fontWeight: "800",
+      color: isUnlocked ? colors.success : colors.primary,
     },
     ringContainer: {
       width: ringSize,
       height: ringSize,
       alignItems: "center",
       justifyContent: "center",
-      marginBottom: 12,
+      marginBottom: 10,
     },
     iconBox: {
       position: "absolute",
-      width: ringSize - 22,
-      height: ringSize - 22,
-      borderRadius: (ringSize - 22) / 2,
-      backgroundColor: isUnlocked ? app.color + "20" : colors.muted,
+      width: ringSize - 20,
+      height: ringSize - 20,
+      borderRadius: (ringSize - 20) / 2,
+      backgroundColor: app.color + "18",
       alignItems: "center",
       justifyContent: "center",
     },
     appName: {
       fontSize: 13,
       fontWeight: "800",
-      color: isUnlocked ? colors.foreground : colors.mutedForeground,
+      color: colors.foreground,
       textAlign: "center",
       marginBottom: 4,
     },
-    statusRow: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: 4,
-    },
-    statusBadge: {
-      paddingHorizontal: 10,
-      paddingVertical: 3,
-      borderRadius: 20,
-      backgroundColor: isUnlocked ? colors.success + "20" : colors.destructive + "12",
-    },
-    statusText: {
-      fontSize: 11,
-      fontWeight: "700",
-      color: isUnlocked ? colors.success : colors.destructive,
-    },
-    tasksLeft: {
+    tasksLeftText: {
       fontSize: 11,
       color: colors.mutedForeground,
       fontWeight: "600",
-      marginTop: 3,
       textAlign: "center",
+    },
+    unlockedBadge: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 4,
+      backgroundColor: colors.success + "18",
+      paddingHorizontal: 10,
+      paddingVertical: 3,
+      borderRadius: 12,
+    },
+    unlockedText: {
+      fontSize: 11,
+      fontWeight: "700",
+      color: colors.success,
     },
     removeBtn: {
       position: "absolute",
       top: 8,
       right: 8,
-      width: 24,
-      height: 24,
-      borderRadius: 12,
+      width: 22,
+      height: 22,
+      borderRadius: 11,
       backgroundColor: colors.muted,
       alignItems: "center",
       justifyContent: "center",
@@ -136,6 +151,12 @@ function AppCell({
 
   return (
     <View style={styles.cell}>
+      {/* Percentage badge */}
+      <View style={styles.pctBadge}>
+        <Text style={styles.pctText}>{pct}%</Text>
+      </View>
+
+      {/* Remove button */}
       <TouchableOpacity
         style={styles.removeBtn}
         onPress={() => {
@@ -144,9 +165,10 @@ function AppCell({
         }}
         hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
       >
-        <Feather name="x" size={12} color={colors.mutedForeground} />
+        <Feather name="x" size={11} color={colors.mutedForeground} />
       </TouchableOpacity>
 
+      {/* App icon + ring */}
       <View style={styles.ringContainer}>
         <Svg width={ringSize} height={ringSize} style={{ position: "absolute" }}>
           <Circle
@@ -174,29 +196,24 @@ function AppCell({
           )}
         </Svg>
         <View style={styles.iconBox}>
-          {isUnlocked ? (
-            <Feather
-              name={app.icon as keyof typeof Feather.glyphMap}
-              size={30}
-              color={app.color}
-            />
-          ) : (
-            <Feather name="lock" size={26} color={colors.mutedForeground} />
-          )}
+          <Feather
+            name={app.icon as keyof typeof Feather.glyphMap}
+            size={28}
+            color={isUnlocked ? app.color : colors.mutedForeground}
+          />
         </View>
       </View>
 
       <Text style={styles.appName}>{app.name}</Text>
 
-      <View style={styles.statusRow}>
-        <View style={styles.statusBadge}>
-          <Text style={styles.statusText}>{isUnlocked ? "Unlocked" : "Locked"}</Text>
+      {isUnlocked ? (
+        <View style={styles.unlockedBadge}>
+          <Feather name="unlock" size={10} color={colors.success} />
+          <Text style={styles.unlockedText}>Unlocked</Text>
         </View>
-      </View>
-
-      {!isUnlocked && tasksLeft > 0 && (
-        <Text style={styles.tasksLeft}>
-          {tasksLeft} task{tasksLeft !== 1 ? "s" : ""} left
+      ) : (
+        <Text style={styles.tasksLeftText}>
+          {tasksLeft > 0 ? `${tasksLeft} task${tasksLeft !== 1 ? "s" : ""} left` : "Add tasks"}
         </Text>
       )}
     </View>
@@ -226,13 +243,28 @@ export default function BlockedAppsScreen() {
     header: {
       paddingTop: insets.top + webTopPad + 12,
       paddingHorizontal: 20,
-      paddingBottom: 16,
+      paddingBottom: 4,
+      flexDirection: "row",
+      alignItems: "flex-start",
+      justifyContent: "space-between",
     },
+    headerLeft: { flex: 1 },
     title: { fontSize: 28, fontWeight: "900", color: colors.foreground },
-    subtitle: { fontSize: 13, color: colors.mutedForeground, marginTop: 4 },
+    subtitle: { fontSize: 13, color: colors.mutedForeground, marginTop: 3 },
+    bellBtn: {
+      width: 40,
+      height: 40,
+      borderRadius: 20,
+      backgroundColor: colors.card,
+      alignItems: "center",
+      justifyContent: "center",
+      borderWidth: 1,
+      borderColor: colors.border,
+      marginTop: 4,
+    },
     statusCard: {
       marginHorizontal: 16,
-      marginBottom: 20,
+      marginVertical: 16,
       borderRadius: colors.radius + 4,
       padding: 18,
       backgroundColor: allTasksCompleted ? colors.success + "12" : colors.card,
@@ -241,17 +273,18 @@ export default function BlockedAppsScreen() {
       flexDirection: "row",
       alignItems: "center",
       gap: 16,
-      shadowColor: allTasksCompleted ? colors.success : "#000",
+      shadowColor: "#000",
       shadowOffset: { width: 0, height: 3 },
-      shadowOpacity: allTasksCompleted ? 0.12 : 0.05,
+      shadowOpacity: 0.06,
       shadowRadius: 10,
       elevation: 3,
+      overflow: "hidden",
     },
     statusIconCircle: {
       width: 52,
       height: 52,
       borderRadius: 26,
-      backgroundColor: allTasksCompleted ? colors.success + "22" : colors.destructive + "15",
+      backgroundColor: allTasksCompleted ? colors.success + "22" : colors.primary + "15",
       alignItems: "center",
       justifyContent: "center",
     },
@@ -266,17 +299,24 @@ export default function BlockedAppsScreen() {
       marginTop: 3,
     },
     progressBarBg: {
-      height: 6,
+      height: 5,
       backgroundColor: colors.border,
       borderRadius: 3,
       marginTop: 10,
       overflow: "hidden",
     },
     progressBarFill: {
-      height: 6,
+      height: 5,
       borderRadius: 3,
       width: `${progress * 100}%`,
       backgroundColor: allTasksCompleted ? colors.success : colors.primary,
+    },
+    statusAccent: {
+      position: "absolute",
+      right: -8,
+      top: -8,
+      fontSize: 60,
+      opacity: 0.07,
     },
     sectionLabel: {
       paddingHorizontal: 20,
@@ -291,12 +331,12 @@ export default function BlockedAppsScreen() {
       flexDirection: "row",
       flexWrap: "wrap",
       paddingHorizontal: 10,
-      paddingBottom: 16,
+      paddingBottom: 8,
     },
     addBtn: {
       marginHorizontal: 16,
       marginTop: 4,
-      marginBottom: 8,
+      marginBottom: 16,
       backgroundColor: colors.card,
       borderRadius: colors.radius,
       padding: 15,
@@ -310,6 +350,25 @@ export default function BlockedAppsScreen() {
     },
     addBtnText: {
       fontSize: 15,
+      fontWeight: "700",
+      color: colors.primary,
+    },
+    /* Bottom "Finish all tasks" banner */
+    finishBanner: {
+      marginHorizontal: 16,
+      marginBottom: 16,
+      backgroundColor: colors.primary + "14",
+      borderRadius: colors.radius,
+      padding: 16,
+      flexDirection: "row",
+      alignItems: "center",
+      gap: 12,
+      borderWidth: 1,
+      borderColor: colors.primary + "30",
+    },
+    finishText: {
+      flex: 1,
+      fontSize: 14,
       fontWeight: "700",
       color: colors.primary,
     },
@@ -367,21 +426,28 @@ export default function BlockedAppsScreen() {
 
   return (
     <View style={styles.container}>
+      <ThemeBackground />
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ paddingBottom: insets.bottom + webBottomPad + 80 }}
       >
         <View style={styles.header}>
-          <Text style={styles.title}>Blocked Apps</Text>
-          <Text style={styles.subtitle}>Earn your time. Unlock your apps.</Text>
+          <View style={styles.headerLeft}>
+            <Text style={styles.title}>Blocked Apps</Text>
+            <Text style={styles.subtitle}>Earn your time. Unlock your apps.</Text>
+          </View>
+          <TouchableOpacity style={styles.bellBtn}>
+            <Feather name="bell" size={18} color={colors.mutedForeground} />
+          </TouchableOpacity>
         </View>
 
         <View style={styles.statusCard}>
+          <Text style={styles.statusAccent}>🔒</Text>
           <View style={styles.statusIconCircle}>
             <Feather
               name={allTasksCompleted ? "unlock" : "lock"}
               size={24}
-              color={allTasksCompleted ? colors.success : colors.mutedForeground}
+              color={allTasksCompleted ? colors.success : colors.primary}
             />
           </View>
           <View style={{ flex: 1 }}>
@@ -391,9 +457,7 @@ export default function BlockedAppsScreen() {
             <Text style={styles.statusSub}>
               {allTasksCompleted
                 ? "You completed all tasks today"
-                : tasksLeft > 0
-                ? `Complete your tasks to unlock`
-                : "Add tasks to unlock your apps"}
+                : "Complete your tasks to unlock"}
             </Text>
             <View style={styles.progressBarBg}>
               <View style={styles.progressBarFill} />
@@ -419,6 +483,17 @@ export default function BlockedAppsScreen() {
           ))}
         </View>
 
+        {/* "Finish all tasks" bottom banner */}
+        {blockedApps.length > 0 && !allTasksCompleted && (
+          <View style={styles.finishBanner}>
+            <Text style={{ fontSize: 22 }}>✨</Text>
+            <Text style={styles.finishText}>
+              Finish all tasks to unlock everything
+            </Text>
+            <Feather name="chevron-right" size={18} color={colors.primary} />
+          </View>
+        )}
+
         <TouchableOpacity
           style={styles.addBtn}
           onPress={() => {
@@ -431,8 +506,8 @@ export default function BlockedAppsScreen() {
         </TouchableOpacity>
 
         {blockedApps.length === 0 && (
-          <View style={{ alignItems: "center", paddingTop: 24, paddingHorizontal: 40 }}>
-            <Text style={{ fontSize: 40 }}>🛡️</Text>
+          <View style={{ alignItems: "center", paddingTop: 20, paddingHorizontal: 40 }}>
+            <Text style={{ fontSize: 48 }}>🛡️</Text>
             <Text style={{ color: colors.mutedForeground, textAlign: "center", marginTop: 10, fontSize: 14, lineHeight: 20 }}>
               No blocked apps yet.{"\n"}Add apps you want to restrict.
             </Text>
