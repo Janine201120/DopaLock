@@ -1,0 +1,164 @@
+📱 FINAL SYSTEM SPEC (STRICT – FOR REPLIT)
+
+⸻
+
+🔒 1. FIXED DAILY TASK (VERY IMPORTANT)
+
+🚨 Core Rule:
+
+The LAST task every day MUST always be:
+
+👉 “Plan tasks for tomorrow”
+
+⸻
+
+Behavior:
+	•	This task is:
+	•	ALWAYS present
+	•	ALWAYS the last task in the list
+	•	NOT removable
+	•	NOT replaceable
+
+⸻
+
+📸 Exception:
+
+👉 This is the ONLY task that does NOT require a photo
+
+⸻
+
+✅ Completion Condition:
+	•	User must create at least 3 tasks for the next day
+
+⸻
+
+❌ If not completed:
+	•	ALL apps remain locked
+	•	No unlock possible
+
+⸻
+
+➕ 2. “PLAN TASKS FOR TOMORROW” BUTTON
+
+Requirement:
+
+There must be a dedicated button:
+
+👉 “Plan tasks for tomorrow”
+
+⸻
+
+Behavior:
+	•	Opens a separate screen or modal
+	•	User creates tasks for next day
+
+⸻
+
+Rules:
+	•	Minimum: 3 tasks required
+	•	Tasks are saved for next day
+	•	Cannot bypass
+
+⸻
+
+⸻
+
+📱 3. BLOCKED APPS – ICON SYSTEM
+
+🎨 Icons must be:
+	•	doodle-style
+	•	minimal
+	•	but clearly recognizable
+
+⸻
+
+Examples:
+	•	Instagram → simplified camera
+	•	TikTok → simplified music note
+	•	YouTube → play button
+
+⸻
+
+🚨 IMPORTANT:
+
+👉 ALL icons must still look like the real apps
+👉 No random or generic icons
+
+⸻
+
+⸻
+
+🔗 4. REAL APP CONNECTION (CRITICAL)
+
+Requirement:
+
+The app MUST:
+	•	detect installed apps on the device
+	•	allow user to select apps
+	•	connect them to the blocking system
+
+⸻
+
+Behavior:
+
+Add apps:
+	•	select from real installed apps
+
+Remove apps:
+	•	tap again → remove
+
+⸻
+
+🚨 NOT ALLOWED:
+	•	❌ fake apps
+	•	❌ static UI
+
+⸻
+
+⸻
+
+🔒 5. APP BLOCKING LOGIC
+
+Apps must:
+	•	lock every day at 06:00 AM
+	•	stay locked until:
+	•	tasks completed
+	•	planning task completed
+
+⸻
+
+⸻
+
+🎨 6. THEMES (FINAL RULE)
+
+🚨 VERY IMPORTANT:
+
+👉 ALL themes must be available from the beginning
+
+⸻
+
+Rules:
+	•	No locked themes
+	•	No unlock required
+	•	User can switch anytime
+
+⸻
+
+⸻
+
+🎯 FINAL SYSTEM RULES
+	•	Tasks cannot be deleted
+	•	Last task is always planning task
+	•	Planning requires at least 3 tasks
+	•	No photo required for planning task
+	•	App icons = doodle style but recognizable
+	•	Real apps must be connected and blocked
+	•	All themes available from start
+
+⸻
+
+🧠 FINAL GOAL
+	•	force planning habit
+	•	prevent cheating
+	•	create real discipline
+	•	keep UI aesthetic and consistent

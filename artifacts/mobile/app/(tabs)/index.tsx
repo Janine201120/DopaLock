@@ -15,6 +15,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AddTaskSheet } from "@/components/AddTaskSheet";
 import { EveningGate } from "@/components/EveningGate";
 import { MotivationToast } from "@/components/MotivationToast";
+import { PlanningTaskCard } from "@/components/PlanningTaskCard";
+import { PlanTomorrowSheet } from "@/components/PlanTomorrowSheet";
 import { ProgressRing } from "@/components/ProgressRing";
 import { RewardPopup } from "@/components/RewardPopup";
 import { TaskCard } from "@/components/TaskCard";
@@ -31,8 +33,10 @@ export default function TasksScreen() {
   const {
     tasks, streak, allTasksCompleted, newReward, claimReward,
     userName, userAvatar, dailyPoints, appLockedDueToNoPlan,
+    tomorrowTasks, planningTaskCompleted,
   } = useAppContext();
   const [showAddTask, setShowAddTask] = useState(false);
+  const [showPlanTomorrow, setShowPlanTomorrow] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const completedCount = tasks.filter((t) => t.completed).length;
@@ -359,6 +363,12 @@ export default function TasksScreen() {
             </Text>
           </View>
         }
+        ListFooterComponent={
+          <PlanningTaskCard
+            plannedCount={tomorrowTasks.length}
+            onPress={() => setShowPlanTomorrow(true)}
+          />
+        }
       />
 
       <TouchableOpacity
@@ -372,6 +382,7 @@ export default function TasksScreen() {
       </TouchableOpacity>
 
       <AddTaskSheet visible={showAddTask} onClose={() => setShowAddTask(false)} />
+      <PlanTomorrowSheet visible={showPlanTomorrow} onClose={() => setShowPlanTomorrow(false)} />
 
       {appLockedDueToNoPlan && (
         <EveningGate

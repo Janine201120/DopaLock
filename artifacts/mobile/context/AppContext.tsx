@@ -115,6 +115,10 @@ type AppContextType = {
   totalPoints: number;
   appLockedDueToNoPlan: boolean;
   eveningPlanDate: string | null;
+  tomorrowTasks: Task[];
+  planningTaskCompleted: boolean;
+  addTomorrowTask: (title: string) => void;
+  removeTomorrowTask: (id: string) => void;
   addTask: (title: string) => void;
   removeTask: (id: string) => void;
   completeTask: (id: string, photoUri?: string) => void;
@@ -154,6 +158,7 @@ const STORAGE_KEYS = {
   TOTAL_POINTS: "@focuslock:total_points",
   EVENING_PLAN_DATE: "@focuslock:evening_plan_date",
   APP_LOCKED: "@focuslock:app_locked",
+  TOMORROW_TASKS: "@focuslock:tomorrow_tasks",
 };
 
 function generateInviteCode(): string {
@@ -419,6 +424,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [totalPoints, setTotalPoints] = useState(0);
   const [eveningPlanDate, setEveningPlanDate] = useState<string | null>(null);
   const [appLockedDueToNoPlan, setAppLockedDueToNoPlan] = useState(false);
+  const [tomorrowTasks, setTomorrowTasks] = useState<Task[]>([]);
 
   useEffect(() => {
     loadData();
@@ -458,6 +464,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         storedFriends, storedRewards, storedTotal, storedBoosts, storedWeekly, storedTitle,
         storedUserName, storedUserAvatar, storedUserPhoto, storedInviteCode,
         storedDailyPoints, storedTotalPoints, storedEveningPlanDate, storedAppLocked,
+        storedTomorrowTasks,
       ] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.TASKS),
         AsyncStorage.getItem(STORAGE_KEYS.BLOCKED_APPS),
@@ -478,6 +485,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         AsyncStorage.getItem(STORAGE_KEYS.TOTAL_POINTS),
         AsyncStorage.getItem(STORAGE_KEYS.EVENING_PLAN_DATE),
         AsyncStorage.getItem(STORAGE_KEYS.APP_LOCKED),
+        AsyncStorage.getItem(STORAGE_KEYS.TOMORROW_TASKS),
       ]);
 
       const today = getTodayString();
@@ -548,19 +556,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         };
         finalHistory = [dayEntry, ...parsedHistory].slice(0, 60);
         finalStreak = allDone ? parsedStreak + 1 : 0;
-        finalTasks = parsedTasks.map((t) => ({
-          ...t,
-          completed: false,
-          photoUri: undefined,
-          completedAt: undefined,
-        }));
+        // Promote tomorrow's tasks as today's tasks if ≥3 were planned
+        const parsedTomorrowTasksRaw: Task[] = storedTomorrowTasks ? JSON.parse(storedTomorrowTasks) : [];
+        if (parsedTomorrowTasksRaw.length >= 3) {
+          finalTasks = parsedTomorrowTasksRaw.map((t) => ({
+            ...t,
+            category: t.category ?? classifyTask(t.title),
+            icon: CATEGORY_ICON[t.category ?? classifyTask(t.title)],
+            points: CATEGORY_POINTS[t.category ?? classifyTask(t.title)],
+            completed: false,
+            photoUri: undefined,
+            completedAt: undefined,
+            requiresPhoto: true,
+          }));
+        } else {
+          finalTasks = parsedTasks.map((t) => ({
+            ...t,
+            completed: false,
+            photoUri: undefined,
+            completedAt: undefined,
+          }));
+        }
         finalDailyPoints = 0;
 
-        // Check if evening planning was done for today
-        const wasPlanned = parsedEveningPlanDate === today;
-        // First-time users get a grace period (no lock if they've never used the app)
+        // Check if planning was done for today (tomorrowTasks >= 3)
+        const wasPlanned = parsedTomorrowTasksRaw.length >= 3;
+        // First-time users get a grace period
         const isFirstDay = !lastReset;
         finalAppLocked = !wasPlanned && !isFirstDay && parsedTasks.length > 0;
+
+        // Clear tomorrow's tasks after promotion
+        await AsyncStorage.setItem(STORAGE_KEYS.TOMORROW_TASKS, JSON.stringify([]));
 
         // Check weekly competition
         const weekStart = new Date(parsedWeekly.weekStartDate);
@@ -622,6 +648,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         await AsyncStorage.setItem(STORAGE_KEYS.INVITE_CODE, parsedInviteCode);
       }
 
+      // Load tomorrow's tasks (cleared if daily reset just happened)
+      const finalTomorrowTasks: Task[] = (storedTomorrowTasks && lastReset === today)
+        ? JSON.parse(storedTomorrowTasks)
+        : [];
+      setTomorrowTasks(finalTomorrowTasks);
+
       setTasks(finalTasks);
       setBlockedApps(parsedApps);
       setStreak(finalStreak);
@@ -682,6 +714,36 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const removeTask = useCallback(
     (id: string) => saveTasks(tasks.filter((t) => t.id !== id)),
     [tasks, saveTasks],
+  );
+
+  const addTomorrowTask = useCallback(
+    (title: string) => {
+      const category = classifyTask(title);
+      const newTask: Task = {
+        id: generateId(),
+        title,
+        category,
+        points: CATEGORY_POINTS[category],
+        requiresPhoto: true,
+        completed: false,
+        createdAt: new Date().toISOString(),
+        icon: CATEGORY_ICON[category],
+        colorIndex: tomorrowTasks.length % 8,
+      };
+      const updated = [...tomorrowTasks, newTask];
+      setTomorrowTasks(updated);
+      AsyncStorage.setItem(STORAGE_KEYS.TOMORROW_TASKS, JSON.stringify(updated));
+    },
+    [tomorrowTasks],
+  );
+
+  const removeTomorrowTask = useCallback(
+    (id: string) => {
+      const updated = tomorrowTasks.filter((t) => t.id !== id);
+      setTomorrowTasks(updated);
+      AsyncStorage.setItem(STORAGE_KEYS.TOMORROW_TASKS, JSON.stringify(updated));
+    },
+    [tomorrowTasks],
   );
 
   const completeTask = useCallback(
@@ -871,7 +933,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ]);
   }, [boosts, weeklyCompetition]);
 
-  const allTasksCompleted = tasks.length > 0 && tasks.every((t) => t.completed);
+  const planningTaskCompleted = tomorrowTasks.length >= 3;
+  const allTasksCompleted = tasks.length > 0 && tasks.every((t) => t.completed) && planningTaskCompleted;
 
   if (!isLoaded) return null;
 
@@ -898,6 +961,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         totalPoints,
         appLockedDueToNoPlan,
         eveningPlanDate,
+        tomorrowTasks,
+        planningTaskCompleted,
+        addTomorrowTask,
+        removeTomorrowTask,
         addTask,
         removeTask,
         completeTask,
