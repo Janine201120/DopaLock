@@ -3,12 +3,9 @@ export type ThemeName =
   | "floral"
   | "forest"
   | "minimal"
-  | "ocean"
-  | "sunset"
   | "cleangirl"
   | "soft"
   | "fruit"
-  | "candy"
   | "christmas"
   | "summer"
   | "autumn";
@@ -75,7 +72,7 @@ const make = (
 });
 
 const themes: Record<ThemeName, Palette> = {
-  // Spring — fresh pastels, soft green (replaces Classic)
+  // Spring — fresh pastels, soft green
   default: make("#16a34a", "#86efac", "#f0fdf4", "#dcfce7", "#14532d"),
 
   // Floral: soft beige + lavender + sage green
@@ -159,8 +156,7 @@ const themes: Record<ThemeName, Palette> = {
     variant: "standard",
   },
 
-  ocean: make("#0284c7", "#38bdf8", "#f0f9ff", "#e0f2fe", "#0c4a6e"),
-  sunset: make("#ea580c", "#fb923c", "#fff7ed", "#ffedd5", "#7c2d12"),
+  // Clean Girl: warm beige/cream, soft gold, aesthetic
   cleangirl: make("#b45309", "#fbbf24", "#fefce8", "#fef9c3", "#713f12"),
 
   // Space: deep cosmic dark purple
@@ -191,14 +187,9 @@ const themes: Record<ThemeName, Palette> = {
   },
 
   fruit: make("#dc2626", "#fb7185", "#fff1f2", "#ffe4e6", "#7f1d1d"),
-  candy: {
-    ...make("#ec4899", "#f0abfc", "#fdf4ff", "#fae8ff", "#500724"),
-    mutedForeground: "#a21caf",
-    variant: "standard",
-  },
 
-  // Boys: cool blue, grey, green tones
-  christmas: make("#1d4ed8", "#60a5fa", "#f0f9ff", "#dbeafe", "#1e3a8a"),
+  // Winter: icy blues, frost whites, snowy feeling
+  christmas: make("#4a80c0", "#a8ccf0", "#f0f7ff", "#dceeff", "#1a3a70"),
 
   summer: make("#D4956A", "#FCEFE3", "#FAF3E0", "#FFF1CC", "#5a3018"),
   autumn: make("#92400e", "#d97706", "#fffbeb", "#fef3c7", "#451a03"),
@@ -209,12 +200,9 @@ export const THEME_RADII: Record<ThemeName, number> = {
   floral: 20,
   forest: 10,
   minimal: 8,
-  ocean: 14,
-  sunset: 14,
   cleangirl: 16,
   soft: 18,
   fruit: 14,
-  candy: 20,
   christmas: 12,
   summer: 14,
   autumn: 14,

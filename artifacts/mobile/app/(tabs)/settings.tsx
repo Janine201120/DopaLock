@@ -39,15 +39,12 @@ const ALL_THEMES: ThemeInfo[] = [
   { id: "forest",    name: "Black Forest",  emoji: "🌲", description: "Deep dark forest vibes",   unlockDay: 0,  preview: ["#3E7A5E", "#4E6F58", "#1E2F23"] },
   { id: "default",   name: "Spring",        emoji: "🌷", description: "Fresh pastels & bloom",    unlockDay: 0,  preview: ["#16a34a", "#86efac", "#f0fdf4"] },
   { id: "fruit",     name: "Fruity",        emoji: "🍓", description: "Bold fruity & fresh",      unlockDay: 0,  preview: ["#dc2626", "#fb7185", "#fff1f2"] },
-  { id: "cleangirl", name: "Clean Girl",    emoji: "✨", description: "Warm gold aesthetic",      unlockDay: 0,  preview: ["#b45309", "#fbbf24", "#fefce8"] },
-  { id: "ocean",     name: "Ocean",         emoji: "🌊", description: "Cool deep blue waves",     unlockDay: 0,  preview: ["#0284c7", "#38bdf8", "#f0f9ff"] },
+  { id: "cleangirl", name: "Clean Girl",    emoji: "✨", description: "Soft cream & gold doodles", unlockDay: 0,  preview: ["#b45309", "#fbbf24", "#fefce8"] },
   { id: "soft",      name: "Space",         emoji: "🌌", description: "Deep galaxy aesthetic",    unlockDay: 0,  preview: ["#8b5cf6", "#c4b5fd", "#0f0520"] },
   { id: "minimal",   name: "Minimal Dark",  emoji: "🌑", description: "Sleek & focused",          unlockDay: 0,  preview: ["#e4e4e7", "#71717a", "#09090b"] },
   { id: "autumn",    name: "Autumn",        emoji: "🍂", description: "Warm amber & brown",       unlockDay: 0,  preview: ["#d97706", "#fbbf24", "#fffbeb"] },
   { id: "summer",    name: "Summer",        emoji: "☀️", description: "Sun-kissed yellow",        unlockDay: 0,  preview: ["#ca8a04", "#fbbf24", "#fffbeb"] },
-  { id: "sunset",    name: "Sunset",        emoji: "🌅", description: "Warm coral & orange",      unlockDay: 0,  preview: ["#ea580c", "#fb923c", "#fff7ed"] },
-  { id: "candy",     name: "Candy",         emoji: "🍬", description: "Sweet & playful pastels",  unlockDay: 0,  preview: ["#ec4899", "#f0abfc", "#fdf4ff"] },
-  { id: "christmas", name: "Boys",          emoji: "🧢", description: "Cool blue & grey tones",   unlockDay: 0,  preview: ["#1d4ed8", "#60a5fa", "#f0f9ff"] },
+  { id: "christmas", name: "Winter",        emoji: "❄️", description: "Frosty ice & snowflakes",  unlockDay: 0,  preview: ["#4a80c0", "#a8ccf0", "#f0f7ff"] },
 ];
 
 const BOOST_INFO: Record<BoostType, { name: string; emoji: string; description: string; color: string }> = {
@@ -88,14 +85,11 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
     default:   { h: "#dcfce7", c1: "#dcfce7", c2: "#fce7f3", c3: "#fef9c3", c4: "#e0f7fa", ic: "#16a34a", tx: "#14532d", nb: "#f0fdf4", ni: "#16a34a", lc: "#52a07a", dark: false },
     fruit:     { h: "#ffe4e6", c1: "#fee2e2", c2: "#ffedd5", c3: "#dcfce7", c4: "#fce7f3", ic: "#dc2626", tx: "#7f1d1d", nb: "#fff1f2", ni: "#dc2626", lc: "#b91c1c", dark: false },
     cleangirl: { h: "#f8f0e4", c1: "#fdf8f0", c2: "#f0e4d0", c3: "#fef9c3", c4: "#e8dece", ic: "#b45309", tx: "#713f12", nb: "#fefce8", ni: "#b45309", lc: "#92650a", dark: false },
-    ocean:     { h: "#e0f2fe", c1: "#bae6fd", c2: "#7dd3fc", c3: "#dbeafe", c4: "#e0f2fe", ic: "#0284c7", tx: "#0c4a6e", nb: "#f0f9ff", ni: "#0284c7", lc: "#0369a1", dark: false },
     soft:      { h: "#1e0a3c", c1: "#1e1b4b", c2: "#3b1b8a", c3: "#1a0a40", c4: "#2d1069", ic: "#a78bfa", tx: "#c4b5fd", nb: "#0f0520", ni: "#8b5cf6", lc: "#7c5cbf", dark: true  },
     minimal:   { h: "#18181b", c1: "#27272a", c2: "#3f3f46", c3: "#52525b", c4: "#18181b", ic: "#a1a1aa", tx: "#d4d4d8", nb: "#09090b", ni: "#71717a", lc: "#71717a", dark: true  },
     autumn:    { h: "#fef3c7", c1: "#fed7aa", c2: "#d4a96a", c3: "#fef3c7", c4: "#e8c8a0", ic: "#d97706", tx: "#451a03", nb: "#fffbeb", ni: "#92400e", lc: "#92400e", dark: false },
     summer:    { h: "#FAF3E0", c1: "#FCEFE3", c2: "#FADADD", c3: "#EAF4F4", c4: "#FFF1CC", ic: "#D4956A", tx: "#5a3018", nb: "#FAF3E0", ni: "#D4956A", lc: "#a06040", dark: false },
-    sunset:    { h: "#ffebd4", c1: "#fed7aa", c2: "#fda4af", c3: "#f5d0fe", c4: "#fecaca", ic: "#ea580c", tx: "#7c2d12", nb: "#fff7ed", ni: "#ea580c", lc: "#c2410c", dark: false },
-    candy:     { h: "#fae8ff", c1: "#fce7f3", c2: "#d1fae5", c3: "#fef9c3", c4: "#dbeafe", ic: "#ec4899", tx: "#500724", nb: "#fdf4ff", ni: "#ec4899", lc: "#c026d3", dark: false },
-    christmas: { h: "#dbeafe", c1: "#bfdbfe", c2: "#d1d5db", c3: "#bbf7d0", c4: "#e5e7eb", ic: "#1d4ed8", tx: "#1e3a8a", nb: "#f0f9ff", ni: "#1d4ed8", lc: "#1e40af", dark: false },
+    christmas: { h: "#dceeff", c1: "#e8f4fd", c2: "#d8edf8", c3: "#e5f0f8", c4: "#c8ddf0", ic: "#4a80c0", tx: "#1a3a70", nb: "#f0f7ff", ni: "#4a80c0", lc: "#2563a8", dark: false },
   };
   const cfg = T[id] ?? T.default;
 
@@ -279,48 +273,61 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
       );
       case "cleangirl": return (
         <>
-          <Rect x="0" y="0" width="300" height="120" fill="#fef3c7" opacity="0.45" />
-          <Rect x="0"   y="30" width="300" height="1.5" fill="#d97706" opacity="0.2"  />
-          <Rect x="0"   y="75" width="300" height="1"   fill="#b45309" opacity="0.16" />
-          <Rect x="244" y="10" width="52"  height="36"  rx="6" fill="#fbbf24" opacity="0.22" />
-          <Rect x="250" y="18" width="28"  height="4"   rx="2" fill="#b45309" opacity="0.5"  />
-          <Rect x="250" y="26" width="18"  height="3"   rx="1.5" fill="#d97706" opacity="0.4" />
-          <Path d="M268 68 L278 81 L268 94 L258 81 Z" fill="#fbbf24" opacity="0.38" />
-          <SvgCircle cx="252" cy="50" r="3" fill="#fbbf24" opacity="0.75" />
-          <SvgCircle cx="288" cy="40" r="2" fill="#fbbf24" opacity="0.6"  />
-          <Rect x="295" y="0" width="2" height="120" fill="#b45309" opacity="0.15" />
-        </>
-      );
-      case "ocean": return (
-        <>
-          <Rect x="0" y="0" width="300" height="120" fill="#C8D8EE" opacity="0.90" />
-          {/* Sailboat — top-left */}
-          <Path d="M 28 48 L 16 70 L 42 70 Z" fill="#F0F8FF" opacity="0.80" />
-          <Path d="M 28 48 L 42 70 L 54 64 Z" fill="#D8EEF8" opacity="0.70" />
-          <Path d="M 14 70 L 44 70" stroke="#A0B8C8" strokeWidth="1.5" strokeLinecap="round" opacity="0.72" />
-          <Path d="M 28 48 L 28 70" stroke="#A0B8C8" strokeWidth="1.2" opacity="0.65" />
-          {/* Tall coral — right side */}
-          <Path d="M 288 80 Q 278 60 272 40 Q 276 30 282 40 Q 280 60 288 80" stroke="#48B0B8" strokeWidth="4.5" fill="none" strokeLinecap="round" opacity="0.80" />
-          <Path d="M 282 44 Q 270 38 268 30 Q 274 25 278 36" stroke="#48B0B8" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.72" />
-          <Path d="M 272 55 Q 285 45 291 36 Q 286 30 280 42" stroke="#48B0B8" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.68" />
-          <Path d="M 268 70 Q 255 52 250 36 Q 255 26 261 38 Q 258 54 268 70" stroke="#8870C8" strokeWidth="4" fill="none" strokeLinecap="round" opacity="0.75" />
-          <Path d="M 258 38 Q 245 34 244 26 Q 250 20 254 32" stroke="#8870C8" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.65" />
-          {/* Starfish — left */}
-          {(() => {const pts = Array.from({length:10},(_,i)=>{const a=(i*Math.PI/5)-Math.PI/2;const r2=i%2===0?16:7;return `${18+Math.cos(a)*r2} ${72+Math.sin(a)*r2}`;});return <Path d={`M ${pts.join(' L ')} Z`} fill="#E8A058" opacity="0.72" />;})()}
-          {/* Water waves — bottom */}
-          <Path d="M 0 84 Q 50 74 100 84 Q 150 94 200 84 Q 250 74 300 84 L 300 120 L 0 120 Z" fill="#A8C8E8" opacity="0.48" />
-          <Path d="M 0 94 Q 50 84 100 94 Q 150 104 200 94 Q 250 84 300 94 L 300 120 L 0 120 Z" fill="#90B8D8" opacity="0.42" />
-          {/* Coral bottom row */}
-          <Path d="M 80 108 Q 72 90 68 76 Q 74 68 80 78 Q 76 92 84 108" stroke="#48B0B8" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.68" />
-          <Path d="M 120 110 Q 112 94 108 80 Q 114 72 120 82 Q 116 96 124 110" stroke="#E880A8" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.65" />
-          {/* Seashell — bottom center */}
-          <Path d="M 155 118 Q 163 110 163 102 Q 163 94 155 92 Q 147 94 147 102 Q 147 110 155 118 Z" fill="none" stroke="#F0E4D0" strokeWidth="1.6" opacity="0.72" />
-          <Path d="M 155 118 L 155 92" stroke="#F0E4D0" strokeWidth="1" fill="none" opacity="0.58" />
-          {/* Bubbles */}
-          <SvgCircle cx="10"  cy="58" r="4"  fill="none" stroke="#C0D8F0" strokeWidth="1.2" opacity="0.58" />
-          <SvgCircle cx="20"  cy="46" r="5"  fill="none" stroke="#C0D8F0" strokeWidth="1.2" opacity="0.52" />
-          <SvgCircle cx="200" cy="60" r="4"  fill="none" stroke="#C0D8F0" strokeWidth="1"   opacity="0.48" />
-          <SvgCircle cx="210" cy="50" r="3"  fill="none" stroke="#C0D8F0" strokeWidth="1"   opacity="0.42" />
+          {/* Warm cream wash */}
+          <Rect x="0" y="0" width="300" height="120" fill="#fdf3e4" opacity="0.55" />
+          {/* Thin elegant rule lines */}
+          <Rect x="0" y="34" width="300" height="0.8" fill="#c8900a" opacity="0.12" />
+          <Rect x="0" y="80" width="300" height="0.8" fill="#c8900a" opacity="0.10" />
+
+          {/* ── CANDLE — right side ── */}
+          <G transform="translate(268, 24)" opacity="0.72">
+            {/* Flame glow */}
+            <Ellipse cx="0" cy="-16" rx="7" ry="10" fill="#fbbf24" opacity="0.18" />
+            {/* Flame */}
+            <Path d="M 0 -8 Q -4 -16 0 -24 Q 4 -16 0 -8 Z" fill="#fbbf24" opacity="0.90" />
+            <Path d="M 0 -8 Q -2 -14 0 -20 Q 2 -14 0 -8 Z" fill="#fef3c7" opacity="0.80" />
+            {/* Wick */}
+            <Path d="M 0 -8 L 0 -5" stroke="#713f12" strokeWidth="0.9" strokeLinecap="round" opacity="0.75" />
+            {/* Candle body */}
+            <Rect x="-7" y="-5" width="14" height="28" rx="2" fill="#fef9c3" />
+            <Rect x="-7" y="-5" width="14" height="28" rx="2" fill="none" stroke="#d97706" strokeWidth="0.8" opacity="0.50" />
+            {/* Drips */}
+            <Path d="M -4 -5 Q -5 0 -4 3" stroke="#fbbf24" strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.65" />
+            <Path d="M 3 -5 Q 4 1 3 4"   stroke="#fbbf24" strokeWidth="1.5" fill="none" strokeLinecap="round" opacity="0.55" />
+            {/* Plate */}
+            <Ellipse cx="0" cy="23" rx="10" ry="3" fill="#e8d0a0" opacity="0.60" />
+          </G>
+
+          {/* ── SMALL DOODLE FLOWERS — left cluster ── */}
+          {/* Flower 1 */}
+          <G transform="translate(22, 72)" opacity="0.45">
+            {[0,72,144,216,288].map((a,i)=>{const rd=(a*Math.PI)/180;return <Ellipse key={i} cx={Math.cos(rd)*5} cy={Math.sin(rd)*5} rx="3.5" ry="5.5" fill="#d4a463" transform={`rotate(${a} ${Math.cos(rd)*5} ${Math.sin(rd)*5})`} />;})}
+            <SvgCircle cx="0" cy="0" r="3.5" fill="#fbbf24" />
+          </G>
+          {/* Flower 2 — tinier */}
+          <G transform="translate(38, 56)" opacity="0.35">
+            {[0,60,120,180,240,300].map((a,i)=>{const rd=(a*Math.PI)/180;return <Ellipse key={i} cx={Math.cos(rd)*3.5} cy={Math.sin(rd)*3.5} rx="2.5" ry="4" fill="#b45309" transform={`rotate(${a} ${Math.cos(rd)*3.5} ${Math.sin(rd)*3.5})`} />;})}
+            <SvgCircle cx="0" cy="0" r="2.5" fill="#fef3c7" />
+          </G>
+          {/* Flower 3 */}
+          <G transform="translate(12, 48)" opacity="0.30">
+            {[0,72,144,216,288].map((a,i)=>{const rd=(a*Math.PI)/180;return <Ellipse key={i} cx={Math.cos(rd)*4} cy={Math.sin(rd)*4} rx="2.8" ry="4.5" fill="#c8900a" transform={`rotate(${a} ${Math.cos(rd)*4} ${Math.sin(rd)*4})`} />;})}
+            <SvgCircle cx="0" cy="0" r="2.8" fill="#fbbf24" />
+          </G>
+          {/* Stem lines */}
+          <Path d="M 22 82 Q 20 88 18 96" stroke="#c8900a" strokeWidth="0.9" fill="none" strokeLinecap="round" opacity="0.28" />
+          <Path d="M 38 65 Q 36 72 35 80"  stroke="#c8900a" strokeWidth="0.9" fill="none" strokeLinecap="round" opacity="0.22" />
+
+          {/* ── TOP-RIGHT TINY FLOWER CORNER ── */}
+          <G transform="translate(248, 12)" opacity="0.32">
+            {[0,72,144,216,288].map((a,i)=>{const rd=(a*Math.PI)/180;return <Ellipse key={i} cx={Math.cos(rd)*3.5} cy={Math.sin(rd)*3.5} rx="2.2" ry="3.8" fill="#d4a463" transform={`rotate(${a} ${Math.cos(rd)*3.5} ${Math.sin(rd)*3.5})`} />;})}
+            <SvgCircle cx="0" cy="0" r="2.2" fill="#fbbf24" />
+          </G>
+
+          {/* ── SOFT ACCENT DOTS ── */}
+          <SvgCircle cx="52"  cy="18" r="2"   fill="#fbbf24" opacity="0.40" />
+          <SvgCircle cx="240" cy="62" r="1.8" fill="#d97706" opacity="0.35" />
+          <SvgCircle cx="8"   cy="30" r="1.5" fill="#fbbf24" opacity="0.30" />
         </>
       );
       case "soft": return (
@@ -619,34 +626,6 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
           </>
         );
       })();
-      case "candy": return (
-        <>
-          <Rect x="0" y="0" width="300" height="120" fill="#fce7f3" opacity="0.45" />
-          <SvgCircle cx="258" cy="12" r="18" fill="#ec4899" opacity="0.42" />
-          <SvgCircle cx="280" cy="34" r="13" fill="#f0abfc" opacity="0.50" />
-          <SvgCircle cx="262" cy="50" r="15" fill="#ec4899" opacity="0.38" />
-          <SvgCircle cx="282" cy="68" r="12" fill="#f9a8d4" opacity="0.50" />
-          <SvgCircle cx="256" cy="84" r="17" fill="#f0abfc" opacity="0.42" />
-          <SvgCircle cx="278" cy="104" r="14" fill="#ec4899" opacity="0.46" />
-          <SvgCircle cx="8"  cy="18" r="6"  fill="#f9a8d4" opacity="0.40" />
-          <SvgCircle cx="10" cy="100" r="7" fill="#ec4899" opacity="0.34" />
-          <SvgCircle cx="142" cy="6" r="5" fill="#f472b6" opacity="0.38" />
-        </>
-      );
-      case "sunset": return (
-        <>
-          <Rect x="0" y="0"  width="300" height="30" fill="#fed7aa" opacity="0.50" />
-          <Rect x="0" y="20" width="300" height="40" fill="#fb923c" opacity="0.28" />
-          <Rect x="0" y="52" width="300" height="40" fill="#ea580c" opacity="0.22" />
-          <Rect x="0" y="85" width="300" height="35" fill="#9a3412" opacity="0.18" />
-          <SvgCircle cx="240" cy="84" r="22" fill="#fbbf24" opacity="0.50" />
-          <SvgCircle cx="240" cy="84" r="14" fill="#f59e0b" opacity="0.60" />
-          <Rect x="0" y="84" width="300" height="36" fill={bg} opacity="0.30" />
-          <Rect x="0" y="81" width="300" height="3" fill="#fde68a" opacity="0.40" />
-          <Ellipse cx="80"  cy="16" rx="28" ry="10" fill="#fef3c7" opacity="0.50" />
-          <Ellipse cx="100" cy="10" rx="20" ry="8"  fill="white"   opacity="0.45" />
-        </>
-      );
       case "christmas": return (
         <>
           <Rect x="0" y="0" width="300" height="120" fill="#DCE8F4" opacity="0.90" />

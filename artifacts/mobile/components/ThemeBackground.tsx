@@ -1211,17 +1211,107 @@ function SummerBackground() {
   );
 }
 
+function CleanGirlBackground() {
+  const W = width; const H = height;
+  const GD  = "#c8900a"; // warm gold
+  const CR  = "#fef3c7"; // cream
+  const HN  = "#fbbf24"; // honey
+
+  function doodleFlower(cx: number, cy: number, r: number, petals: number, col: string) {
+    const angles = Array.from({ length: petals }, (_, i) => (360 / petals) * i);
+    return (
+      <G transform={`translate(${cx}, ${cy})`}>
+        {angles.map((a) => {
+          const rd = (a * Math.PI) / 180;
+          return (
+            <Ellipse
+              key={a}
+              cx={Math.cos(rd) * r}
+              cy={Math.sin(rd) * r}
+              rx={r * 0.38}
+              ry={r * 0.62}
+              fill={col}
+              transform={`rotate(${a + 90} ${Math.cos(rd) * r} ${Math.sin(rd) * r})`}
+            />
+          );
+        })}
+        <Circle cx={0} cy={0} r={r * 0.35} fill={HN} />
+      </G>
+    );
+  }
+
+  return (
+    <View style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}>
+      <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
+        {/* Soft cream wash */}
+        <Rect x="0" y="0" width={W} height={H} fill="#fdf6e8" opacity="0.45" />
+
+        {/* ── THIN RULE LINES — elegant ── */}
+        <Rect x="0" y={H * 0.30} width={W} height="1" fill={GD} opacity="0.08" />
+        <Rect x="0" y={H * 0.62} width={W} height="0.8" fill={GD} opacity="0.07" />
+
+        {/* ── CANDLE — upper-right ── */}
+        <G transform={`translate(${W - 28}, ${H * 0.18})`} opacity="0.68">
+          {/* Flame glow */}
+          <Ellipse cx="0" cy="-24" rx="10" ry="16" fill={HN} opacity="0.16" />
+          {/* Flame outer */}
+          <Path d="M 0 -12 Q -7 -26 0 -40 Q 7 -26 0 -12 Z" fill={HN} opacity="0.85" />
+          {/* Flame inner */}
+          <Path d="M 0 -12 Q -4 -22 0 -34 Q 4 -22 0 -12 Z" fill={CR} opacity="0.70" />
+          {/* Wick */}
+          <Path d="M 0 -12 L 0 -8" stroke="#713f12" strokeWidth="1.2" strokeLinecap="round" opacity="0.80" />
+          {/* Body */}
+          <Rect x="-11" y="-8" width="22" height="44" rx="3" fill={CR} />
+          <Rect x="-11" y="-8" width="22" height="44" rx="3" fill="none" stroke={GD} strokeWidth="1" opacity="0.40" />
+          {/* Wax drips */}
+          <Path d="M -5 -8 Q -7 2 -6 8"  stroke={HN} strokeWidth="2.5" fill="none" strokeLinecap="round" opacity="0.55" />
+          <Path d="M 5  -8 Q 7  2 5  8"   stroke={HN} strokeWidth="2"   fill="none" strokeLinecap="round" opacity="0.45" />
+          {/* Plate */}
+          <Ellipse cx="0" cy="36" rx="16" ry="5" fill="#e8d0a0" opacity="0.55" />
+        </G>
+
+        {/* ── DOODLE FLOWERS — top-left branch ── */}
+        <G opacity="0.22">
+          <Path d={`M 0 ${H*0.22} Q 24 ${H*0.12} 48 ${H*0.04}`}
+            stroke={GD} strokeWidth="1.2" fill="none" strokeLinecap="round" />
+          <Path d={`M 24 ${H*0.12} Q 36 ${H*0.04} 56 ${H*0.08}`}
+            stroke={GD} strokeWidth="1" fill="none" strokeLinecap="round" />
+        </G>
+        <G opacity="0.38">{doodleFlower(48, H*0.05, 12, 5, GD)}</G>
+        <G opacity="0.28">{doodleFlower(24, H*0.13, 9, 6, "#d4a463")}</G>
+        <G opacity="0.22">{doodleFlower(6, H*0.22, 7, 5, GD)}</G>
+
+        {/* ── DOODLE FLOWERS — bottom-right cluster ── */}
+        <G opacity="0.28">{doodleFlower(W - 22, H * 0.76, 14, 5, GD)}</G>
+        <G opacity="0.20">{doodleFlower(W - 42, H * 0.84, 9,  6, "#d4a463")}</G>
+        <G opacity="0.18">{doodleFlower(W - 12, H * 0.88, 8,  5, GD)}</G>
+
+        {/* ── SCATTERED TINY ACCENT FLOWERS ── */}
+        <G opacity="0.15">{doodleFlower(W * 0.28, H * 0.42, 7, 5, GD)}</G>
+        <G opacity="0.12">{doodleFlower(W * 0.70, H * 0.55, 6, 6, "#c8900a")}</G>
+        <G opacity="0.10">{doodleFlower(W * 0.15, H * 0.68, 8, 5, GD)}</G>
+
+        {/* ── SOFT DOTS ── */}
+        <Circle cx={W * 0.85} cy={H * 0.40} r="3"   fill={HN} opacity="0.20" />
+        <Circle cx={W * 0.10} cy={H * 0.50} r="2.5" fill={GD} opacity="0.16" />
+        <Circle cx={W * 0.55} cy={H * 0.20} r="2"   fill={HN} opacity="0.14" />
+
+      </Svg>
+    </View>
+  );
+}
+
 export function ThemeBackground() {
   const { themeVariant, themeName } = useTheme();
-  if (themeVariant === "floral") return <FloralBackground />;
-  if (themeVariant === "forest") return <ForestBackground />;
-  if (themeName === "autumn")    return <AutumnBackground />;
-  if (themeName === "summer")    return <SummerBackground />;
-  if (themeName === "fruit")     return <FruitBackground />;
-  if (themeName === "christmas") return <WinterBackground />;
-  if (themeName === "ocean")     return <OceanBackground />;
-  if (themeName === "soft")      return <SpaceBackground />;
-  if (themeName === "default")   return <SpringBackground />;
+  if (themeVariant === "floral")   return <FloralBackground />;
+  if (themeVariant === "forest")   return <ForestBackground />;
+  if (themeName === "autumn")      return <AutumnBackground />;
+  if (themeName === "summer")      return <SummerBackground />;
+  if (themeName === "fruit")       return <FruitBackground />;
+  if (themeName === "christmas")   return <WinterBackground />;
+  if (themeName === "soft")        return <SpaceBackground />;
+  if (themeName === "default")     return <SpringBackground />;
+  if (themeName === "cleangirl")   return <CleanGirlBackground />;
   return null;
 }
 

@@ -37,128 +37,95 @@ const THEME_CARD_PALETTES: Record<ThemeName, CardColor[]> = {
     { bg: "#dcfce7", color: "#166534" }, // light sage
   ],
   forest: [
-    // Dark card backgrounds — forest floor palette (green + brown + neutral)
-    { bg: "#2F4F3A", color: "#b8d4bc" }, // dark green
-    { bg: "#3B5D46", color: "#c4dac8" }, // moss green
-    { bg: "#4E6F58", color: "#d0e0d4" }, // olive green
-    { bg: "#6B5E4A", color: "#d8cabb" }, // muted brown
-    { bg: "#8A7F6B", color: "#f0e8de" }, // soft forest beige
-    { bg: "#364A3C", color: "#a8c4b0" }, // shadow green
-    { bg: "#5C5248", color: "#d0c4bc" }, // bark
-    { bg: "#425440", color: "#b4c8b4" }, // forest floor
-  ],
-  ocean: [
-    { bg: "#e0f7fa", color: "#006064" }, // aqua
-    { bg: "#dbeafe", color: "#1d4ed8" }, // sky blue
-    { bg: "#c7d2fe", color: "#3730a3" }, // deep blue
-    { bg: "#ccfbf1", color: "#0f766e" }, // teal
-    { bg: "#bae6fd", color: "#0369a1" }, // cerulean
-    { bg: "#e0e7ff", color: "#4338ca" }, // periwinkle
-    { bg: "#d1fae5", color: "#065f46" }, // seafoam
-    { bg: "#a5f3fc", color: "#0e7490" }, // crystal
+    { bg: "#2F4F3A", color: "#b8d4bc" },
+    { bg: "#3B5D46", color: "#c4dac8" },
+    { bg: "#4E6F58", color: "#d0e0d4" },
+    { bg: "#6B5E4A", color: "#d8cabb" },
+    { bg: "#8A7F6B", color: "#f0e8de" },
+    { bg: "#364A3C", color: "#a8c4b0" },
+    { bg: "#5C5248", color: "#d0c4bc" },
+    { bg: "#425440", color: "#b4c8b4" },
   ],
   fruit: [
-    { bg: "#fee2e2", color: "#b91c1c" }, // strawberry red
-    { bg: "#ffedd5", color: "#c2410c" }, // orange
-    { bg: "#dcfce7", color: "#15803d" }, // kiwi green
-    { bg: "#fce7f3", color: "#9d174d" }, // cherry pink
-    { bg: "#fef9c3", color: "#a16207" }, // lemon
-    { bg: "#f3e5f5", color: "#7e22ce" }, // grape
-    { bg: "#fde68a", color: "#b45309" }, // mango
-    { bg: "#d1fae5", color: "#065f46" }, // lime
-  ],
-  candy: [
-    { bg: "#fce7f3", color: "#be185d" }, // pink
-    { bg: "#dbeafe", color: "#1d4ed8" }, // candy blue
-    { bg: "#ede9fe", color: "#6d28d9" }, // purple
-    { bg: "#ccfbf1", color: "#0f766e" }, // mint
-    { bg: "#fce4ec", color: "#c2185b" }, // bubblegum
-    { bg: "#e0e7ff", color: "#4338ca" }, // periwinkle
-    { bg: "#f5d0fe", color: "#a21caf" }, // orchid
-    { bg: "#d1fae5", color: "#059669" }, // spearmint
+    { bg: "#fee2e2", color: "#b91c1c" },
+    { bg: "#ffedd5", color: "#c2410c" },
+    { bg: "#dcfce7", color: "#15803d" },
+    { bg: "#fce7f3", color: "#9d174d" },
+    { bg: "#fef9c3", color: "#a16207" },
+    { bg: "#f3e5f5", color: "#7e22ce" },
+    { bg: "#fde68a", color: "#b45309" },
+    { bg: "#d1fae5", color: "#065f46" },
   ],
   cleangirl: [
-    { bg: "#fdf8f0", color: "#9a6830" }, // cream
-    { bg: "#f5e8d4", color: "#7a5030" }, // sand
-    { bg: "#ede0cc", color: "#6a4828" }, // beige
-    { bg: "#fef9c3", color: "#a16207" }, // soft gold
-    { bg: "#f8f2e8", color: "#907050" }, // linen
-    { bg: "#e8dece", color: "#605040" }, // parchment
-    { bg: "#f5ede0", color: "#a06840" }, // warm oat
-    { bg: "#fef3e0", color: "#b07830" }, // honey
+    { bg: "#fdf8f0", color: "#9a6830" },
+    { bg: "#f5e8d4", color: "#7a5030" },
+    { bg: "#ede0cc", color: "#6a4828" },
+    { bg: "#fef9c3", color: "#a16207" },
+    { bg: "#f8f2e8", color: "#907050" },
+    { bg: "#e8dece", color: "#605040" },
+    { bg: "#f5ede0", color: "#a06840" },
+    { bg: "#fef3e0", color: "#b07830" },
   ],
   summer: [
-    { bg: "#FCEFE3", color: "#9a6040" }, // warm cream
-    { bg: "#FADADD", color: "#9a4060" }, // soft blush pink
-    { bg: "#EAF4F4", color: "#406068" }, // light teal mist
-    { bg: "#FFF1CC", color: "#9a7020" }, // very soft yellow
-    { bg: "#F8E8E0", color: "#885040" }, // rose sand
-    { bg: "#E8F0F8", color: "#405870" }, // powder blue
-    { bg: "#F0EAE0", color: "#806050" }, // linen
-    { bg: "#F4F0E8", color: "#786050" }, // warm parchment
+    { bg: "#FCEFE3", color: "#9a6040" },
+    { bg: "#FADADD", color: "#9a4060" },
+    { bg: "#EAF4F4", color: "#406068" },
+    { bg: "#FFF1CC", color: "#9a7020" },
+    { bg: "#F8E8E0", color: "#885040" },
+    { bg: "#E8F0F8", color: "#405870" },
+    { bg: "#F0EAE0", color: "#806050" },
+    { bg: "#F4F0E8", color: "#786050" },
   ],
   autumn: [
-    { bg: "#fef3c7", color: "#92400e" }, // amber
-    { bg: "#ffedd5", color: "#c2410c" }, // rust
-    { bg: "#fef9c3", color: "#b45309" }, // gold
-    { bg: "#fee2e2", color: "#9b1c1c" }, // burgundy
-    { bg: "#d1fae5", color: "#065f46" }, // forest green
-    { bg: "#f5e0d0", color: "#7c4028" }, // bark brown
-    { bg: "#fde8d8", color: "#c2410c" }, // ember
-    { bg: "#fef9e0", color: "#a16207" }, // ochre
+    { bg: "#fef3c7", color: "#92400e" },
+    { bg: "#ffedd5", color: "#c2410c" },
+    { bg: "#fef9c3", color: "#b45309" },
+    { bg: "#fee2e2", color: "#9b1c1c" },
+    { bg: "#d1fae5", color: "#065f46" },
+    { bg: "#f5e0d0", color: "#7c4028" },
+    { bg: "#fde8d8", color: "#c2410c" },
+    { bg: "#fef9e0", color: "#a16207" },
   ],
+  // Winter ❄️ — icy blues, frost whites, cool silvers
   christmas: [
-    // Boys 🧢 — cool blue / grey / green
-    { bg: "#dbeafe", color: "#1d4ed8" }, // sky blue
-    { bg: "#e2e8f0", color: "#475569" }, // slate grey
-    { bg: "#dcfce7", color: "#166534" }, // sage green
-    { bg: "#eff6ff", color: "#1e40af" }, // powder blue
-    { bg: "#f1f5f9", color: "#334155" }, // silver grey
-    { bg: "#e0ebf8", color: "#1e3a8a" }, // ocean blue
-    { bg: "#e6f0e8", color: "#2d5a30" }, // muted forest
-    { bg: "#d9e8f5", color: "#1a3a6a" }, // steel blue
-  ],
-  sunset: [
-    { bg: "#fff7ed", color: "#ea580c" }, // warm orange
-    { bg: "#fce7f3", color: "#be185d" }, // coral rose
-    { bg: "#fef3c7", color: "#b45309" }, // golden
-    { bg: "#fde8d8", color: "#c2410c" }, // burnt sienna
-    { bg: "#f5d0fe", color: "#86198f" }, // dusk purple
-    { bg: "#fee2e2", color: "#b91c1c" }, // deep rose
-    { bg: "#ffedd5", color: "#9a3412" }, // amber rust
-    { bg: "#fdf4ff", color: "#7e22ce" }, // twilight
+    { bg: "#e8f4fd", color: "#2563a8" },
+    { bg: "#f0f8ff", color: "#1e5080" },
+    { bg: "#d8edf8", color: "#2045a0" },
+    { bg: "#e5f0f8", color: "#3060a0" },
+    { bg: "#f8fbff", color: "#4a72a8" },
+    { bg: "#dcebf5", color: "#1a4880" },
+    { bg: "#c8ddf0", color: "#185090" },
+    { bg: "#e0eef8", color: "#2458a0" },
   ],
   soft: [
-    // Space 🌌 — dark card backgrounds with light text
-    { bg: "#1e1040", color: "#c4b0f8" }, // deep navy
-    { bg: "#2a0a4a", color: "#e0a8f8" }, // deep purple
-    { bg: "#0d1840", color: "#a8c0f8" }, // midnight blue
-    { bg: "#1a0838", color: "#d0a0f4" }, // violet
-    { bg: "#0f1030", color: "#a0a8f0" }, // cosmic
-    { bg: "#1a0a38", color: "#c8a0f0" }, // deep space
-    { bg: "#0a1428", color: "#90b8e8" }, // galaxy
-    { bg: "#22083a", color: "#d4a0f8" }, // nebula
+    { bg: "#1e1040", color: "#c4b0f8" },
+    { bg: "#2a0a4a", color: "#e0a8f8" },
+    { bg: "#0d1840", color: "#a8c0f8" },
+    { bg: "#1a0838", color: "#d0a0f4" },
+    { bg: "#0f1030", color: "#a0a8f0" },
+    { bg: "#1a0a38", color: "#c8a0f0" },
+    { bg: "#0a1428", color: "#90b8e8" },
+    { bg: "#22083a", color: "#d4a0f8" },
   ],
   minimal: [
-    { bg: "#27272a", color: "#d4d4d8" }, // zinc
-    { bg: "#1c1c1f", color: "#a1a1aa" }, // dark
-    { bg: "#3f3f46", color: "#e4e4e7" }, // charcoal
-    { bg: "#29292c", color: "#71717a" }, // muted
-    { bg: "#18181b", color: "#a1a1aa" }, // deep
-    { bg: "#3c3c42", color: "#d4d4d8" }, // slate
-    { bg: "#26262a", color: "#e4e4e7" }, // mono
-    { bg: "#202024", color: "#71717a" }, // ink
+    { bg: "#27272a", color: "#d4d4d8" },
+    { bg: "#1c1c1f", color: "#a1a1aa" },
+    { bg: "#3f3f46", color: "#e4e4e7" },
+    { bg: "#29292c", color: "#71717a" },
+    { bg: "#18181b", color: "#a1a1aa" },
+    { bg: "#3c3c42", color: "#d4d4d8" },
+    { bg: "#26262a", color: "#e4e4e7" },
+    { bg: "#202024", color: "#71717a" },
   ],
   default: [
-    // Spring 🌷 — fresh pastel palette
-    { bg: "#dcfce7", color: "#15803d" }, // fresh green
-    { bg: "#fce7f3", color: "#be185d" }, // blossom pink
-    { bg: "#fef9c3", color: "#a16207" }, // spring yellow
-    { bg: "#dbeafe", color: "#1d4ed8" }, // sky blue
-    { bg: "#ede9fe", color: "#6d28d9" }, // lilac
-    { bg: "#d1fae5", color: "#065f46" }, // mint
-    { bg: "#ccfbf1", color: "#0f766e" }, // jade
-    { bg: "#fdf4ff", color: "#7e22ce" }, // lavender
+    { bg: "#dcfce7", color: "#15803d" },
+    { bg: "#fce7f3", color: "#be185d" },
+    { bg: "#fef9c3", color: "#a16207" },
+    { bg: "#dbeafe", color: "#1d4ed8" },
+    { bg: "#ede9fe", color: "#6d28d9" },
+    { bg: "#d1fae5", color: "#065f46" },
+    { bg: "#ccfbf1", color: "#0f766e" },
+    { bg: "#fdf4ff", color: "#7e22ce" },
   ],
 };
 
@@ -169,7 +136,7 @@ export function TaskCard({ task, onComplete }: Props) {
   const colors = useColors();
   const { themeVariant, themeName } = useTheme();
   const router = useRouter();
-  const { uncompleteTask, removeTask } = useAppContext();
+  const { uncompleteTask } = useAppContext();
 
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
@@ -214,7 +181,6 @@ export function TaskCard({ task, onComplete }: Props) {
     : isForest
       ? "rgba(255,255,255,0.92)"
       : "rgba(255,255,255,0.65)";
-  // Camera label text: dark for forest (label bg is white), palette color otherwise
   const cameraLabelTextColor = isForest ? "#2A3828" : palette.color;
 
   const triggerSparkle = () => {
@@ -246,7 +212,6 @@ export function TaskCard({ task, onComplete }: Props) {
       uncompleteTask(task.id);
       return;
     }
-    // Camera is the ONLY way to complete tasks
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     router.push(`/task/${task.id}`);
   };
@@ -360,17 +325,6 @@ export function TaskCard({ task, onComplete }: Props) {
       borderRadius: 8,
       marginTop: 6,
     },
-    removeBtn: {
-      position: "absolute",
-      top: 8,
-      right: 8,
-      width: 22,
-      height: 22,
-      borderRadius: 11,
-      backgroundColor: "rgba(0,0,0,0.06)",
-      alignItems: "center",
-      justifyContent: "center",
-    },
   });
 
   return (
@@ -462,18 +416,6 @@ export function TaskCard({ task, onComplete }: Props) {
         {task.completed && task.photoUri && (
           <Image source={{ uri: task.photoUri }} style={styles.thumbnail} resizeMode="cover" />
         )}
-
-        {/* Remove button */}
-        <TouchableOpacity
-          style={styles.removeBtn}
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-            removeTask(task.id);
-          }}
-          hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-        >
-          <Feather name="x" size={11} color={colors.mutedForeground} />
-        </TouchableOpacity>
       </TouchableOpacity>
     </Animated.View>
   );

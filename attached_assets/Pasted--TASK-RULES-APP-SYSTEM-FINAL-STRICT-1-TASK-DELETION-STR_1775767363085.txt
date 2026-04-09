@@ -1,0 +1,202 @@
+🔒 TASK RULES + APP SYSTEM (FINAL – STRICT)
+
+⸻
+
+🧩 1. TASK DELETION (STRICT RULE)
+
+Tasks must NOT be deletable.
+
+⸻
+
+Behavior:
+	•	Once a task is created:
+	•	❌ it cannot be deleted
+	•	❌ it cannot be removed
+	•	Tasks must either:
+	•	be completed
+	•	or stay active
+
+⸻
+
+Allowed:
+	•	✅ complete task
+	•	✅ replace task (only via reward)
+
+⸻
+
+🚨 NOT ALLOWED:
+	•	no delete button
+	•	no swipe to delete
+	•	no long press delete
+
+⸻
+
+Purpose:
+	•	prevent cheating
+	•	ensure fair point system
+
+⸻
+
+📱 2. APP ICON DESIGN (DOODLE STYLE)
+
+Requirement:
+
+App icons must be:
+	•	doodle-style
+	•	minimal
+	•	but clearly recognizable
+
+⸻
+
+Style:
+	•	thin / soft lines
+	•	rounded shapes
+	•	simplified but accurate
+
+⸻
+
+Examples:
+	•	Instagram → rounded square + camera
+	•	TikTok → music note
+	•	YouTube → play button
+
+⸻
+
+🚨 NOT ALLOWED:
+	•	❌ random icons
+	•	❌ unrecognizable shapes
+
+⸻
+
+Goal:
+
+👉 recognizable + aesthetic
+
+⸻
+
+🔗 3. REAL APP CONNECTION
+
+Requirement:
+
+The app must connect to real installed apps on the device.
+
+⸻
+
+Behavior:
+
+Add apps:
+	•	user selects from installed apps
+
+Remove apps:
+	•	tap app again → removes it
+
+⸻
+
+🚨 IMPORTANT:
+	•	must NOT be fake
+	•	must use real apps
+
+⸻
+
+Platform notes:
+
+iOS:
+	•	use Screen Time APIs
+
+Android:
+	•	use Usage Stats / Accessibility
+
+⸻
+
+🔒 4. APP LOCK SYSTEM
+	•	apps lock daily at 06:00
+	•	apps unlock only if:
+	•	tasks completed
+	•	planning completed
+
+⸻
+
+🎨 THEME SYSTEM UPDATE (FINAL)
+
+❌ REMOVE THESE THEMES:
+	•	Ocean
+	•	Sunset
+	•	Candy
+	•	Boys
+
+⸻
+
+✅ KEEP + IMPROVE:
+	•	Flower
+	•	Black Forest
+	•	Summer
+	•	Spring
+	•	Autumn
+	•	Winter
+	•	Fruity
+	•	Space
+	•	Minimal Dark
+	•	Clean Girl
+
+⸻
+
+✨ CLEAN GIRL THEME – IMPROVED (WITH DOODLES)
+
+Style:
+	•	soft
+	•	minimal
+	•	aesthetic
+	•	slightly luxurious
+
+⸻
+
+Background:
+	•	warm beige
+	•	light cream tones
+
+⸻
+
+Add subtle doodles:
+	•	small flowers
+	•	candle
+	•	soft lines
+	•	minimal shapes
+
+⸻
+
+Doodle style:
+	•	thin lines
+	•	very subtle
+	•	low opacity
+	•	elegant
+
+⸻
+
+Task cards:
+	•	cream
+	•	sand
+	•	soft beige
+	•	very light gold tones
+
+⸻
+
+🚨 IMPORTANT:
+	•	doodles must NOT be loud
+	•	must stay clean and minimal
+
+⸻
+
+Feeling:
+
+👉 clean
+👉 calm
+👉 premium
+👉 aesthetic
+
+⸻
+
+🎯 FINAL GOAL
+	•	no cheating (no deleting tasks)
+	•	real app integration
+	•	consistent doodle style
+	•	clean, aesthetic themes

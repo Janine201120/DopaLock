@@ -245,13 +245,10 @@ const THEME_UNLOCK_DAYS: Record<ThemeName, number> = {
   forest: 0,
   fruit: 2,
   cleangirl: 3,
-  ocean: 10,
   soft: 12,
   minimal: 14,
   autumn: 15,
   summer: 18,
-  sunset: 20,
-  candy: 25,
   christmas: 30,
 };
 
@@ -285,7 +282,7 @@ function generateScheduledRewards(): ScheduledReward[] {
     { type: "boost", boost: "easy_mode", amount: 2 },
     { type: "theme", theme: "floral" },
     { type: "theme", theme: "forest" },
-    { type: "theme", theme: "ocean" },
+    { type: "theme", theme: "fruit" },
     { type: "theme", theme: "soft" },
     { type: "theme", theme: "minimal" },
   ];
@@ -296,14 +293,14 @@ function generateScheduledRewards(): ScheduledReward[] {
     { type: "title", title: "Consistent" },
     { type: "theme", theme: "autumn" },
     { type: "theme", theme: "summer" },
-    { type: "theme", theme: "sunset" },
+    { type: "theme", theme: "cleangirl" },
   ];
 
   const rarePool: RewardKind[] = [
     { type: "boost", boost: "streak_shield", amount: 3 },
     { type: "boost", boost: "cheat_day", amount: 2 },
     { type: "title", title: "Unstoppable" },
-    { type: "theme", theme: "candy" },
+    { type: "theme", theme: "default" },
     { type: "theme", theme: "christmas" },
     { type: "surprise" },
   ];
@@ -346,8 +343,8 @@ function generateScheduledRewards(): ScheduledReward[] {
     if (k.type === "theme") {
       const themeNames: Record<ThemeName, string> = {
         default: "Spring", floral: "Floral", forest: "Forest", fruit: "Fruity",
-        cleangirl: "Clean Girl", ocean: "Ocean", soft: "Space", minimal: "Minimal Dark",
-        autumn: "Autumn", summer: "Summer", sunset: "Sunset", candy: "Candy", christmas: "Winter",
+        cleangirl: "Clean Girl", soft: "Space", minimal: "Minimal Dark",
+        autumn: "Autumn", summer: "Summer", christmas: "Winter",
       };
       return {
         label: `${themeNames[k.theme]} Theme`,
