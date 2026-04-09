@@ -86,38 +86,88 @@ function FloralCardAccent() {
   );
 }
 
+// Leaf shape: pointed oval, centered at origin, pointing along Y axis
+// hw = half-width, hh = half-height
+function LeafShape({ cx, cy, hw, hh, angle, fill, opacity }: {
+  cx: number; cy: number; hw: number; hh: number; angle: number; fill: string; opacity: number;
+}) {
+  const d = `M 0 ${-hh} C ${hw} ${-hh * 0.45} ${hw} ${hh * 0.45} 0 ${hh} C ${-hw} ${hh * 0.45} ${-hw} ${-hh * 0.45} 0 ${-hh} Z`;
+  const midrib = `M 0 ${-hh * 0.85} L 0 ${hh * 0.85}`;
+  return (
+    <G transform={`translate(${cx}, ${cy}) rotate(${angle})`} opacity={opacity}>
+      <Path d={d} fill={fill} />
+      <Path d={midrib} stroke={fill} strokeWidth="0.6" opacity="0.35" />
+    </G>
+  );
+}
+
 function ForestBackground() {
-  const leafGlow  = "#4ade80";
-  const leafDeep  = "#166534";
-  const leafMid   = "#22c55e";
+  const bg1   = "#152419"; // deep shadow leaf
+  const bg2   = "#1E3A28"; // mid-background leaf
+  const mid1  = "#2A5C3A"; // primary visible leaf
+  const mid2  = "#3B6B4A"; // lighter mid leaf
+  const fg1   = "#4E7A5C"; // foreground accent
+
+  const W = width;
+  const H = height;
+
   return (
     <View style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}>
-      <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
-        {/* Top-right dark leaf cluster */}
-        <G transform={`translate(${width + 10}, -10)`} opacity="0.30">
-          <Path d="M -10 0 Q -30 40 -20 80 Q -10 110 -30 130" stroke={leafDeep} strokeWidth="2" fill="none" strokeLinecap="round" />
-          <Ellipse cx="-36" cy="35"  rx="10" ry="24" fill={leafDeep} transform="rotate(-30, -36, 35)"  />
-          <Ellipse cx="-24" cy="60"  rx="9"  ry="22" fill={leafMid}  transform="rotate(20, -24, 60)"   />
-          <Ellipse cx="-38" cy="88"  rx="11" ry="26" fill={leafDeep} transform="rotate(-15, -38, 88)"  />
-          <Path d="M -22 56 Q -6 46 -2 30" stroke={leafDeep} strokeWidth="1.5" fill="none" strokeLinecap="round" />
-          <Ellipse cx="-2" cy="30" rx="7" ry="17" fill={leafMid} transform="rotate(25, -2, 30)" />
-        </G>
+      <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
 
-        {/* Bottom-left dark leaf branch */}
-        <G transform={`translate(-10, ${height + 10})`} opacity="0.28">
-          <Path d="M 0 0 Q 20 -30 10 -70 Q 0 -100 20 -120" stroke={leafDeep} strokeWidth="2" fill="none" strokeLinecap="round" />
-          <Ellipse cx="24" cy="-45"  rx="9"  ry="23" fill={leafMid}  transform="rotate(30, 24, -45)"  />
-          <Ellipse cx="16" cy="-78"  rx="10" ry="25" fill={leafDeep} transform="rotate(-20, 16, -78)" />
-          <Ellipse cx="26" cy="-104" rx="9"  ry="21" fill={leafMid}  transform="rotate(15, 26, -104)" />
-          <Path d="M 8 -62 Q 24 -52 30 -38" stroke={leafDeep} strokeWidth="1.4" fill="none" strokeLinecap="round" />
-          <Ellipse cx="30" cy="-38" rx="7" ry="17" fill={leafDeep} transform="rotate(40, 30, -38)" />
-        </G>
+        {/* ── LAYER 1 — Background leaves (very soft, large, create depth) ── */}
+        {/* Top-right bg cluster */}
+        <LeafShape cx={W - 10} cy={30}    hw={28} hh={70} angle={-35} fill={bg1}  opacity={0.18} />
+        <LeafShape cx={W + 15} cy={80}    hw={24} hh={60} angle={20}  fill={bg2}  opacity={0.15} />
+        <LeafShape cx={W - 30} cy={120}   hw={22} hh={55} angle={-50} fill={bg1}  opacity={0.16} />
+        <LeafShape cx={W - 5}  cy={180}   hw={26} hh={65} angle={15}  fill={bg2}  opacity={0.14} />
+        {/* Top-left bg */}
+        <LeafShape cx={20}     cy={50}    hw={26} hh={65} angle={30}  fill={bg1}  opacity={0.16} />
+        <LeafShape cx={-10}    cy={110}   hw={22} hh={55} angle={-25} fill={bg2}  opacity={0.14} />
+        {/* Bottom bg */}
+        <LeafShape cx={W - 20} cy={H - 60}  hw={30} hh={75} angle={40}  fill={bg1}  opacity={0.18} />
+        <LeafShape cx={30}     cy={H - 80}  hw={25} hh={62} angle={-30} fill={bg2}  opacity={0.15} />
+        <LeafShape cx={W * 0.5} cy={H - 40} hw={20} hh={50} angle={10}  fill={bg1}  opacity={0.12} />
 
-        {/* Glowing accent dots — tiny bright green pops in the darkness */}
-        <Circle cx={width * 0.22} cy={height * 0.18} r="4" fill={leafGlow} opacity="0.18" />
-        <Circle cx={width * 0.80} cy={height * 0.40} r="3" fill={leafGlow} opacity="0.15" />
-        <Circle cx={width * 0.55} cy={height * 0.72} r="4" fill={leafGlow} opacity="0.16" />
-        <Circle cx={width * 0.10} cy={height * 0.50} r="2.5" fill={leafGlow} opacity="0.14" />
+        {/* ── LAYER 2 — Mid leaves (main visible forest canopy) ── */}
+        {/* Top-right cluster */}
+        <LeafShape cx={W - 18} cy={20}   hw={18} hh={46} angle={-42} fill={mid1} opacity={0.50} />
+        <LeafShape cx={W - 40} cy={55}   hw={16} hh={40} angle={22}  fill={mid2} opacity={0.45} />
+        <LeafShape cx={W - 10} cy={90}   hw={20} hh={50} angle={-18} fill={mid1} opacity={0.48} />
+        <LeafShape cx={W - 35} cy={130}  hw={15} hh={38} angle={35}  fill={mid2} opacity={0.42} />
+        <LeafShape cx={W - 15} cy={165}  hw={17} hh={44} angle={-28} fill={mid1} opacity={0.44} />
+        {/* Top-left cluster */}
+        <LeafShape cx={12}     cy={30}   hw={17} hh={44} angle={38}  fill={mid1} opacity={0.46} />
+        <LeafShape cx={35}     cy={68}   hw={15} hh={38} angle={-22} fill={mid2} opacity={0.42} />
+        <LeafShape cx={8}      cy={108}  hw={18} hh={46} angle={50}  fill={mid1} opacity={0.44} />
+        <LeafShape cx={38}     cy={148}  hw={14} hh={36} angle={-38} fill={mid2} opacity={0.40} />
+        {/* Mid-screen side accents */}
+        <LeafShape cx={W - 8}  cy={H * 0.42} hw={16} hh={40} angle={25}  fill={mid1} opacity={0.38} />
+        <LeafShape cx={10}     cy={H * 0.50} hw={14} hh={36} angle={-20} fill={mid2} opacity={0.36} />
+        {/* Bottom corners */}
+        <LeafShape cx={W - 22} cy={H - 40} hw={18} hh={46} angle={-32} fill={mid1} opacity={0.44} />
+        <LeafShape cx={W - 48} cy={H - 15} hw={15} hh={38} angle={18}  fill={mid2} opacity={0.40} />
+        <LeafShape cx={22}     cy={H - 35} hw={17} hh={44} angle={42}  fill={mid1} opacity={0.42} />
+        <LeafShape cx={48}     cy={H - 12} hw={14} hh={36} angle={-15} fill={mid2} opacity={0.38} />
+
+        {/* ── LAYER 3 — Foreground accents (crisp, identity leaves) ── */}
+        <LeafShape cx={W - 22} cy={16}   hw={12} hh={30} angle={-55} fill={fg1} opacity={0.65} />
+        <LeafShape cx={W - 48} cy={44}   hw={11} hh={28} angle={30}  fill={fg1} opacity={0.60} />
+        <LeafShape cx={18}     cy={22}   hw={12} hh={30} angle={50}  fill={fg1} opacity={0.62} />
+        <LeafShape cx={44}     cy={52}   hw={10} hh={26} angle={-28} fill={fg1} opacity={0.55} />
+        <LeafShape cx={W - 28} cy={H - 30} hw={11} hh={28} angle={38}  fill={fg1} opacity={0.60} />
+        <LeafShape cx={24}     cy={H - 28} hw={12} hh={30} angle={-45} fill={fg1} opacity={0.58} />
+
+        {/* Vine stems connecting clusters */}
+        <Path d={`M ${W} 0 Q ${W - 30} 60 ${W - 20} 120 Q ${W - 10} 180 ${W - 35} 240`}
+          stroke={mid1} strokeWidth="1.5" fill="none" strokeLinecap="round" opacity="0.30" />
+        <Path d={`M 0 0 Q 28 50 18 110 Q 8 170 32 220`}
+          stroke={mid1} strokeWidth="1.5" fill="none" strokeLinecap="round" opacity="0.28" />
+        <Path d={`M ${W} ${H} Q ${W - 28} ${H - 60} ${W - 18} ${H - 120}`}
+          stroke={mid2} strokeWidth="1.2" fill="none" strokeLinecap="round" opacity="0.26" />
+        <Path d={`M 0 ${H} Q 26 ${H - 55} 16 ${H - 115}`}
+          stroke={mid2} strokeWidth="1.2" fill="none" strokeLinecap="round" opacity="0.24" />
+
       </Svg>
     </View>
   );

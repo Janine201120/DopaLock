@@ -36,7 +36,7 @@ type ThemeInfo = {
 
 const ALL_THEMES: ThemeInfo[] = [
   { id: "floral",    name: "Soft & Floral", emoji: "🌸", description: "Warm beige & lavender",    unlockDay: 0,  preview: ["#9b8ec4", "#7ab89c", "#f7f2ec"] },
-  { id: "forest",    name: "Black Forest",  emoji: "🌲", description: "Deep dark forest vibes",   unlockDay: 0,  preview: ["#4ade80", "#22c55e", "#0e1a12"] },
+  { id: "forest",    name: "Black Forest",  emoji: "🌲", description: "Deep dark forest vibes",   unlockDay: 0,  preview: ["#3E7A5E", "#4E6F58", "#1E2F23"] },
   { id: "default",   name: "Spring",        emoji: "🌷", description: "Fresh pastels & bloom",    unlockDay: 0,  preview: ["#16a34a", "#86efac", "#f0fdf4"] },
   { id: "fruit",     name: "Fruity",        emoji: "🍓", description: "Bold fruity & fresh",      unlockDay: 0,  preview: ["#dc2626", "#fb7185", "#fff1f2"] },
   { id: "cleangirl", name: "Clean Girl",    emoji: "✨", description: "Warm gold aesthetic",      unlockDay: 0,  preview: ["#b45309", "#fbbf24", "#fefce8"] },
@@ -84,7 +84,7 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
   type TC = { h: string; c1: string; c2: string; c3: string; c4: string; ic: string; tx: string; nb: string; ni: string; lc: string; dark: boolean };
   const T: Record<string, TC> = {
     floral:    { h: "#fce7f3", c1: "#fce4f3", c2: "#fdf5c0", c3: "#ead8f8", c4: "#d4f0e8", ic: "#9b8ec4", tx: "#5c3a5a", nb: "#ede8df", ni: "#9b8ec4", lc: "#9b8d9b", dark: false },
-    forest:    { h: "#132218", c1: "#1a3822", c2: "#3a2814", c3: "#283318", c4: "#1a3025", ic: "#4ade80", tx: "#d4e8d8", nb: "#0e1a12", ni: "#4ade80", lc: "#5a9a6a", dark: true  },
+    forest:    { h: "#1a2e1e", c1: "#2F4F3A", c2: "#3B5D46", c3: "#4E6F58", c4: "#6B8F71", ic: "#3E7A5E", tx: "#cce8d4", nb: "#1E2F23", ni: "#3E7A5E", lc: "#7aaa8a", dark: true  },
     default:   { h: "#dcfce7", c1: "#dcfce7", c2: "#fce7f3", c3: "#fef9c3", c4: "#e0f7fa", ic: "#16a34a", tx: "#14532d", nb: "#f0fdf4", ni: "#16a34a", lc: "#52a07a", dark: false },
     fruit:     { h: "#ffe4e6", c1: "#fee2e2", c2: "#ffedd5", c3: "#dcfce7", c4: "#fce7f3", ic: "#dc2626", tx: "#7f1d1d", nb: "#fff1f2", ni: "#dc2626", lc: "#b91c1c", dark: false },
     cleangirl: { h: "#fef9c3", c1: "#fef3c7", c2: "#fde68a", c3: "#fef9c3", c4: "#fffbeb", ic: "#b45309", tx: "#713f12", nb: "#fefce8", ni: "#b45309", lc: "#92650a", dark: false },
@@ -116,20 +116,64 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
           <SvgCircle cx="264" cy="96" r="4.5" fill="#f472b6" opacity="0.7"  />
         </>
       );
-      case "forest": return (
-        <>
-          <Rect x="0" y="0" width="300" height="120" fill="#0a1a0e" opacity="0.6" />
-          <Ellipse cx="270" cy="12" rx="34" ry="14" fill="#166534" opacity="0.7"  transform="rotate(-28 270 12)" />
-          <Ellipse cx="250" cy="34" rx="28" ry="12" fill="#15803d" opacity="0.65" transform="rotate(18 250 34)"  />
-          <Ellipse cx="282" cy="60" rx="30" ry="13" fill="#166534" opacity="0.68" transform="rotate(-18 282 60)" />
-          <Ellipse cx="258" cy="82" rx="26" ry="11" fill="#15803d" opacity="0.62" transform="rotate(28 258 82)"  />
-          <Ellipse cx="274" cy="108" rx="32" ry="13" fill="#166534" opacity="0.70" transform="rotate(10 274 108)"/>
-          <Path d="M266 14 L254 28" stroke="#052e16" strokeWidth="2" opacity="0.6" />
-          <Path d="M260 60 L248 74" stroke="#052e16" strokeWidth="2" opacity="0.6" />
-          <SvgCircle cx="10" cy="30" r="16" fill="#0d2818" opacity="0.7" />
-          <SvgCircle cx="6"  cy="90" r="20" fill="#0d2818" opacity="0.6" />
-        </>
-      );
+      case "forest": return (() => {
+        // Real leaf shape helper: pointed oval centered at origin
+        const lp = (hw: number, hh: number) =>
+          `M 0 ${-hh} C ${hw} ${-hh*0.44} ${hw} ${hh*0.44} 0 ${hh} C ${-hw} ${hh*0.44} ${-hw} ${-hh*0.44} 0 ${-hh} Z`;
+        // Midrib helper
+        const mid = (hh: number) => `M 0 ${-hh*0.8} L 0 ${hh*0.8}`;
+        const L1 = "#152619"; // bg layer — darkest
+        const L2 = "#2A5C3A"; // mid layer
+        const L3 = "#3B6B4A"; // lighter mid
+        const L4 = "#4E7A5C"; // foreground accent
+        return (
+          <>
+            {/* Dark base tint */}
+            <Rect x="0" y="0" width="300" height="120" fill="#111e15" opacity="0.55" />
+
+            {/* ── LAYER 1: Background (very soft, large) ── */}
+            <Path d={lp(18,46)} fill={L1} opacity="0.20" transform="translate(292 8) rotate(-38)"  />
+            <Path d={lp(16,40)} fill={L1} opacity="0.18" transform="translate(296 62) rotate(22)"  />
+            <Path d={lp(17,43)} fill={L1} opacity="0.17" transform="translate(290 110) rotate(-50)" />
+            <Path d={lp(16,40)} fill={L1} opacity="0.17" transform="translate(6 14) rotate(35)"     />
+            <Path d={lp(15,38)} fill={L1} opacity="0.15" transform="translate(4 96) rotate(-28)"    />
+
+            {/* ── LAYER 2: Mid leaves (main canopy, clearly visible) ── */}
+            {/* Right side */}
+            <Path d={lp(12,30)} fill={L2} opacity="0.52" transform="translate(278 5) rotate(-48)"  />
+            <Path d={mid(30)}   stroke={L2} strokeWidth="0.5" opacity="0.25" transform="translate(278 5) rotate(-48)"  />
+            <Path d={lp(11,28)} fill={L3} opacity="0.48" transform="translate(294 24) rotate(26)"  />
+            <Path d={mid(28)}   stroke={L3} strokeWidth="0.5" opacity="0.25" transform="translate(294 24) rotate(26)"  />
+            <Path d={lp(13,32)} fill={L2} opacity="0.50" transform="translate(284 48) rotate(-20)" />
+            <Path d={mid(32)}   stroke={L2} strokeWidth="0.5" opacity="0.25" transform="translate(284 48) rotate(-20)" />
+            <Path d={lp(11,28)} fill={L3} opacity="0.46" transform="translate(294 72) rotate(38)"  />
+            <Path d={lp(12,30)} fill={L2} opacity="0.48" transform="translate(280 98) rotate(-26)"  />
+            <Path d={lp(11,27)} fill={L3} opacity="0.44" transform="translate(292 116) rotate(18)" />
+            {/* Left side */}
+            <Path d={lp(11,28)} fill={L2} opacity="0.50" transform="translate(14 6) rotate(44)"    />
+            <Path d={mid(28)}   stroke={L2} strokeWidth="0.5" opacity="0.25" transform="translate(14 6) rotate(44)"    />
+            <Path d={lp(10,26)} fill={L3} opacity="0.45" transform="translate(4 28) rotate(-32)"   />
+            <Path d={lp(12,30)} fill={L2} opacity="0.48" transform="translate(18 56) rotate(52)"   />
+            <Path d={lp(10,25)} fill={L3} opacity="0.42" transform="translate(6 84) rotate(-40)"   />
+            <Path d={lp(11,27)} fill={L2} opacity="0.46" transform="translate(16 112) rotate(28)"  />
+
+            {/* ── LAYER 3: Foreground accents (sharp, identity) ── */}
+            <Path d={lp(8,20)}  fill={L4} opacity="0.68" transform="translate(272 4) rotate(-58)"  />
+            <Path d={mid(20)}   stroke={L4} strokeWidth="0.6" opacity="0.40" transform="translate(272 4) rotate(-58)"  />
+            <Path d={lp(7,18)}  fill={L4} opacity="0.62" transform="translate(292 18) rotate(32)"  />
+            <Path d={lp(8,20)}  fill={L4} opacity="0.65" transform="translate(280 40) rotate(-24)" />
+            <Path d={lp(7,18)}  fill={L4} opacity="0.60" transform="translate(10 5) rotate(50)"    />
+            <Path d={mid(18)}   stroke={L4} strokeWidth="0.6" opacity="0.40" transform="translate(10 5) rotate(50)"    />
+            <Path d={lp(7,18)}  fill={L4} opacity="0.58" transform="translate(4 30) rotate(-36)"   />
+            <Path d={lp(8,20)}  fill={L4} opacity="0.62" transform="translate(282 112) rotate(40)" />
+            <Path d={lp(7,18)}  fill={L4} opacity="0.60" transform="translate(12 114) rotate(-42)" />
+
+            {/* Vine stems */}
+            <Path d="M300 0 Q275 30 285 60 Q295 90 278 120" stroke={L3} strokeWidth="1.2" fill="none" opacity="0.30" />
+            <Path d="M0 0 Q22 28 14 58 Q6 88 20 120"        stroke={L3} strokeWidth="1.2" fill="none" opacity="0.28" />
+          </>
+        );
+      })();
       case "default": return (
         <>
           <Rect x="0" y="0" width="300" height="120" fill="#bbf7d0" opacity="0.35" />
