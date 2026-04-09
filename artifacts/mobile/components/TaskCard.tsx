@@ -201,9 +201,21 @@ export function TaskCard({ task, onComplete }: Props) {
   const palette = themePalette[paletteIdx % themePalette.length];
   const cardBg = task.completed ? colors.secondary : palette.bg;
   const cardTextColor = task.completed ? colors.mutedForeground : palette.color;
+
+  // Black Forest: doodle icons are dark/minimal on a crisp white circle
+  const isForest = themeVariant === "forest";
+  const iconColor = task.completed
+    ? colors.success
+    : isForest
+      ? "#1A1A1A"
+      : palette.color;
   const iconCircleBg = task.completed
     ? colors.success + "22"
-    : "rgba(255,255,255,0.65)";
+    : isForest
+      ? "rgba(255,255,255,0.92)"
+      : "rgba(255,255,255,0.65)";
+  // Camera label text: dark for forest (label bg is white), palette color otherwise
+  const cameraLabelTextColor = isForest ? "#2A3828" : palette.color;
 
   const triggerSparkle = () => {
     sparkleFade.setValue(1);
@@ -327,7 +339,7 @@ export function TaskCard({ task, onComplete }: Props) {
     },
     cameraLabelText: {
       fontSize: 10,
-      color: palette.color,
+      color: cameraLabelTextColor,
       fontWeight: "700",
     },
     thumbnail: {
@@ -365,8 +377,9 @@ export function TaskCard({ task, onComplete }: Props) {
           <View style={styles.iconCircle}>
             <Feather
               name={task.completed ? "check" : (iconInfo.icon as any)}
-              size={24}
-              color={task.completed ? colors.success : palette.color}
+              size={isForest ? 22 : 24}
+              strokeWidth={isForest ? 2.5 : 2}
+              color={iconColor}
             />
           </View>
 
