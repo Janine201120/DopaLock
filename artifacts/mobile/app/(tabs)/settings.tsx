@@ -325,18 +325,78 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
       );
       case "soft": return (
         <>
-          <Rect x="0" y="0" width="300" height="120" fill="#0a0318" opacity="0.7" />
-          <SvgCircle cx="264" cy="12"  r="34" fill="#4c1d95" opacity="0.25" />
-          <SvgCircle cx="282" cy="50"  r="26" fill="#6d28d9" opacity="0.20" />
-          <SvgCircle cx="260" cy="94"  r="30" fill="#4c1d95" opacity="0.22" />
-          {[260,272,248,290,240,280,255,295,245,275,265,285].map((x, i) =>
-            <SvgCircle key={i} cx={x} cy={[4,14,24,8,36,30,48,20,60,56,72,42][i]} r="1.5" fill="white" opacity={[0.8,0.6,0.7,0.5,0.75,0.55,0.65,0.45,0.7,0.6,0.5,0.4][i]} />
-          )}
-          {[10,20,6,14,18,8,22,12].map((x, i) =>
-            <SvgCircle key={i} cx={x} cy={[100,110,80,90,115,70,95,105][i]} r="1.2" fill="white" opacity={[0.5,0.4,0.6,0.45,0.35,0.55,0.42,0.38][i]} />
-          )}
-          <SvgCircle cx="268" cy="38" r="10" fill="none" stroke="#a78bfa" strokeWidth="1.5" opacity="0.35" />
-          <SvgCircle cx="260" cy="78" r="7"  fill="none" stroke="#8b5cf6" strokeWidth="1"   opacity="0.30" />
+          <Rect x="0" y="0" width="300" height="120" fill="#060212" opacity="0.64" />
+          {/* Nebula glows */}
+          <Ellipse cx="100" cy="40"  rx="90" ry="32" fill="#3018A8" opacity="0.07" />
+          <Ellipse cx="220" cy="85"  rx="80" ry="28" fill="#580890" opacity="0.06" />
+          {/* Stars */}
+          {[
+            [14,4,1.4,0.80],[38,8,1.2,0.65],[70,3,1.7,0.90],[96,10,1.3,0.72],
+            [124,5,1.5,0.85],[158,2,1.2,0.60],[186,9,1.5,0.78],[210,4,1.1,0.55],
+            [234,7,1.8,0.88],[8,20,1.3,0.70],[50,22,1.6,0.82],[80,18,1.2,0.58],
+            [110,28,1.5,0.75],[148,16,1.1,0.65],[172,25,1.4,0.80],[200,18,2.0,0.92],
+            [20,40,1.3,0.62],[55,48,1.5,0.85],[90,38,1.1,0.58],[130,44,1.7,0.78],
+            [6,60,1.9,0.90],[44,68,1.3,0.72],[82,62,1.5,0.82],[118,70,1.1,0.55],
+            [10,85,1.4,0.75],[46,90,1.7,0.88],[84,82,1.2,0.65],[120,88,1.0,0.80],
+            [162,60,1.8,0.55],[165,30,1.3,0.68],[200,50,1.0,0.52],
+          ].map(([sx,sy,sr,op],i) => (
+            <SvgCircle key={i} cx={sx} cy={sy} r={sr} fill="#FFFFFF" opacity={op} />
+          ))}
+          {/* Sparkle stars */}
+          {[[80,8,6],[10,42,5]].map(([sx,sy,sz],i) => (
+            <G key={i} opacity={[0.78,0.55][i]}>
+              <Path d={`M ${sx} ${sy-sz} L ${sx} ${sy+sz} M ${sx-sz} ${sy} L ${sx+sz} ${sy}`}
+                stroke="#FFFFFF" strokeWidth="0.8" strokeLinecap="round" />
+              <SvgCircle cx={sx} cy={sy} r="1.2" fill="#FFFFFF" />
+            </G>
+          ))}
+          {/* Large planet top-right, half off */}
+          <SvgCircle cx="298" cy="-8" r="52"  fill="#181030" opacity="0.90" />
+          <SvgCircle cx="298" cy="-8" r="50"  fill="#22184A" opacity="0.65" />
+          <Path d="M 248 28 Q 272 14 302 30" stroke="#40308A" strokeWidth="8"  fill="none" opacity="0.30" />
+          <Path d="M 240 36 Q 268 22 302 40" stroke="#30206A" strokeWidth="5"  fill="none" opacity="0.22" />
+          {/* Saturn */}
+          <SvgCircle cx="186" cy="24" r="13" fill="#221848" />
+          <SvgCircle cx="186" cy="24" r="12" fill="#2E2058" />
+          <Ellipse cx="186" cy="24" rx="30" ry="9"  fill="none" stroke="#5040B0" strokeWidth="2.2" opacity="0.68" />
+          <Ellipse cx="186" cy="24" rx="24" ry="7"  fill="none" stroke="#7060C8" strokeWidth="1.4" opacity="0.50" />
+          <Ellipse cx="180" cy="20" rx="5" ry="3" fill="#4A3878" opacity="0.45" />
+          {/* Small planet */}
+          <SvgCircle cx="50" cy="75" r="7" fill="#221838" opacity="0.62" />
+          <SvgCircle cx="50" cy="75" r="6.5" fill="#2E2050" opacity="0.62" />
+          {/* Shooting star */}
+          <Path d="M 148 18 L 172 8" stroke="#FFFFFF" strokeWidth="1.6" strokeLinecap="round" opacity="0.74" />
+          <Path d="M 148 18 L 168 10" stroke="#C0A8FF" strokeWidth="3.5" strokeLinecap="round" opacity="0.26" />
+          {/* Constellation */}
+          {(() => {
+            const cp: [number,number][] = [[90,6],[106,3],[122,8],[120,16],[106,18],[90,14]];
+            return (
+              <G opacity="0.40">
+                {cp.map(([cx2,cy2],i)=>i<cp.length-1
+                  ? <Path key={i} d={`M ${cx2} ${cy2} L ${cp[i+1][0]} ${cp[i+1][1]}`} stroke="#A090D0" strokeWidth="0.7" strokeLinecap="round" />
+                  : null
+                )}
+                <Path d={`M ${cp[cp.length-1][0]} ${cp[cp.length-1][1]} L ${cp[0][0]} ${cp[0][1]}`} stroke="#A090D0" strokeWidth="0.7" strokeLinecap="round" />
+                {cp.map(([cx2,cy2],i)=><SvgCircle key={i} cx={cx2} cy={cy2} r="1.8" fill="#D0C8FF" />)}
+              </G>
+            );
+          })()}
+          {/* Astronaut — left area */}
+          <G transform="translate(24, 72)" opacity="0.72">
+            <Path d="M -6 14 Q -8 20 -7 24"  stroke="#221848" strokeWidth="5.5" fill="none" strokeLinecap="round" />
+            <Path d="M  6 14 Q  8 20  7 24"  stroke="#221848" strokeWidth="5.5" fill="none" strokeLinecap="round" />
+            <Path d="M -9 -2 Q -16 2 -17 8"  stroke="#221848" strokeWidth="5.5" fill="none" strokeLinecap="round" />
+            <Path d="M  9 -2 Q  16 2  17 8"  stroke="#221848" strokeWidth="5.5" fill="none" strokeLinecap="round" />
+            <Ellipse cx="0" cy="5" rx="9.5" ry="11" fill="#1E1040" />
+            <Ellipse cx="0" cy="-12" rx="10" ry="11" fill="#1E1040" />
+            <Ellipse cx="0" cy="-12" rx="7" ry="7" fill="#7060D0" opacity="0.40" />
+            <Ellipse cx="0" cy="-12" rx="10" ry="11" fill="none" stroke="#5040B0" strokeWidth="1.4" opacity="0.70" />
+            <Path d="M -6 -16 Q 0 -19 6 -16" stroke="#C0A8FF" strokeWidth="0.8" fill="none" opacity="0.65" />
+            <Path d="M -22 8 Q -38 -4 -42 -16" stroke="#6050A8" strokeWidth="1" fill="none" strokeLinecap="round" opacity="0.55" />
+          </G>
+          {/* Cosmic dust bottom */}
+          <Path d="M 0 120 Q 80 112 160 120 Q 230 126 300 114 L 300 120 L 0 120 Z"
+            fill="#221848" opacity="0.32" />
         </>
       );
       case "minimal": return (
@@ -352,155 +412,210 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
         </>
       );
       case "autumn": {
-        const lf = (cx: number, cy: number, len: number, w: number, a: number) => {
-          const r = (a * Math.PI) / 180;
-          const [co, si] = [Math.cos(r), Math.sin(r)];
-          const [tx, ty] = [cx+co*len, cy+si*len];
-          const [bx, by] = [cx-co*len, cy-si*len];
-          const [px, py] = [-si*w, co*w];
-          return `M${bx} ${by} Q${cx+px} ${cy+py} ${tx} ${ty} Q${cx-px} ${cy-py} ${bx} ${by} Z`;
+        const ml = (cx: number, cy: number, r: number, angleDeg: number) => {
+          const rad = (angleDeg * Math.PI) / 180;
+          const co = Math.cos(rad), si = Math.sin(rad);
+          const rot = (x: number, y: number) => `${cx+(x*co-y*si)*r} ${cy+(x*si+y*co)*r}`;
+          const pts = [
+            [0,-1],[0.12,-0.68],[0.30,-0.78],[0.22,-0.52],
+            [0.62,-0.22],[0.44,0.05],[0.58,0.28],[0.28,0.22],
+            [0.12,0.62],[0,0.42],[-0.12,0.62],[-0.28,0.22],
+            [-0.58,0.28],[-0.44,0.05],[-0.62,-0.22],[-0.22,-0.52],
+            [-0.30,-0.78],[-0.12,-0.68],
+          ].map(([x,y]) => rot(x,y));
+          return `M ${pts.join(' L ')} Z`;
         };
         return (
           <>
-            <Rect x="0" y="0" width="300" height="120" fill="#FDF5E8" opacity="0.90" />
+            <Rect x="0" y="0" width="300" height="120" fill="#F4D8A0" opacity="0.42" />
 
-            {/* Branch — top-left */}
-            <Path d="M -5 -4 Q 12 24 20 65"  stroke="#8B5530" strokeWidth="4" strokeLinecap="round" fill="none" opacity="0.78" />
-            <Path d="M 6 22 Q 28 10 46 18"   stroke="#8B5530" strokeWidth="2.2" strokeLinecap="round" fill="none" opacity="0.75" />
-            <Path d="M 10 40 Q 28 30 40 37"  stroke="#8B5530" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.70" />
+            {/* Harvest moon — upper-right */}
+            <SvgCircle cx="248" cy="32" r="46" fill="#FAE8A0" opacity="0.18" />
+            <SvgCircle cx="248" cy="32" r="32" fill="#FAE8A0" opacity="0.22" />
+            <SvgCircle cx="248" cy="32" r="22" fill="#F5D880" opacity="0.88" />
+            <Ellipse cx="240" cy="26" rx="6" ry="4" fill="#E8C060" opacity="0.30" />
+            {/* Wispy cloud */}
+            <Path d="M 210 30 Q 226 24 238 32 Q 252 38 268 28"
+              stroke="#E8E0C0" strokeWidth="7" fill="none" opacity="0.18" strokeLinecap="round" />
 
-            {/* Branch leaves */}
-            <Path d={lf(44, 22, 9, 4,   94)} fill="#D98C10" opacity="0.88" />
-            <Path d={lf(30,  8, 8, 3.5, 74)} fill="#CC5418" opacity="0.82" />
-            <Path d={lf(28, 42, 8, 3.5,108)} fill="#E8AC18" opacity="0.80" />
-            {/* Berry dots */}
-            <SvgCircle cx="36" cy="18" r="2.5" fill="#CC5418" opacity="0.65" />
-            <SvgCircle cx="31" cy="24" r="2"   fill="#CC5418" opacity="0.55" />
+            {/* Gnarled tree — right side */}
+            <G opacity="0.80">
+              <Path d="M 305 120 Q 295 90 290 60 Q 292 38 284 12"
+                stroke="#2E1206" strokeWidth="11" fill="none" strokeLinecap="round" />
+              <Path d="M 290 60 Q 270 50 256 38"
+                stroke="#2E1206" strokeWidth="6" fill="none" strokeLinecap="round" />
+              <Path d="M 291 50 Q 298 36 304 22"
+                stroke="#2E1206" strokeWidth="5" fill="none" strokeLinecap="round" />
+              <Path d="M 284 12 Q 274 4 268 -2"
+                stroke="#2E1206" strokeWidth="3" fill="none" strokeLinecap="round" />
+              <Path d="M 284 12 Q 292 2 296 -2"
+                stroke="#2E1206" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+              <Path d="M 290 80 Q 274 74 262 68"
+                stroke="#2E1206" strokeWidth="4" fill="none" strokeLinecap="round" />
+            </G>
 
-            {/* Sun + clouds */}
-            <SvgCircle cx="240" cy="22" r="28" fill="#FAE090" opacity="0.38" />
-            <SvgCircle cx="240" cy="22" r="18" fill="#FAE090" opacity="0.45" />
-            <SvgCircle cx="240" cy="22" r="12" fill="#F5C460" opacity="0.78" />
-            <SvgCircle cx="218" cy="32" r="12" fill="#F4E0CC" opacity="0.60" />
-            <SvgCircle cx="228" cy="24" r="14" fill="#F4E0CC" opacity="0.58" />
-            <SvgCircle cx="244" cy="34" r="11" fill="#F4E0CC" opacity="0.55" />
+            {/* Maple leaves */}
+            <Path d={ml( 20, 10, 11, 20)} fill="#C83818" opacity="0.70" />
+            <Path d={ml( 72,  6,  9,-35)} fill="#D86018" opacity="0.62" />
+            <Path d={ml(128, 14, 10, 55)} fill="#D8A010" opacity="0.58" />
+            <Path d={ml( 38, 38, 12, 42)} fill="#D86018" opacity="0.65" />
+            <Path d={ml(110, 32,  9,-15)} fill="#D8A010" opacity="0.55" />
+            <Path d={ml( 14, 62,  9, 80)} fill="#8A2808" opacity="0.52" />
+            <Path d={ml( 70, 56,  8,-48)} fill="#C83818" opacity="0.60" />
+            <Path d={ml(145, 58, 10, 28)} fill="#D86018" opacity="0.55" />
+            <Path d={ml( 50, 80,  9, 62)} fill="#D8A010" opacity="0.52" />
+            <Path d={ml(115, 86, 11,-30)} fill="#C83818" opacity="0.62" />
+            <Path d={ml(175, 20,  8, 18)} fill="#8A2808" opacity="0.48" />
+            <Path d={ml( 92, 44,  7,-65)} fill="#D8A010" opacity="0.50" />
 
-            {/* Scattered leaves */}
-            <Path d={lf(100, 12, 7, 3,   28)} fill="#D98C10" opacity="0.58" />
-            <Path d={lf(155, 30, 8, 3.5,-22)} fill="#CC5418" opacity="0.55" />
-            <Path d={lf(205, 14, 6, 2.8, 50)} fill="#E8AC18" opacity="0.50" />
-            <Path d={lf( 65, 68, 7, 3,  -36)} fill="#9C3E18" opacity="0.55" />
-            <Path d={lf(190, 76, 7, 3,   14)} fill="#D98C10" opacity="0.50" />
-            <Path d={lf(260, 55, 7, 3,  -16)} fill="#9C3E18" opacity="0.48" />
-            <Path d={lf(130, 90, 7, 3,   40)} fill="#CC5418" opacity="0.48" />
+            {/* Flying crows */}
+            {([[58,22],[84,16],[112,24]] as [number,number][]).map(([cx2,cy2],i) => (
+              <G key={i} opacity={[0.68,0.58,0.50][i]}>
+                <Ellipse cx={cx2} cy={cy2} rx="2.5" ry="1.5" fill="#1A0604" />
+                <Path d={`M ${cx2} ${cy2} Q ${cx2+7} ${cy2-5} ${cx2+12} ${cy2}`}   stroke="#1A0604" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+                <Path d={`M ${cx2} ${cy2} Q ${cx2-7} ${cy2-5} ${cx2-12} ${cy2}`}   stroke="#1A0604" strokeWidth="1.6" fill="none" strokeLinecap="round" />
+              </G>
+            ))}
 
-            {/* Pumpkin — bottom-left */}
-            <Ellipse cx="18" cy="110" rx="11" ry="12" fill="#E27828" opacity="0.75" />
-            <Ellipse cx="30" cy="108" rx="13" ry="14" fill="#E27828" opacity="0.78" />
-            <Ellipse cx="42" cy="110" rx="11" ry="12" fill="#E27828" opacity="0.75" />
-            <Path d="M 18 97 Q 13 108 18 120" stroke="#C86018" strokeWidth="1.3" fill="none" opacity="0.58" />
-            <Path d="M 30 95 Q 25 108 30 120" stroke="#C86018" strokeWidth="1.3" fill="none" opacity="0.58" />
-            <Path d="M 42 97 Q 47 108 42 120" stroke="#C86018" strokeWidth="1.3" fill="none" opacity="0.58" />
-            <Path d="M 30 95 Q 32 89 30 84" stroke="#5A8028" strokeWidth="2.8" strokeLinecap="round" fill="none" opacity="0.78" />
+            {/* Leaf-pile ground */}
+            <Path d="M 0 100 Q 80 92 160 100 Q 220 106 280 100 L 300 120 L 0 120 Z"
+              fill="#C87840" opacity="0.30" />
+            {[[16,108],[38,106],[60,110],[84,107]].map(([lx,ly],i)=>(
+              <Path key={i} d={ml(lx, ly, 7+i, i*25-30)} fill={["#C83818","#D86018","#D8A010","#8A2808"][i]} opacity={0.55+i*0.04} />
+            ))}
 
-            {/* Cute mushroom — bottom-left */}
-            <Rect x="62" y="100" width="12" height="14" rx="3" fill="#EAD5A8" opacity="0.75" />
-            <Path d="M 54 102 Q 54 86 68 84 Q 82 86 82 102 Z" fill="#F0DEBB" opacity="0.80" />
-            <SvgCircle cx="64" cy="94" r="2.8" fill="#CC5018" opacity="0.52" />
-            <SvgCircle cx="72" cy="91" r="2.5" fill="#CC5018" opacity="0.48" />
-            <SvgCircle cx="71" cy="98" r="2"   fill="#CC5018" opacity="0.42" />
+            {/* Campfire — bottom-left */}
+            <G transform="translate(194, 112)" opacity="0.82">
+              <Path d="M -10 4 Q 0 1 10 4"  stroke="#5A2A10" strokeWidth="5" fill="none" strokeLinecap="round" />
+              <Path d="M 0 4 Q -4 -4 -2 -12 Q 0 -16 2 -12 Q 4 -4 0 4 Z" fill="#E05818" opacity="0.92" />
+              <Path d="M 0 4 Q -2 -2 0 -8 Q 2 -2 0 4 Z" fill="#F8D040" />
+            </G>
 
-            {/* Acorn — bottom center */}
-            <SvgCircle cx="155" cy="114" r="9" fill="#C88040" opacity="0.70" />
-            <Path d="M 146 110 Q 155 105 164 110 Q 164 98 155 96 Q 146 98 146 110 Z" fill="#7A4818" opacity="0.75" />
-            <Path d="M 155 96 Q 156 90 155 85" stroke="#8B5530" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.68" />
-
-            {/* Sage sprig — right lower */}
-            <Path d="M 242 120 Q 238 100 246 78" stroke="#909858" strokeWidth="1.3" fill="none" strokeLinecap="round" opacity="0.58" />
-            <Path d={lf(241, 108, 7, 2.8, 44)} fill="#909858" opacity="0.58" />
-            <Path d={lf(243,  96, 7, 2.8, 50)} fill="#909858" opacity="0.52" />
-            <Path d={lf(244,  84, 7, 2.8, 46)} fill="#909858" opacity="0.46" />
-
-            {/* Berry branch — left mid */}
-            <Path d="M 0 90 Q 2 72 8 58"  stroke="#8B5530" strokeWidth="1.2" fill="none" strokeLinecap="round" opacity="0.62" />
-            <SvgCircle cx="8"  cy="58" r="3" fill="#CC5418" opacity="0.72" />
-            <SvgCircle cx="12" cy="52" r="2.5" fill="#CC5418" opacity="0.65" />
-            <SvgCircle cx="5"  cy="52" r="2"   fill="#CC5418" opacity="0.58" />
+            {/* Hedgehog — bottom-right */}
+            <G transform="translate(233, 112)" opacity="0.75">
+              <Ellipse cx="0" cy="0" rx="14" ry="9" fill="#8A5028" />
+              {[[-8,-8,-40],[-4,-9,-60],[0,-9,-90],[4,-9,-120],[8,-8,-140],[-11,-3,-20],[11,-3,-160]].map(([sx,sy,sa],i)=>(
+                <Path key={i} d={`M ${sx} ${sy} L ${sx+Math.cos((sa*Math.PI)/180)*5} ${sy+Math.sin((sa*Math.PI)/180)*5}`}
+                  stroke="#A07840" strokeWidth="1.2" strokeLinecap="round" opacity="0.78" />
+              ))}
+              <Ellipse cx="10" cy="2" rx="6" ry="5.5" fill="#6A3518" />
+              <Ellipse cx="14" cy="3.5" rx="2" ry="1.5" fill="#2E1206" />
+              <SvgCircle cx="11" cy="0" r="1.5" fill="#2E1206" />
+            </G>
           </>
         );
       }
       case "summer": return (() => {
+        const hibMini = (cx: number, cy: number, r: number) => {
+          return [0,72,144,216,288].map((a,i) => {
+            const rd = (a * Math.PI) / 180;
+            return <Ellipse key={i}
+              cx={cx+Math.cos(rd)*r*0.55} cy={cy+Math.sin(rd)*r*0.55}
+              rx={r*0.42} ry={r*0.65} fill="#E84068" opacity="0.80"
+              transform={`rotate(${a+90} ${cx+Math.cos(rd)*r*0.55} ${cy+Math.sin(rd)*r*0.55})`} />;
+          });
+        };
         return (
           <>
-            <Rect x="0" y="0" width="300" height="120" fill="#FAF3E0" opacity="0.85" />
+            <Rect x="0" y="0" width="300" height="120" fill="#FFEEE8" opacity="0.45" />
 
-            {/* Sun */}
-            <SvgCircle cx="188" cy="20" r="14" fill="#FAE080" opacity="0.42" />
-            <SvgCircle cx="188" cy="20" r="10" fill="#F5C518" opacity="0.85" />
-            {[0,30,60,90,120,150,180,210,240,270,300,330].map((a,i) => {
-              const rad = (a * Math.PI) / 180;
-              return <Path key={i}
-                d={`M ${188+Math.cos(rad)*12} ${20+Math.sin(rad)*12} L ${188+Math.cos(rad)*18} ${20+Math.sin(rad)*18}`}
-                stroke="#E8B010" strokeWidth="1.5" strokeLinecap="round" opacity="0.52" />;
-            })}
+            {/* Rainbow arc */}
+            {["#E84040","#F08030","#F8D040","#50C040","#4080E8","#9040C8"].map((col, i) => (
+              <Path key={i}
+                d={`M 8 56 Q 150 ${-6+i*2} 294 56`}
+                stroke={col} strokeWidth="5" fill="none" opacity={0.09+i*0.01} strokeLinecap="round" />
+            ))}
 
-            {/* Birds */}
-            <Path d="M 158 8 Q 161 4 164 8"  stroke="#9A9080" strokeWidth="1.0" fill="none" strokeLinecap="round" opacity="0.42" />
-            <Path d="M 165 4 Q 168 0 171 4"  stroke="#9A9080" strokeWidth="1.0" fill="none" strokeLinecap="round" opacity="0.35" />
+            {/* Sun with sunglasses — upper-left */}
+            <SvgCircle cx="42" cy="24" r="30" fill="#FAE880" opacity="0.26" />
+            <SvgCircle cx="42" cy="24" r="18" fill="#F8C820" opacity="0.82" />
+            <Path d="M 30 21 Q 36 17 42 21 Q 48 17 54 21 Q 50 26 42 26 Q 34 26 30 21 Z"
+              fill="#1A1A2A" opacity="0.80" />
+            <Path d="M 30 21 L 24 19" stroke="#1A1A2A" strokeWidth="1.5" opacity="0.75" />
 
-            {/* Palm — 3 thin lines, top-right */}
-            <Path d="M 305 0 Q 290 18 272 42"  stroke="#7AAB5A" strokeWidth="2.2" strokeLinecap="round" fill="none" opacity="0.38" />
-            <Path d="M 303 2 Q 278 10 254 16"  stroke="#7AAB5A" strokeWidth="1.6" strokeLinecap="round" fill="none" opacity="0.34" />
-            <Path d="M 303 2 Q 284 22 268 40"  stroke="#7AAB5A" strokeWidth="1.6" strokeLinecap="round" fill="none" opacity="0.30" />
+            {/* Palm fan — top-right */}
+            <G opacity="0.52">
+              {[[-22,-38],[-8,-44],[0,-42],[8,-44],[22,-38],[32,-28]].map(([dx,dy],i)=>(
+                <Path key={i} d={`M 305 4 Q ${305+dx*0.4} ${4+dy*0.55} ${305+dx} ${4+dy}`}
+                  stroke="#4A9028" strokeWidth={3.5-Math.abs(i-2.5)*0.6} fill="none" strokeLinecap="round" />
+              ))}
+            </G>
 
-            {/* Hat — upper-left */}
-            <Ellipse cx="6" cy="46" rx="24" ry="7" fill="#F0DDB0" stroke="#C8A860" strokeWidth="0.9" opacity="0.65" />
-            <Path d="M -14 46 Q -12 24 6 20 Q 24 24 26 46 Z" fill="#F0DDB0" stroke="#C8A860" strokeWidth="0.9" opacity="0.65" />
-            <Path d="M -14 41 Q 6 35 26 41" stroke="#F4909A" strokeWidth="3.5" strokeLinecap="round" fill="none" opacity="0.62" />
+            {/* Ice cream cone — partial right edge */}
+            <G transform="translate(285, 38)" opacity="0.82">
+              <Path d="M -10 0 L 0 26 L 10 0 Z" fill="#F0D080" />
+              <SvgCircle cx="0" cy="-2"  r="10" fill="#F8E080" />
+              <SvgCircle cx="0" cy="-16" r="9"  fill="#F8A0B8" />
+              <SvgCircle cx="0" cy="-28" r="8"  fill="#90C8F0" />
+              <SvgCircle cx="0" cy="-35" r="3.5" fill="#E83838" />
+            </G>
 
-            {/* Starfish — left edge */}
-            {([[8, 62, 7, 3],[14, 74, 5, 2]] as [number,number,number,number][]).map(([sx,sy,or2,ir2],i) => {
-              const pts: string[] = [];
-              for(let j=0;j<10;j++){const ang=((j*36)-90)*(Math.PI/180);const r2=j%2===0?or2:ir2;pts.push(`${sx+Math.cos(ang)*r2} ${sy+Math.sin(ang)*r2}`);}
-              return <Path key={i} d={`M ${pts.join(' L ')} Z`} fill="#F4956A" opacity={[0.45, 0.35][i]} />;
-            })}
+            {/* Hibiscus cluster */}
+            {hibMini(216, 18, 12)}
+            <SvgCircle cx="216" cy="18" r="3" fill="#F8E040" />
+            {hibMini(238, 32, 9)}
+            <SvgCircle cx="238" cy="32" r="2.2" fill="#F8E040" />
+            {hibMini(200, 30, 8)}
+            <SvgCircle cx="200" cy="30" r="1.8" fill="#F8E040" />
 
-            {/* Glass — right edge, half off */}
-            <Path d="M 291 30 L 288 108 L 304 108 L 301 30 Z" fill="#C8E8F4" opacity="0.28" />
-            <Path d="M 291 30 L 288 108 L 304 108 L 301 30 Z" stroke="#90C8E4" strokeWidth="1.2" fill="none" opacity="0.70" />
-            <Rect x="289" y="46" width="8" height="7" rx="1.5" fill="#D8EFFF" opacity="0.68" />
-            <Rect x="295" y="40" width="7" height="8" rx="1.5" fill="#D8EFFF" opacity="0.58" />
-            <Path d="M 300 108 L 305 16" stroke="#F4A0A8" strokeWidth="1.8" strokeLinecap="round" opacity="0.68" />
+            {/* Watermelon popsicle — left */}
+            <G transform="translate(14, 46)" opacity="0.70">
+              <Rect x="-9" y="-20" width="18" height="22" rx="6" fill="#E85858" />
+              <Rect x="-9" y="-4"  width="18" height="6"  rx="0" fill="#7DC840" />
+              <Ellipse cx="-2" cy="-12" rx="1.2" ry="1.8" fill="#1A1A1A" opacity="0.50" />
+              <Ellipse cx=" 3" cy=" -9" rx="1.2" ry="1.8" fill="#1A1A1A" opacity="0.46" />
+              <Rect x="-2" y="2" width="4" height="12" rx="2" fill="#F0D088" />
+            </G>
 
-            {/* Coral squiggle */}
-            <Path d="M 85 70 Q 96 63 107 70 Q 118 77 129 70 Q 140 63 150 70"
-              stroke="#E87878" strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.48" />
+            {/* Tall tropical leaves — left side */}
+            <G opacity="0.52">
+              <Path d="M 8 72 Q -6 56 6 38"  stroke="#4A9028" strokeWidth="8"  fill="none" strokeLinecap="round" />
+              <Path d="M 14 72 Q 28 56 18 38" stroke="#4A9028" strokeWidth="7"  fill="none" strokeLinecap="round" />
+            </G>
 
-            {/* Wave */}
-            <Path d="M 0 88 Q 75 68 150 88 Q 225 108 300 88 L 300 120 L 0 120 Z"
-              fill="#B8DFF0" opacity="0.55" />
-            <Path d="M 0 88 Q 75 68 150 88 Q 225 108 300 88"
-              stroke="#90C8E4" strokeWidth="1.4" fill="none" strokeLinecap="round" opacity="0.58" />
+            {/* Flamingo — right side */}
+            <G transform="translate(262, 62)" opacity="0.78">
+              <Path d="M 0 44 L -3 80 L -3 87"  stroke="#F090A8" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+              <Path d="M -3 87 L -9 90" stroke="#F090A8" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+              <Ellipse cx="0" cy="26" rx="16" ry="22" fill="#F090A8" />
+              <Ellipse cx="0" cy="26" rx="14" ry="20" fill="#F8C0D0" opacity="0.35" />
+              <Path d="M 0 6 Q 5 -8 4 -22 Q 3 -34 9 -42" stroke="#F090A8" strokeWidth="8" fill="none" strokeLinecap="round" />
+              <SvgCircle cx="11" cy="-46" r="8" fill="#F090A8" />
+              <SvgCircle cx="14" cy="-49" r="2" fill="#1A1A28" />
+              <Path d="M 17 -43 Q 24 -41 22 -40 Q 16 -40 15 -42 Z" fill="#E08040" />
+            </G>
 
-            {/* Seashell */}
-            <Path d="M 22 116 Q 30 108 30 100 Q 30 92 22 90 Q 14 92 14 100 Q 14 108 22 116 Z"
-              fill="none" stroke="#7EC8E8" strokeWidth="1.3" opacity="0.60" />
-            <Path d="M 22 116 L 22 90" stroke="#7EC8E8" strokeWidth="0.9" fill="none" opacity="0.50" />
-            <Path d="M 22 116 Q 30 104 28 94" stroke="#7EC8E8" strokeWidth="0.8" fill="none" opacity="0.42" />
-            <Path d="M 22 116 Q 14 104 16 94" stroke="#7EC8E8" strokeWidth="0.8" fill="none" opacity="0.42" />
+            {/* Waves */}
+            <Path d="M 0 90 Q 75 76 150 90 Q 225 104 300 90 L 300 120 L 0 120 Z"
+              fill="#A8D8F0" opacity="0.52" />
+            <Path d="M 0 100 Q 90 90 180 100 Q 240 108 300 100 L 300 120 L 0 120 Z"
+              fill="#88C8E8" opacity="0.38" />
 
-            {/* Lemon */}
-            <SvgCircle cx="155" cy="106" r="8" fill="#F5D050" opacity="0.75" />
-            <SvgCircle cx="155" cy="106" r="6" fill="#F8E870" opacity="0.80" />
-            {[0,60,120,180,240,300].map((a,i) => {
-              const rad = (a * Math.PI) / 180;
-              return <Path key={i} d={`M 155 106 L ${155+Math.cos(rad)*6} ${106+Math.sin(rad)*6}`}
-                stroke="#C8A018" strokeWidth="0.7" opacity="0.62" />;
-            })}
+            {/* Sand */}
+            <Path d="M 0 110 Q 100 104 200 110 Q 255 114 300 110 L 300 120 L 0 120 Z"
+              fill="#F0D890" opacity="0.55" />
 
-            {/* Straws */}
-            <Path d="M 168 120 L 166 90" stroke="#90C8E4" strokeWidth="1.4" strokeLinecap="round" opacity="0.60" />
-            <Path d="M 173 120 L 175 90" stroke="#F4A0A8" strokeWidth="1.4" strokeLinecap="round" opacity="0.60" />
+            {/* Sandcastle */}
+            <G transform="translate(82, 112)" opacity="0.68">
+              <Rect x="-7" y="-18" width="14" height="18" rx="1" fill="#F0D890" />
+              <Path d="M -9 -18 L 0 -26 L 9 -18 Z" fill="#F0D890" />
+              <SvgCircle cx="0" cy="-26" r="2" fill="#E84040" />
+              <Rect x="-18" y="-12" width="10" height="12" rx="1" fill="#F0D890" opacity="0.94" />
+              <Path d="M -19 -12 L -13 -18 L -7 -12 Z" fill="#F0D890" />
+              <Rect x=" 8" y="-12" width="10" height="12" rx="1" fill="#F0D890" opacity="0.94" />
+              <Path d="M  7 -12 L  13 -18 L  19 -12 Z" fill="#F0D890" />
+            </G>
+
+            {/* Sea turtle in wave */}
+            <G transform="translate(120, 100)" opacity="0.62">
+              <Ellipse cx="0" cy="0" rx="11" ry="8" fill="#48A888" />
+              <Ellipse cx="0" cy="0" rx="7" ry="5" fill="#3A9870" opacity="0.65" />
+              <Path d="M -10 -3 Q -15 -6 -16 -2" stroke="#48A888" strokeWidth="4" fill="none" strokeLinecap="round" />
+              <Path d="M  10 -3 Q  15 -6  16 -2" stroke="#48A888" strokeWidth="4" fill="none" strokeLinecap="round" />
+              <Path d="M -10  3 Q -15  5 -16  2" stroke="#48A888" strokeWidth="3" fill="none" strokeLinecap="round" />
+              <Path d="M  10  3 Q  15  5  16  2" stroke="#48A888" strokeWidth="3" fill="none" strokeLinecap="round" />
+              <Ellipse cx="12" cy="0" rx="4.5" ry="4" fill="#48A888" />
+            </G>
           </>
         );
       })();
