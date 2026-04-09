@@ -1310,7 +1310,7 @@ export function ThemeBackground() {
   if (themeName === "fruit")       return <FruitBackground />;
   if (themeName === "christmas")   return <WinterBackground />;
   if (themeName === "soft")        return <SpaceBackground />;
-  if (themeName === "default")     return <SpringBackground />;
+  if (themeName === "default")     return null;
   if (themeName === "cleangirl")   return <CleanGirlBackground />;
   return null;
 }

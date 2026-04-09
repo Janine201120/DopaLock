@@ -107,16 +107,6 @@ export default function TasksScreen() {
       fontWeight: "500",
       marginTop: 1,
     },
-    bellBtn: {
-      width: 40,
-      height: 40,
-      borderRadius: 20,
-      backgroundColor: colors.card,
-      alignItems: "center",
-      justifyContent: "center",
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
     /* ── Progress hero card (LEFT ring / RIGHT stats) ── */
     heroCard: {
       marginHorizontal: 16,
@@ -267,9 +257,6 @@ export default function TasksScreen() {
           </View>
           <Text style={styles.greetingSub}>{t.tagline}</Text>
         </View>
-        <TouchableOpacity style={styles.bellBtn}>
-          <Feather name="bell" size={18} color={colors.mutedForeground} />
-        </TouchableOpacity>
       </View>
 
       <FlatList

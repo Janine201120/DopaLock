@@ -644,9 +644,6 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const month = now.getMonth();
       const day = now.getDate();
       if (month === 11 && !themeUnlocks.includes("christmas")) themeUnlocks.push("christmas");
-      if ((month === 2 && day >= 20) || month === 3) {
-        if (!themeUnlocks.includes("fruit")) themeUnlocks.push("fruit");
-      }
       if (month >= 5 && month <= 7 && !themeUnlocks.includes("summer")) themeUnlocks.push("summer");
       if (month >= 8 && month <= 9 && !themeUnlocks.includes("autumn")) themeUnlocks.push("autumn");
 

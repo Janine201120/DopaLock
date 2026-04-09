@@ -72,8 +72,8 @@ const make = (
 });
 
 const themes: Record<ThemeName, Palette> = {
-  // Spring — fresh pastels, soft green
-  default: make("#16a34a", "#86efac", "#f0fdf4", "#dcfce7", "#14532d"),
+  // Classic — pure white, minimal, no color tint
+  default: make("#16a34a", "#86efac", "#ffffff", "#f1f5f9", "#0f172a"),
 
   // Floral: soft beige + lavender + sage green
   floral: {
