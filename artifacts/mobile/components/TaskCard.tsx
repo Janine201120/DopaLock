@@ -12,6 +12,7 @@ import {
 } from "react-native";
 
 import { type Task, useAppContext } from "@/context/AppContext";
+import { useTheme } from "@/context/ThemeContext";
 import { useColors } from "@/hooks/useColors";
 import { getIconInfoByName, getTaskIcon } from "@/utils/taskIcons";
 
@@ -28,15 +29,53 @@ const MOTIVATION = [
   "That's the spirit! ✨",
 ];
 
+const SPARKLE_COLORS = ["#e879a0", "#c084fc", "#f9a8d4", "#ddd6fe", "#f0abfc", "#e879a0"];
+const SPARKLE_COUNT = SPARKLE_COLORS.length;
+
 export function TaskCard({ task, onComplete }: Props) {
   const colors = useColors();
+  const { themeVariant } = useTheme();
   const router = useRouter();
   const { completeTask, uncompleteTask, removeTask } = useAppContext();
+
   const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  // Floral sparkle
+  const sparkleAnims = useRef(
+    Array.from({ length: SPARKLE_COUNT }, () => new Animated.Value(0)),
+  ).current;
+  const sparkleFade = useRef(new Animated.Value(0)).current;
+
+  // Forest glow ring
+  const glowScale = useRef(new Animated.Value(0.7)).current;
+  const glowOpacity = useRef(new Animated.Value(0)).current;
 
   const iconInfo = task.icon
     ? (getIconInfoByName(task.icon) ?? getTaskIcon(task.title))
     : getTaskIcon(task.title);
+
+  const triggerSparkle = () => {
+    sparkleFade.setValue(1);
+    sparkleAnims.forEach((a) => a.setValue(0));
+    Animated.parallel([
+      ...sparkleAnims.map((a) =>
+        Animated.timing(a, { toValue: 1, duration: 520, useNativeDriver: true }),
+      ),
+      Animated.sequence([
+        Animated.delay(250),
+        Animated.timing(sparkleFade, { toValue: 0, duration: 300, useNativeDriver: true }),
+      ]),
+    ]).start();
+  };
+
+  const triggerGlow = () => {
+    glowScale.setValue(0.7);
+    glowOpacity.setValue(0.85);
+    Animated.parallel([
+      Animated.timing(glowScale, { toValue: 2.2, duration: 550, useNativeDriver: true }),
+      Animated.timing(glowOpacity, { toValue: 0, duration: 550, useNativeDriver: true }),
+    ]).start();
+  };
 
   const handlePress = () => {
     if (task.completed) {
@@ -54,6 +93,8 @@ export function TaskCard({ task, onComplete }: Props) {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       completeTask(task.id);
       onComplete?.(MOTIVATION[Math.floor(Math.random() * MOTIVATION.length)]);
+      if (themeVariant === "floral") triggerSparkle();
+      if (themeVariant === "forest") triggerGlow();
     }
   };
 
@@ -64,7 +105,7 @@ export function TaskCard({ task, onComplete }: Props) {
     },
     card: {
       backgroundColor: colors.card,
-      borderRadius: 18,
+      borderRadius: colors.radius,
       paddingVertical: 14,
       paddingHorizontal: 14,
       flexDirection: "row",
@@ -78,13 +119,33 @@ export function TaskCard({ task, onComplete }: Props) {
       shadowRadius: task.completed ? 4 : 10,
       elevation: task.completed ? 1 : 3,
     },
+    iconWrapper: {
+      position: "relative",
+      width: 46,
+      height: 46,
+      alignItems: "center",
+      justifyContent: "center",
+    },
+    glowRing: {
+      position: "absolute",
+      width: 46,
+      height: 46,
+      borderRadius: colors.radius,
+      backgroundColor: colors.primary,
+    },
     iconCircle: {
       width: 46,
       height: 46,
-      borderRadius: 14,
+      borderRadius: Math.min(colors.radius, 14),
       alignItems: "center",
       justifyContent: "center",
       flexShrink: 0,
+    },
+    sparkleDot: {
+      position: "absolute",
+      width: 7,
+      height: 7,
+      borderRadius: 4,
     },
     content: {
       flex: 1,
@@ -169,24 +230,62 @@ export function TaskCard({ task, onComplete }: Props) {
   return (
     <Animated.View style={[styles.wrapper, { transform: [{ scale: scaleAnim }] }]}>
       <TouchableOpacity style={styles.card} onPress={handlePress} activeOpacity={0.75}>
+        {/* Icon with micro-interaction */}
         <TouchableOpacity
           onPress={handlePress}
           activeOpacity={0.8}
           hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
         >
-          <View
-            style={[
-              styles.iconCircle,
-              {
-                backgroundColor: task.completed ? colors.success : iconInfo.bg,
-              },
-            ]}
-          >
-            <Feather
-              name={task.completed ? "check" : (iconInfo.icon as any)}
-              size={20}
-              color={task.completed ? colors.successForeground : iconInfo.color}
-            />
+          <View style={styles.iconWrapper}>
+            {/* Forest glow ring */}
+            {themeVariant === "forest" && (
+              <Animated.View
+                style={[
+                  styles.glowRing,
+                  { transform: [{ scale: glowScale }], opacity: glowOpacity },
+                ]}
+              />
+            )}
+
+            <View
+              style={[
+                styles.iconCircle,
+                { backgroundColor: task.completed ? colors.success : iconInfo.bg },
+              ]}
+            >
+              <Feather
+                name={task.completed ? "check" : (iconInfo.icon as any)}
+                size={20}
+                color={task.completed ? colors.successForeground : iconInfo.color}
+              />
+            </View>
+
+            {/* Floral sparkle dots */}
+            {themeVariant === "floral" &&
+              sparkleAnims.map((anim, i) => {
+                const angle = (i / SPARKLE_COUNT) * Math.PI * 2 - Math.PI / 2;
+                const tx = anim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0, Math.cos(angle) * 32],
+                });
+                const ty = anim.interpolate({
+                  inputRange: [0, 1],
+                  outputRange: [0, Math.sin(angle) * 32],
+                });
+                return (
+                  <Animated.View
+                    key={i}
+                    style={[
+                      styles.sparkleDot,
+                      {
+                        backgroundColor: SPARKLE_COLORS[i],
+                        transform: [{ translateX: tx }, { translateY: ty }],
+                        opacity: sparkleFade,
+                      },
+                    ]}
+                  />
+                );
+              })}
           </View>
         </TouchableOpacity>
 

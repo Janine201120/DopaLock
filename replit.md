@@ -34,8 +34,16 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - Day streak system with automatic daily reset
 - Level system: Beginner → Consistent (7d) → Discipline Mode (21d) → Unstoppable (60d)
 - Reward system: milestones at 3/7/10/14/21/30 days unlock titles and themes
-- **Quick theme switcher** in Settings: one-tap color swatches for all unlocked themes; full Theme Store below for browsing/unlocking
-- **13 themes** across 5 categories: Standard, Lifestyle, Nature, Fun, Seasonal — all unlockable by streak
+- **Complete theme system** with 13 themes across 5 categories (Standard, Lifestyle, Nature, Fun, Seasonal)
+  - **Floral** (DEFAULT): warm pink `#fdf0f8` bg, soft pink + lavender, radius=22, sparkle micro-interaction on task complete
+  - **Forest** (Dark): charcoal `#0a1a0f` bg, neon green accents, radius=12, glow pulse on task complete
+  - Both Floral and Forest are **free/available from app start** (unlockDay=0)
+  - All other themes unlock via streak milestones (2–30 days)
+- **ThemeBackground**: decorative SVG flowers (Floral) or leaf clusters (Forest) rendered at corners as low-opacity background
+- **Micro-interactions**: sparkle particle burst (Floral) or glow ring pulse (Forest) on task completion
+- **Per-theme border radius**: Floral=22, Forest=12, others=8–20
+- **Theme Store** in Settings: 2-column card grid with colored preview bar, active state (glow + colored bg), Free/Available/Locked/Soon status badges; floral & forest appear first
+- **Quick theme switcher** in Settings: one-tap color swatches for all unlocked themes
 - **Level system** with XP progress bar: Beginner → Consistent → Discipline Mode → Unstoppable
 - **Dynamic reward intervals**: short (2-5d), medium (7-14d), long (18-25d), rare (30d+) with randomized reward pool
 - **4 boost types**: Task Skip, Streak Shield, Extra Time, Second Chance — earned as rewards
@@ -52,7 +60,8 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 **Key files:**
 - `artifacts/mobile/context/ThemeContext.tsx` — Theme state + persistence (must wrap AppProvider)
 - `artifacts/mobile/context/AppContext.tsx` — All app state (tasks, blocked apps, streak, friends, rewards)
-- `artifacts/mobile/constants/colors.ts` — Three theme palettes (default, floral, minimal)
+- `artifacts/mobile/constants/colors.ts` — 13 theme palettes; `THEME_RADII` per-theme border radius; `ThemeVariant` type
+- `artifacts/mobile/components/ThemeBackground.tsx` — Decorative SVG background: flowers (floral) or leaf clusters (forest)
 - `artifacts/mobile/hooks/useColors.ts` — Returns current theme palette via ThemeContext
 - `artifacts/mobile/app/_layout.tsx` — Root layout: ThemeProvider → ErrorBoundary → AppProvider
 - `artifacts/mobile/app/(tabs)/index.tsx` — Tasks tab (progress ring, task cards, FAB)

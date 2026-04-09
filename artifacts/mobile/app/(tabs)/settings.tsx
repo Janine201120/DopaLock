@@ -30,6 +30,24 @@ type ThemeInfo = {
 
 const ALL_THEMES: ThemeInfo[] = [
   {
+    id: "floral",
+    name: "Soft & Floral",
+    emoji: "🌸",
+    description: "Pastel pink & lavender",
+    unlockDay: 0,
+    preview: ["#e879a0", "#c084fc", "#fdf0f8"],
+    category: "Lifestyle",
+  },
+  {
+    id: "forest",
+    name: "Dark Forest",
+    emoji: "🌿",
+    description: "Neon green on charcoal",
+    unlockDay: 0,
+    preview: ["#22c55e", "#4ade80", "#0a1a0f"],
+    category: "Nature",
+  },
+  {
     id: "default",
     name: "Classic",
     emoji: "💜",
@@ -37,15 +55,6 @@ const ALL_THEMES: ThemeInfo[] = [
     unlockDay: 0,
     preview: ["#4f46e5", "#818cf8", "#f8fafc"],
     category: "Standard",
-  },
-  {
-    id: "cleangirl",
-    name: "Clean Girl",
-    emoji: "✨",
-    description: "Warm gold aesthetic",
-    unlockDay: 3,
-    preview: ["#b45309", "#fbbf24", "#fefce8"],
-    category: "Lifestyle",
   },
   {
     id: "fruit",
@@ -57,21 +66,12 @@ const ALL_THEMES: ThemeInfo[] = [
     category: "Fun",
   },
   {
-    id: "forest",
-    name: "Forest",
-    emoji: "🌿",
-    description: "Deep earthy green",
-    unlockDay: 5,
-    preview: ["#16a34a", "#4ade80", "#f0fdf4"],
-    category: "Nature",
-  },
-  {
-    id: "floral",
-    name: "Soft & Floral",
-    emoji: "🌸",
-    description: "Pastel pink & lavender",
-    unlockDay: 7,
-    preview: ["#e879a0", "#c084fc", "#fef6f9"],
+    id: "cleangirl",
+    name: "Clean Girl",
+    emoji: "✨",
+    description: "Warm gold aesthetic",
+    unlockDay: 3,
+    preview: ["#b45309", "#fbbf24", "#fefce8"],
     category: "Lifestyle",
   },
   {
@@ -972,15 +972,15 @@ export default function SettingsScreen() {
           {filteredThemes.map((theme) => {
             const isUnlocked = unlockedThemes.includes(theme.id);
             const isSelected = themeName === theme.id;
+            const isDefault = theme.unlockDay === 0;
             const daysLeft = Math.max(0, theme.unlockDay - streak);
             const isNearUnlock = !isUnlocked && daysLeft <= 3;
 
             const cardBorder = isSelected
-              ? colors.primary
+              ? theme.preview[0]
               : isNearUnlock
               ? "#f59e0b"
               : colors.border;
-            const glowColor = isSelected ? colors.primary : isNearUnlock ? "#f59e0b" : "transparent";
 
             return (
               <TouchableOpacity
@@ -988,10 +988,17 @@ export default function SettingsScreen() {
                 style={[
                   styles.themeCard,
                   {
-                    backgroundColor: isUnlocked ? colors.card : colors.muted,
+                    backgroundColor: isSelected
+                      ? theme.preview[0] + "14"
+                      : isUnlocked
+                      ? colors.card
+                      : colors.muted,
                     borderColor: cardBorder,
-                    shadowColor: glowColor,
-                    shadowOpacity: isSelected || isNearUnlock ? 0.25 : 0.06,
+                    borderWidth: isSelected ? 2.5 : 1.5,
+                    shadowColor: isSelected ? theme.preview[0] : isNearUnlock ? "#f59e0b" : "#000",
+                    shadowOpacity: isSelected ? 0.35 : isNearUnlock ? 0.2 : 0.06,
+                    shadowRadius: isSelected ? 14 : 8,
+                    elevation: isSelected ? 6 : 2,
                   },
                 ]}
                 onPress={() => {
@@ -1006,28 +1013,41 @@ export default function SettingsScreen() {
               >
                 <View style={styles.themeCardTop}>
                   <Text style={styles.themeEmoji}>{theme.emoji}</Text>
-                  {isSelected ? (
-                    <View style={[styles.themeStatus, { backgroundColor: colors.primary + "20" }]}>
-                      <Text style={[styles.themeStatusText, { color: colors.primary }]}>Active</Text>
-                    </View>
-                  ) : isNearUnlock ? (
-                    <View style={[styles.themeStatus, { backgroundColor: "#f59e0b20" }]}>
-                      <Text style={[styles.themeStatusText, { color: "#f59e0b" }]}>Soon!</Text>
-                    </View>
-                  ) : !isUnlocked ? (
-                    <View style={[styles.themeStatus, { backgroundColor: colors.border }]}>
-                      <Text style={[styles.themeStatusText, { color: colors.mutedForeground }]}>
-                        Locked
-                      </Text>
-                    </View>
-                  ) : null}
+                  <View style={{ flexDirection: "row", gap: 4, alignItems: "center" }}>
+                    {isSelected ? (
+                      <View style={[styles.themeStatus, { backgroundColor: theme.preview[0] + "25" }]}>
+                        <Text style={[styles.themeStatusText, { color: theme.preview[0] }]}>Active</Text>
+                      </View>
+                    ) : isDefault && isUnlocked ? (
+                      <View style={[styles.themeStatus, { backgroundColor: colors.success + "20" }]}>
+                        <Text style={[styles.themeStatusText, { color: colors.success }]}>Free</Text>
+                      </View>
+                    ) : isNearUnlock ? (
+                      <View style={[styles.themeStatus, { backgroundColor: "#f59e0b20" }]}>
+                        <Text style={[styles.themeStatusText, { color: "#f59e0b" }]}>Soon!</Text>
+                      </View>
+                    ) : !isUnlocked ? (
+                      <View style={[styles.themeStatus, { backgroundColor: colors.border }]}>
+                        <Text style={[styles.themeStatusText, { color: colors.mutedForeground }]}>
+                          Locked
+                        </Text>
+                      </View>
+                    ) : (
+                      <View style={[styles.themeStatus, { backgroundColor: colors.secondary }]}>
+                        <Text style={[styles.themeStatusText, { color: colors.mutedForeground }]}>
+                          Available
+                        </Text>
+                      </View>
+                    )}
+                  </View>
                 </View>
 
-                <View style={styles.themePreviewRow}>
+                {/* Mini preview bar */}
+                <View style={{ flexDirection: "row", borderRadius: 8, overflow: "hidden", height: 28, marginBottom: 10, gap: 2 }}>
                   {theme.preview.map((c, i) => (
                     <View
                       key={i}
-                      style={[styles.themePreviewDot, { backgroundColor: c, opacity: isUnlocked ? 1 : 0.5 }]}
+                      style={{ flex: 1, backgroundColor: c, opacity: isUnlocked ? 1 : 0.5 }}
                     />
                   ))}
                 </View>
@@ -1039,11 +1059,20 @@ export default function SettingsScreen() {
                   {theme.description}
                 </Text>
 
-                {!isUnlocked && (
+                {isSelected && (
+                  <View style={[styles.themeUnlockNote, { borderTopColor: theme.preview[0] + "30", marginTop: 8, paddingTop: 8 }]}>
+                    <Feather name="check-circle" size={11} color={theme.preview[0]} />
+                    <Text style={[styles.themeUnlockText, { color: theme.preview[0] }]}>
+                      Currently active
+                    </Text>
+                  </View>
+                )}
+
+                {!isSelected && !isUnlocked && (
                   <View style={[styles.themeUnlockNote, { borderTopColor: colors.border }]}>
                     <Feather name="lock" size={11} color={colors.mutedForeground} />
                     <Text style={[styles.themeUnlockText, { color: colors.mutedForeground }]}>
-                      {isNearUnlock ? `${daysLeft} days left!` : `Unlock at ${theme.unlockDay}d`}
+                      {isNearUnlock ? `${daysLeft} days left!` : `Unlock at ${theme.unlockDay}-day streak`}
                     </Text>
                     {isNearUnlock && (
                       <View style={[styles.nearUnlockBadge, { backgroundColor: "#f59e0b20" }]}>

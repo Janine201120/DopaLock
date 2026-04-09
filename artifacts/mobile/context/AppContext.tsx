@@ -171,18 +171,18 @@ function getTodayString(): string {
 
 const THEME_UNLOCK_DAYS: Record<ThemeName, number> = {
   default: 0,
+  floral: 0,
+  forest: 0,
   fruit: 2,
   cleangirl: 3,
-  forest: 5,
-  floral: 7,
   ocean: 10,
   soft: 12,
+  minimal: 14,
   autumn: 15,
   summer: 18,
   sunset: 20,
   candy: 25,
   christmas: 30,
-  minimal: 14,
 };
 
 function generateScheduledRewards(): ScheduledReward[] {

@@ -17,6 +17,7 @@ import { MotivationToast } from "@/components/MotivationToast";
 import { ProgressRing } from "@/components/ProgressRing";
 import { RewardPopup } from "@/components/RewardPopup";
 import { TaskCard } from "@/components/TaskCard";
+import { ThemeBackground } from "@/components/ThemeBackground";
 import { useAppContext } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 
@@ -213,6 +214,7 @@ export default function TasksScreen() {
 
   return (
     <View style={styles.container}>
+      <ThemeBackground />
       <MotivationToast message={toastMessage} onDone={() => setToastMessage(null)} />
       <RewardPopup reward={newReward} onClaim={(day) => claimReward(day)} />
 

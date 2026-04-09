@@ -1,0 +1,252 @@
+Prompt:
+
+Implement a complete theme system with two default themes available from the beginning, and additional unlockable themes. The themes must strongly influence the entire app UI and create a distinct emotional experience.
+
+⸻
+
+1. Default Themes (Available from Start)
+
+The app must include 2 fully available themes from the first app launch:
+
+⸻
+
+Theme 1: Floral Theme (DEFAULT)
+
+This is the default theme when the user opens the app for the first time.
+
+Design Style:
+	•	Soft, pastel, calming, slightly playful
+	•	Rounded UI elements everywhere
+	•	Smooth shadows (very soft, not harsh)
+
+Colors:
+	•	Light pink
+	•	Lavender
+	•	Soft beige
+	•	Pastel mint accents
+
+Decorative Elements:
+	•	Subtle flowers in corners or backgrounds
+	•	Light vines or floral patterns
+	•	Very low opacity (not distracting)
+
+UI Behavior:
+	•	Cards have soft pastel backgrounds (slightly different per card)
+	•	Progress elements (circles, bars) use soft gradients
+	•	Completed actions may trigger:
+	•	small sparkle animations
+	•	subtle floral effects
+
+Feeling:
+	•	Calm
+	•	Cozy
+	•	Self-care
+	•	Motivating but gentle
+
+⸻
+
+Theme 2: Forest / Dark Nature Theme (ALSO AVAILABLE FROM START)
+
+This is the alternative theme available immediately, designed to feel more grounded, slightly masculine, but still visually engaging and playful.
+
+⸻
+
+Design Style:
+	•	Dark, modern, slightly playful but not childish
+	•	Clean layout with subtle decorative elements
+	•	Less rounded than floral, but still smooth
+
+⸻
+
+Colors:
+	•	Deep green
+	•	Dark blue
+	•	Charcoal / dark grey background
+	•	Neon or glowing green accents
+
+⸻
+
+Decorative Elements:
+	•	Subtle leaves or forest-like patterns
+	•	Light vines (cleaner and less playful than floral)
+	•	Minimal and elegant
+
+⸻
+
+UI Behavior:
+	•	Cards are darker with slight color accents
+	•	Progress rings:
+	•	glow slightly when filling
+	•	use green or blue highlights
+	•	Completed actions trigger:
+	•	soft glow
+	•	slight pulse animation (no sparkles)
+
+⸻
+
+Feeling:
+	•	Focused
+	•	Calm
+	•	Strong
+	•	Slightly “game-like” but still clean
+
+⸻
+
+2. Theme Switching
+	•	Users must be able to switch themes anytime in settings
+	•	Theme changes should:
+	•	animate smoothly
+	•	transition colors gradually
+	•	Entire UI must update:
+	•	background
+	•	cards
+	•	buttons
+	•	progress indicators
+	•	icons styling
+
+⸻
+
+3. Theme Display in Settings
+
+Themes must be displayed as visual cards, not just text.
+
+Each theme card includes:
+	•	Name
+	•	Visual preview (mini UI or color palette)
+	•	Status:
+	•	“Active”
+	•	“Available”
+	•	or “Locked”
+
+⸻
+
+Active Theme:
+	•	Slightly larger
+	•	Glow or highlight
+	•	Clear “Active” indicator
+
+⸻
+
+Available Theme:
+	•	Normal appearance
+	•	Clickable
+
+⸻
+
+Locked Themes:
+	•	Greyed out
+	•	Show unlock condition:
+	•	“Unlock after 7-day streak”
+	•	“Unlock during event”
+
+⸻
+
+4. Unlockable Themes (Important)
+
+Add additional themes that can be unlocked through progress.
+
+⸻
+
+Categories:
+
+Nature Themes:
+	•	Ocean 🌊
+	•	Forest variations 🌿
+	•	Sunset 🌅
+
+⸻
+
+Lifestyle Themes:
+	•	Clean Girl aesthetic
+	•	Soft aesthetic
+
+⸻
+
+Fun Themes:
+	•	Fruit 🍓
+	•	Candy 🍬
+
+⸻
+
+Seasonal Themes:
+	•	Christmas 🎄
+	•	Summer ☀️
+	•	Autumn 🍂
+
+⸻
+
+Behavior:
+	•	Themes are unlocked via:
+	•	streaks
+	•	rewards
+	•	events
+	•	Some themes are:
+	•	rare (30+ day streak)
+	•	time-limited (seasonal)
+
+⸻
+
+5. Theme Integration Across App
+
+Themes must affect ALL major UI components:
+
+⸻
+
+Tasks Screen:
+	•	Card colors
+	•	Icons style
+	•	Background
+
+⸻
+
+Blocked Apps Screen:
+	•	Progress ring colors
+	•	Glow effects
+	•	Card backgrounds
+
+⸻
+
+Progress Screen:
+	•	Streak visuals
+	•	Graph colors
+
+⸻
+
+Settings:
+	•	Theme previews
+	•	Cards
+
+⸻
+
+6. Micro Interactions per Theme
+
+Different themes should feel different:
+
+⸻
+
+Floral:
+	•	sparkles
+	•	soft animations
+	•	light glow
+
+⸻
+
+Forest:
+	•	glow
+	•	pulse
+	•	subtle energy effect
+
+⸻
+
+7. Goal
+
+The theme system must:
+	•	make the app feel personal
+	•	create emotional attachment
+	•	make users want to unlock more themes
+	•	visually differentiate the experience
+
+Avoid:
+	•	plain color switching
+	•	basic light/dark mode
+	•	static UI
