@@ -300,6 +300,35 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
                 stroke={rayC} strokeWidth="1.8" strokeLinecap="round" opacity={0.10 - i * 0.015} />;
             })}
 
+            {/* Sun hat — upper-left */}
+            <Ellipse cx="22" cy="52" rx="24" ry="6.5" fill="#F8F0C0" stroke="#DDD090" strokeWidth="0.8" opacity="0.38" />
+            <Path d="M 2 52 Q 4 32 22 29 Q 40 32 42 52 Z" fill="#F8F0C0" stroke="#DDD090" strokeWidth="0.8" opacity="0.38" />
+            <Path d="M 2 49 Q 22 44 42 49" stroke="#F0C8B0" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.38" />
+
+            {/* Daisy — mid-right edge */}
+            {[0, 45, 90, 135, 180, 225, 270, 315].map((a, i) => {
+              const rad = (a * Math.PI) / 180;
+              const px = 291 + Math.cos(rad) * 7; const py = 64 + Math.sin(rad) * 7;
+              return <Ellipse key={i} cx={px} cy={py} rx="3.5" ry="5.5"
+                fill="#FFF8D0" stroke="#EEE8A0" strokeWidth="0.6" opacity="0.35"
+                transform={`rotate(${a} ${px} ${py})`} />;
+            })}
+            <SvgCircle cx="291" cy="64" r="3" fill="#F8E090" stroke="#DDD070" strokeWidth="0.7" opacity="0.42" />
+
+            {/* Small daisy — upper center */}
+            {[0, 60, 120, 180, 240, 300].map((a, i) => {
+              const rad = (a * Math.PI) / 180;
+              const px = 130 + Math.cos(rad) * 5; const py = 14 + Math.sin(rad) * 5;
+              return <Ellipse key={i} cx={px} cy={py} rx="2.5" ry="4"
+                fill="#FFF8D0" stroke="#EEE8A0" strokeWidth="0.5" opacity="0.28"
+                transform={`rotate(${a} ${px} ${py})`} />;
+            })}
+            <SvgCircle cx="130" cy="14" r="2.2" fill="#F8E090" opacity="0.32" />
+
+            {/* Wave — bottom */}
+            <Path d="M 0 104 Q 38 96 75 104 Q 113 112 150 104 Q 188 96 225 104 Q 263 112 300 104"
+              stroke="#D8EEF0" strokeWidth="1.4" fill="none" strokeLinecap="round" opacity="0.42" />
+
             {/* Drink glass — thin line only, corner */}
             <Path d="M286 72 L289 108 L299 108 L302 72 Z"
               stroke={glC} strokeWidth="1.0" fill="none" opacity="0.65" />

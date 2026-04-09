@@ -220,19 +220,85 @@ function SummerBackground() {
           );
         })}
 
+        {/* ── SUN HAT — upper-left, thin outline, light straw yellow ── */}
+        <G transform={`translate(28, 52)`} opacity="0.32">
+          {/* Brim — wide flat ellipse */}
+          <Ellipse cx="0" cy="0" rx="38" ry="10"
+            fill="#F8F0C0" stroke="#DDD090" strokeWidth="1.0" />
+          {/* Crown — dome */}
+          <Path d="M -20 0 Q -18 -32 0 -36 Q 18 -32 20 0 Z"
+            fill="#F8F0C0" stroke="#DDD090" strokeWidth="1.0" />
+          {/* Ribbon stripe */}
+          <Path d="M -20 -4 Q 0 -8 20 -4"
+            stroke="#F0C8B0" strokeWidth="3.5" strokeLinecap="round" fill="none" opacity="0.80" />
+        </G>
+
+        {/* ── DAISY — mid-right edge, light pastel petals ── */}
+        {(() => {
+          const DX = W - 22; const DY = H * 0.38; const PR = 9; const CR = 4;
+          const petalAngles = [0, 45, 90, 135, 180, 225, 270, 315];
+          return (
+            <G transform={`translate(${DX}, ${DY})`} opacity="0.30">
+              {petalAngles.map((a, i) => {
+                const rad = (a * Math.PI) / 180;
+                const px = Math.cos(rad) * PR; const py = Math.sin(rad) * PR;
+                return (
+                  <Ellipse key={i}
+                    cx={px} cy={py} rx="5" ry="7"
+                    fill="#FFF8D0" stroke="#EEE8A0" strokeWidth="0.7"
+                    transform={`rotate(${a} ${px} ${py})`}
+                  />
+                );
+              })}
+              <Circle cx="0" cy="0" r={CR} fill="#F8E090" stroke="#DDD070" strokeWidth="0.8" />
+            </G>
+          );
+        })()}
+
+        {/* ── SECOND SMALL DAISY — upper area ── */}
+        {(() => {
+          const DX = W * 0.32; const DY = 38; const PR = 6; const CR = 3;
+          const petalAngles = [0, 60, 120, 180, 240, 300];
+          return (
+            <G transform={`translate(${DX}, ${DY})`} opacity="0.22">
+              {petalAngles.map((a, i) => {
+                const rad = (a * Math.PI) / 180;
+                const px = Math.cos(rad) * PR; const py = Math.sin(rad) * PR;
+                return (
+                  <Ellipse key={i}
+                    cx={px} cy={py} rx="3.5" ry="5.5"
+                    fill="#FFF8D0" stroke="#EEE8A0" strokeWidth="0.6"
+                    transform={`rotate(${a} ${px} ${py})`}
+                  />
+                );
+              })}
+              <Circle cx="0" cy="0" r={CR} fill="#F8E090" stroke="#DDD070" strokeWidth="0.7" />
+            </G>
+          );
+        })()}
+
+        {/* ── GENTLE WAVE — bottom-center ── */}
+        <Path
+          d={`M 0 ${H - 28} Q ${W * 0.18} ${H - 44} ${W * 0.38} ${H - 28} Q ${W * 0.58} ${H - 12} ${W * 0.78} ${H - 28} Q ${W * 0.9} ${H - 38} ${W} ${H - 28}`}
+          stroke="#D8EEF0" strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.45"
+        />
+        <Path
+          d={`M 0 ${H - 18} Q ${W * 0.22} ${H - 32} ${W * 0.44} ${H - 18} Q ${W * 0.66} ${H - 4} ${W * 0.84} ${H - 18} Q ${W * 0.94} ${H - 26} ${W} ${H - 18}`}
+          stroke="#D8EEF0" strokeWidth="1.2" fill="none" strokeLinecap="round" opacity="0.30"
+        />
+
         {/* ── DRINK GLASS — bottom-right, thin line only ── */}
-        <G transform={`translate(${W - 14}, ${H - 90})`} opacity="0.30">
+        <G transform={`translate(${W - 14}, ${H - 90})`} opacity="0.32">
           <Path d="M -10 -36 L -7 30 L 7 30 L 10 -36 Z"
             stroke={glassC} strokeWidth="1.2" fill="none" opacity="0.90" />
           <Path d="M -7 8 Q 0 12 7 8 L 7 30 L -7 30 Z"
             fill={glassC} opacity="0.40" />
-          {/* Thin straw */}
           <Path d="M 3 30 L 0 -52"
             stroke="#E6B8A2" strokeWidth="1.5" strokeLinecap="round" opacity="0.75" />
         </G>
 
         {/* ── LEMON SLICE — bottom-left, tiny + airy ── */}
-        <G transform={`translate(14, ${H - 42})`} opacity="0.26">
+        <G transform={`translate(14, ${H - 42})`} opacity="0.28">
           <Circle cx="0" cy="0" r="20" fill={lemonC} />
           <Circle cx="0" cy="0" r="16" fill="#F8EED4" />
           {[0, 60, 120, 180, 240, 300].map((a, i) => {
