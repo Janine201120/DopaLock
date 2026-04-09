@@ -20,6 +20,7 @@ export type Task = {
   completedAt?: string;
   createdAt: string;
   icon?: string;
+  colorIndex?: number;
 };
 
 export type BlockedApp = {
@@ -131,10 +132,11 @@ const DEFAULT_TASKS: Task[] = [
   {
     id: "default-1",
     title: "Make your bed",
-    requiresPhoto: false,
+    requiresPhoto: true,
     completed: false,
     createdAt: new Date().toISOString(),
     icon: "moon",
+    colorIndex: 0,
   },
   {
     id: "default-2",
@@ -143,6 +145,7 @@ const DEFAULT_TASKS: Task[] = [
     completed: false,
     createdAt: new Date().toISOString(),
     icon: "activity",
+    colorIndex: 2,
   },
   {
     id: "default-3",
@@ -151,6 +154,7 @@ const DEFAULT_TASKS: Task[] = [
     completed: false,
     createdAt: new Date().toISOString(),
     icon: "coffee",
+    colorIndex: 1,
   },
 ];
 
@@ -465,10 +469,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       // Unlock themes based on THEME_UNLOCK_DAYS
-      const themeUnlocks: ThemeName[] = ["default"];
+      const themeUnlocks: ThemeName[] = ["default", "floral", "forest"];
       for (const [theme, days] of Object.entries(THEME_UNLOCK_DAYS) as [ThemeName, number][]) {
-        if (theme !== "default" && finalStreak >= days) themeUnlocks.push(theme);
+        if (!themeUnlocks.includes(theme) && finalStreak >= days) themeUnlocks.push(theme);
       }
+
+      // Auto-gift seasonal themes based on current date
+      const now = new Date();
+      const month = now.getMonth(); // 0=Jan, 11=Dec
+      const day = now.getDate();
+      // Christmas: December
+      if (month === 11 && !themeUnlocks.includes("christmas")) themeUnlocks.push("christmas");
+      // Easter: late March or April
+      if ((month === 2 && day >= 20) || month === 3) {
+        if (!themeUnlocks.includes("fruit")) themeUnlocks.push("fruit");
+      }
+      // Summer: June–August
+      if (month >= 5 && month <= 7 && !themeUnlocks.includes("summer")) themeUnlocks.push("summer");
+      // Autumn: September–October
+      if (month >= 8 && month <= 9 && !themeUnlocks.includes("autumn")) themeUnlocks.push("autumn");
+
       setUnlockedThemes(themeUnlocks);
 
       setTasks(finalTasks);
@@ -509,10 +529,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const newTask: Task = {
         id: generateId(),
         title,
-        requiresPhoto,
+        requiresPhoto: true,
         completed: false,
         createdAt: new Date().toISOString(),
         icon: autoIcon,
+        colorIndex: tasks.length % 8,
       };
       saveTasks([...tasks, newTask]);
     },

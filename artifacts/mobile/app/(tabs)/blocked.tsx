@@ -13,6 +13,7 @@ import {
 import Svg, { Circle } from "react-native-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { AppIcon } from "@/components/AppIcon";
 import { ThemeBackground } from "@/components/ThemeBackground";
 import { type BlockedApp, useAppContext } from "@/context/AppContext";
 import { useLanguage } from "@/context/LanguageContext";
@@ -104,12 +105,13 @@ function AppCell({
     },
     iconBox: {
       position: "absolute",
-      width: ringSize - 20,
-      height: ringSize - 20,
-      borderRadius: (ringSize - 20) / 2,
-      backgroundColor: isUnlocked ? app.color : progress > 0 ? app.color + "cc" : "#c4bec8",
+      width: ringSize - 16,
+      height: ringSize - 16,
+      borderRadius: 14,
       alignItems: "center",
       justifyContent: "center",
+      overflow: "hidden",
+      opacity: isUnlocked ? 1 : progress > 0 ? 0.85 : 0.55,
     },
     lockedOverlay: {
       position: "absolute",
@@ -186,11 +188,7 @@ function AppCell({
           )}
         </Svg>
         <View style={styles.iconBox}>
-          <Feather
-            name={app.icon as keyof typeof Feather.glyphMap}
-            size={28}
-            color="#ffffff"
-          />
+          <AppIcon name={app.name} size={isUnlocked ? 60 : 52} />
         </View>
         {isLocked && (
           <View style={styles.lockedOverlay}>

@@ -21,12 +21,16 @@ type Props = {
   onComplete?: (message: string) => void;
 };
 
-const MOTIVATION = [
-  "Nice work! Keep going! 🔥",
-  "One step closer! 💪",
-  "You're on fire! ⚡",
-  "Crushing it! 🎯",
-  "That's the spirit! ✨",
+// 8-color pastel palette — each task gets a visually distinct card
+const CARD_PALETTE = [
+  { bg: "#fde8ec", color: "#c0404c" }, // rose
+  { bg: "#fff3e0", color: "#c15a00" }, // orange
+  { bg: "#e8f5e9", color: "#2e7d32" }, // green
+  { bg: "#e3f2fd", color: "#1565c0" }, // blue
+  { bg: "#f3e5f5", color: "#6a1b9a" }, // purple
+  { bg: "#e8eaf6", color: "#283593" }, // indigo
+  { bg: "#e0f7fa", color: "#006064" }, // teal
+  { bg: "#fffde7", color: "#cc8800" }, // amber
 ];
 
 const SPARKLE_COLORS = ["#9b8ec4", "#7ab89c", "#d4c5e8", "#a8d5c2", "#c4b8e8", "#8ec4a8"];
@@ -36,10 +40,9 @@ export function TaskCard({ task, onComplete }: Props) {
   const colors = useColors();
   const { themeVariant } = useTheme();
   const router = useRouter();
-  const { completeTask, uncompleteTask, removeTask } = useAppContext();
+  const { uncompleteTask, removeTask } = useAppContext();
 
   const scaleAnim = useRef(new Animated.Value(1)).current;
-  const checkAnim = useRef(new Animated.Value(task.completed ? 1 : 0)).current;
 
   // Floral sparkle
   const sparkleAnims = useRef(
@@ -54,6 +57,14 @@ export function TaskCard({ task, onComplete }: Props) {
   const iconInfo = task.icon
     ? (getIconInfoByName(task.icon) ?? getTaskIcon(task.title))
     : getTaskIcon(task.title);
+
+  // Pick card color from palette based on colorIndex
+  const palette = CARD_PALETTE[(task.colorIndex ?? 0) % CARD_PALETTE.length];
+  const cardBg = task.completed ? colors.secondary : palette.bg;
+  const cardTextColor = task.completed ? colors.mutedForeground : palette.color;
+  const iconCircleBg = task.completed
+    ? colors.success + "22"
+    : "rgba(255,255,255,0.65)";
 
   const triggerSparkle = () => {
     sparkleFade.setValue(1);
@@ -84,36 +95,10 @@ export function TaskCard({ task, onComplete }: Props) {
       uncompleteTask(task.id);
       return;
     }
-    if (task.requiresPhoto) {
-      router.push(`/task/${task.id}`);
-    } else {
-      Animated.sequence([
-        Animated.timing(scaleAnim, { toValue: 0.93, duration: 80, useNativeDriver: true }),
-        Animated.spring(scaleAnim, { toValue: 1, friction: 4, useNativeDriver: true }),
-      ]).start();
-      Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      completeTask(task.id);
-      onComplete?.(MOTIVATION[Math.floor(Math.random() * MOTIVATION.length)]);
-      if (themeVariant === "floral") triggerSparkle();
-      if (themeVariant === "forest") triggerGlow();
-    }
+    // Camera is the ONLY way to complete tasks
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    router.push(`/task/${task.id}`);
   };
-
-  // Card background: for dark themes use card color, for light themes use icon's pastel bg
-  const cardBg = task.completed
-    ? themeVariant === "forest"
-      ? colors.muted
-      : colors.secondary
-    : themeVariant === "forest"
-    ? colors.card
-    : iconInfo.bg;
-
-  // Icon circle: semi-transparent white on light, slightly lighter on dark
-  const iconCircleBg = task.completed
-    ? colors.success + "22"
-    : themeVariant === "forest"
-    ? "rgba(255,255,255,0.08)"
-    : "rgba(255,255,255,0.65)";
 
   const styles = StyleSheet.create({
     wrapper: {
@@ -127,16 +112,14 @@ export function TaskCard({ task, onComplete }: Props) {
       paddingBottom: 14,
       paddingHorizontal: 12,
       alignItems: "center",
-      minHeight: 140,
+      minHeight: 148,
       borderWidth: 1.5,
       borderColor: task.completed
         ? colors.success + "30"
-        : themeVariant === "forest"
-        ? colors.border
-        : "transparent",
-      shadowColor: task.completed ? colors.success : iconInfo.color,
+        : palette.color + "25",
+      shadowColor: task.completed ? colors.success : palette.color,
       shadowOffset: { width: 0, height: task.completed ? 1 : 3 },
-      shadowOpacity: task.completed ? 0.05 : 0.1,
+      shadowOpacity: task.completed ? 0.05 : 0.12,
       shadowRadius: task.completed ? 4 : 10,
       elevation: task.completed ? 1 : 3,
       overflow: "visible",
@@ -155,7 +138,7 @@ export function TaskCard({ task, onComplete }: Props) {
       width: 54,
       height: 54,
       borderRadius: colors.radius,
-      backgroundColor: colors.primary,
+      backgroundColor: palette.color,
     },
     iconCircle: {
       width: 54,
@@ -188,35 +171,29 @@ export function TaskCard({ task, onComplete }: Props) {
       fontSize: 13,
       fontWeight: "700",
       textAlign: "center",
-      color: task.completed
-        ? colors.mutedForeground
-        : themeVariant === "forest"
-        ? colors.foreground
-        : iconInfo.color,
+      color: cardTextColor,
       textDecorationLine: task.completed ? "line-through" : "none",
       lineHeight: 18,
       marginBottom: 4,
     },
-    photoLabel: {
+    cameraLabel: {
       flexDirection: "row",
       alignItems: "center",
-      gap: 3,
-      marginTop: 4,
-      backgroundColor: themeVariant === "forest"
-        ? "rgba(255,255,255,0.08)"
-        : "rgba(255,255,255,0.6)",
-      paddingHorizontal: 7,
-      paddingVertical: 3,
+      gap: 4,
+      marginTop: 6,
+      backgroundColor: "rgba(255,255,255,0.6)",
+      paddingHorizontal: 8,
+      paddingVertical: 4,
       borderRadius: 10,
     },
-    photoLabelText: {
+    cameraLabelText: {
       fontSize: 10,
-      color: themeVariant === "forest" ? colors.mutedForeground : iconInfo.color,
+      color: palette.color,
       fontWeight: "700",
     },
     thumbnail: {
-      width: 38,
-      height: 38,
+      width: 42,
+      height: 42,
       borderRadius: 8,
       marginTop: 6,
     },
@@ -227,9 +204,7 @@ export function TaskCard({ task, onComplete }: Props) {
       width: 22,
       height: 22,
       borderRadius: 11,
-      backgroundColor: themeVariant === "forest"
-        ? "rgba(255,255,255,0.08)"
-        : "rgba(0,0,0,0.06)",
+      backgroundColor: "rgba(0,0,0,0.06)",
       alignItems: "center",
       justifyContent: "center",
     },
@@ -240,27 +215,19 @@ export function TaskCard({ task, onComplete }: Props) {
       <TouchableOpacity style={styles.card} onPress={handlePress} activeOpacity={0.8}>
         {/* Icon area with micro-interactions */}
         <View style={styles.iconWrapper}>
-          {/* Forest glow ring */}
-          {themeVariant === "forest" && (
-            <Animated.View
-              style={[
-                styles.glowRing,
-                { transform: [{ scale: glowScale }], opacity: glowOpacity },
-              ]}
-            />
-          )}
+          {/* Glow ring */}
+          <Animated.View
+            style={[
+              styles.glowRing,
+              { transform: [{ scale: glowScale }], opacity: glowOpacity },
+            ]}
+          />
 
           <View style={styles.iconCircle}>
             <Feather
               name={task.completed ? "check" : (iconInfo.icon as any)}
               size={24}
-              color={
-                task.completed
-                  ? colors.success
-                  : themeVariant === "forest"
-                  ? colors.accent
-                  : iconInfo.color
-              }
+              color={task.completed ? colors.success : palette.color}
             />
           </View>
 
@@ -304,14 +271,15 @@ export function TaskCard({ task, onComplete }: Props) {
           {task.title}
         </Text>
 
-        {/* Photo indicators */}
-        {task.requiresPhoto && !task.completed && (
-          <View style={styles.photoLabel}>
-            <Feather name="camera" size={9} color={themeVariant === "forest" ? colors.mutedForeground : iconInfo.color} />
-            <Text style={styles.photoLabelText}>Take a photo</Text>
+        {/* Camera prompt — always shown for incomplete tasks */}
+        {!task.completed && (
+          <View style={styles.cameraLabel}>
+            <Feather name="camera" size={9} color={palette.color} />
+            <Text style={styles.cameraLabelText}>Take a photo</Text>
           </View>
         )}
 
+        {/* Photo thumbnail for completed tasks */}
         {task.completed && task.photoUri && (
           <Image source={{ uri: task.photoUri }} style={styles.thumbnail} resizeMode="cover" />
         )}

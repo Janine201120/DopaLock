@@ -32,7 +32,7 @@ type ThemeInfo = {
 
 const ALL_THEMES: ThemeInfo[] = [
   { id: "floral", name: "Soft & Floral", emoji: "🌸", description: "Warm beige & lavender", unlockDay: 0, preview: ["#9b8ec4", "#7ab89c", "#f7f2ec"] },
-  { id: "forest", name: "Dark Forest", emoji: "🌿", description: "Calm forest green", unlockDay: 0, preview: ["#4db87a", "#6cda9b", "#1c2e22"] },
+  { id: "forest", name: "Natural Forest", emoji: "🌿", description: "Soft sage & natural green", unlockDay: 0, preview: ["#2d7a4f", "#4aab72", "#eaf2ea"] },
   { id: "default", name: "Classic", emoji: "💜", description: "Clean indigo", unlockDay: 0, preview: ["#4f46e5", "#818cf8", "#f8fafc"] },
   { id: "fruit", name: "Fruit", emoji: "🍓", description: "Bold berry tones", unlockDay: 2, preview: ["#dc2626", "#fb7185", "#fff1f2"] },
   { id: "cleangirl", name: "Clean Girl", emoji: "✨", description: "Warm gold aesthetic", unlockDay: 3, preview: ["#b45309", "#fbbf24", "#fefce8"] },
@@ -803,49 +803,103 @@ export default function RewardsScreen() {
           )}
         </View>
 
-        {/* ── Your Boosts ───────────────────────── */}
-        <Text style={styles.sectionLabel}>{t.your_boosts}</Text>
-        {boostEntries.length > 0 ? (
-          <View style={styles.boostsGrid}>
-            {boostEntries.map(([key, count]) => {
-              const info = BOOST_INFO[key];
-              return (
-                <TouchableOpacity
-                  key={key}
-                  style={[
-                    styles.boostCard,
-                    {
-                      backgroundColor: info.color + "12",
-                      borderColor: info.color + "35",
-                    },
-                  ]}
-                  onPress={() => {
-                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-                    useBoost(key);
-                  }}
-                >
-                  <View style={styles.boostCardTop}>
-                    <View style={[styles.boostEmojiCircle, { backgroundColor: info.color + "20" }]}>
-                      <Text style={styles.boostEmoji}>{info.emoji}</Text>
-                    </View>
-                    <View style={[styles.boostCountBadge, { backgroundColor: info.color }]}>
-                      <Text style={styles.boostCountText}>x{count}</Text>
-                    </View>
-                  </View>
-                  <Text style={styles.boostName}>{info.name}</Text>
-                  <Text style={styles.boostDesc}>{info.description}</Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-        ) : (
-          <View style={styles.emptyBoostsBox}>
-            <Text style={{ fontSize: 32 }}>⚡</Text>
-            <Text style={styles.emptyBoostsText}>
-              Earn boosts by hitting reward milestones
+        {/* ── Your Collection ────────────────────── */}
+        <Text style={styles.sectionLabel}>YOUR COLLECTION</Text>
+        <View style={{
+          marginHorizontal: 16,
+          marginBottom: 20,
+          backgroundColor: colors.card,
+          borderRadius: colors.radius + 4,
+          borderWidth: 1,
+          borderColor: colors.border,
+          padding: 16,
+          gap: 14,
+        }}>
+          {/* Unlocked Themes row */}
+          <View>
+            <Text style={{ fontSize: 11, fontWeight: "700", color: colors.mutedForeground, marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.6 }}>
+              🎨 Themes
             </Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+              {ALL_THEMES.filter((th) => unlockedThemes.includes(th.id)).map((th) => {
+                const isActive = themeName === th.id;
+                return (
+                  <TouchableOpacity
+                    key={th.id}
+                    style={{
+                      paddingHorizontal: 12,
+                      paddingVertical: 7,
+                      borderRadius: 20,
+                      backgroundColor: isActive ? th.preview[0] + "25" : th.preview[2],
+                      borderWidth: 1.5,
+                      borderColor: isActive ? th.preview[0] : "transparent",
+                      flexDirection: "row",
+                      alignItems: "center",
+                      gap: 5,
+                    }}
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      setTheme(th.id);
+                    }}
+                  >
+                    <Text style={{ fontSize: 13 }}>{th.emoji}</Text>
+                    <Text style={{ fontSize: 12, fontWeight: "700", color: th.preview[0] }}>
+                      {th.name}
+                    </Text>
+                    {isActive && <Feather name="check" size={11} color={th.preview[0]} />}
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
           </View>
-        )}
+
+          {/* Divider */}
+          <View style={{ height: 1, backgroundColor: colors.border }} />
+
+          {/* Boosts row */}
+          <View>
+            <Text style={{ fontSize: 11, fontWeight: "700", color: colors.mutedForeground, marginBottom: 10, textTransform: "uppercase", letterSpacing: 0.6 }}>
+              ⚡ Boosts
+            </Text>
+            {boostEntries.length > 0 ? (
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                {boostEntries.map(([key, count]) => {
+                  const info = BOOST_INFO[key];
+                  return (
+                    <TouchableOpacity
+                      key={key}
+                      style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        gap: 6,
+                        paddingHorizontal: 12,
+                        paddingVertical: 7,
+                        borderRadius: 20,
+                        backgroundColor: info.color + "15",
+                        borderWidth: 1.5,
+                        borderColor: info.color + "40",
+                      }}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                        useBoost(key);
+                      }}
+                    >
+                      <Text style={{ fontSize: 14 }}>{info.emoji}</Text>
+                      <Text style={{ fontSize: 12, fontWeight: "700", color: info.color }}>{info.name}</Text>
+                      <View style={{ backgroundColor: info.color, borderRadius: 10, paddingHorizontal: 6, paddingVertical: 1 }}>
+                        <Text style={{ fontSize: 10, fontWeight: "900", color: "#fff" }}>×{count}</Text>
+                      </View>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            ) : (
+              <Text style={{ fontSize: 13, color: colors.mutedForeground }}>
+                Earn boosts by hitting reward milestones 🎯
+              </Text>
+            )}
+          </View>
+        </View>
 
         {/* ── Themes ────────────────────────────── */}
         <Text style={styles.sectionLabel}>{t.themes_section}</Text>
@@ -904,10 +958,48 @@ export default function RewardsScreen() {
                   </View>
                 </View>
 
-                <View style={styles.themePreviewRow}>
-                  {themeInfo.preview.map((c, i) => (
-                    <View key={i} style={[styles.themePreviewDot, { backgroundColor: c }]} />
-                  ))}
+                {/* Mini UI preview */}
+                <View style={{
+                  height: 54,
+                  borderRadius: colors.radius - 2,
+                  backgroundColor: themeInfo.preview[2],
+                  overflow: "hidden",
+                  marginBottom: 6,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderWidth: 1,
+                  borderColor: "rgba(0,0,0,0.06)",
+                }}>
+                  <View style={{
+                    width: "70%",
+                    height: 26,
+                    borderRadius: 8,
+                    backgroundColor: themeInfo.preview[1] + "30",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    borderWidth: 1,
+                    borderColor: themeInfo.preview[0] + "40",
+                  }}>
+                    <Text style={{ fontSize: 14 }}>{themeInfo.emoji}</Text>
+                  </View>
+                  <View style={{
+                    position: "absolute",
+                    right: 6,
+                    bottom: 6,
+                    width: 14,
+                    height: 14,
+                    borderRadius: 7,
+                    backgroundColor: themeInfo.preview[0],
+                  }} />
+                  <View style={{
+                    position: "absolute",
+                    left: 6,
+                    top: 6,
+                    width: 20,
+                    height: 6,
+                    borderRadius: 3,
+                    backgroundColor: themeInfo.preview[0] + "60",
+                  }} />
                 </View>
 
                 <Text style={styles.themeName}>{themeInfo.name}</Text>
