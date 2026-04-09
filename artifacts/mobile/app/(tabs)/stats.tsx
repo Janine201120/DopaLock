@@ -7,7 +7,6 @@ import {
   Modal,
   Platform,
   ScrollView,
-  Share,
   StyleSheet,
   Text,
   TextInput,
@@ -171,7 +170,7 @@ export default function StatsScreen() {
   const {
     streak, history, tasks, friends, scheduledRewards,
     addFriend, removeFriend, totalTasksEver, claimWeeklyReward,
-    weeklyCompetition, userName, userAvatar, userPhoto, inviteCode,
+    weeklyCompetition, userName, userAvatar, userPhoto,
   } = useAppContext();
   const [showAddFriend, setShowAddFriend] = useState(false);
   const [friendName, setFriendName] = useState("");
@@ -226,16 +225,6 @@ export default function StatsScreen() {
     addFriend(name, simulatedStreak);
     setFriendName("");
     setShowAddFriend(false);
-  };
-
-  const shareInvite = async () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    try {
-      await Share.share({
-        message: `Join me on FocusLock! 🔥 Let's build discipline together. Use my invite code: ${inviteCode} — download FocusLock and add it to compete with me.`,
-        title: "FocusLock Invite",
-      });
-    } catch (_e) {}
   };
 
   const styles = StyleSheet.create({
@@ -536,24 +525,6 @@ export default function StatsScreen() {
             </View>
           </>
         )}
-
-        {/* ── Invite / Friend Code ────────────────── */}
-        <Text style={styles.sectionLabel}>INVITE FRIENDS</Text>
-        <View style={styles.inviteCard}>
-          <Text style={{ fontSize: 14, fontWeight: "700", color: colors.foreground }}>Your invite code</Text>
-          <Text style={{ fontSize: 12, color: colors.mutedForeground, marginTop: 3 }}>
-            Share this with a friend to compete together
-          </Text>
-          <View style={styles.inviteRow}>
-            <View style={styles.codeBox}>
-              <Text style={styles.codeText}>{inviteCode || "······"}</Text>
-            </View>
-            <TouchableOpacity style={styles.shareBtn} onPress={shareInvite}>
-              <Feather name="share-2" size={17} color="#fff" />
-              <Text style={styles.shareBtnText}>Share</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
 
         {/* ── Leaderboard ─────────────────────────── */}
         <Text style={styles.sectionLabel}>{t.friends}</Text>

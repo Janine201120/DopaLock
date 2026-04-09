@@ -39,33 +39,26 @@ function InstagramIcon({ size }: { size: number }) {
 }
 
 function TikTokIcon({ size }: { size: number }) {
-  // Musical quarter note: stem + flag curl + note head
-  // Cyan shadow (shifted left), Red shadow (shifted right), White on top
-  const noteHead = "M55 44 C55 34 42 30 34 38 C26 46 32 60 44 58 C52 56 55 52 55 44Z";
-  const noteStem = "M55 18 L55 58";
-  const noteFlag = "M55 18 C65 18 72 24 72 34 C72 38 70 42 66 44";
+  // TikTok musical "d" note:
+  //   – body: stem + top flag block (combined path)
+  //   – head: filled circle at bottom-left
+  // Three layers: cyan (offset -3,-2), red (+3,+2), white (center)
+  const body = "M51 68 L51 20 L73 20 C80 20 80 44 73 44 L58 44 L58 68 Z";
+  const headCx = 38; const headCy = 72; const headR = 12;
+
+  const layer = (color: string, dx: number, dy: number) => (
+    <G transform={`translate(${dx}, ${dy})`}>
+      <Path d={body} fill={color} />
+      <Circle cx={headCx} cy={headCy} r={headR} fill={color} />
+    </G>
+  );
 
   return (
     <Svg width={size} height={size} viewBox="0 0 100 100">
       <Rect x="0" y="0" width="100" height="100" rx="22" fill="#010101" />
-      {/* Cyan layer (offset left + up) */}
-      <G transform="translate(-3, -2)">
-        <Path d={noteHead} fill="#69C9D0" />
-        <Path d={noteStem} stroke="#69C9D0" strokeWidth="7" strokeLinecap="round" fill="none" />
-        <Path d={noteFlag} stroke="#69C9D0" strokeWidth="7" strokeLinecap="round" fill="none" />
-      </G>
-      {/* Red layer (offset right + down) */}
-      <G transform="translate(3, 2)">
-        <Path d={noteHead} fill="#EE1D52" />
-        <Path d={noteStem} stroke="#EE1D52" strokeWidth="7" strokeLinecap="round" fill="none" />
-        <Path d={noteFlag} stroke="#EE1D52" strokeWidth="7" strokeLinecap="round" fill="none" />
-      </G>
-      {/* White layer (on top) */}
-      <G>
-        <Path d={noteHead} fill="white" />
-        <Path d={noteStem} stroke="white" strokeWidth="7" strokeLinecap="round" fill="none" />
-        <Path d={noteFlag} stroke="white" strokeWidth="7" strokeLinecap="round" fill="none" />
-      </G>
+      {layer("#69C9D0", -3, -2)}
+      {layer("#EE1D52",  3,  2)}
+      {layer("#ffffff",  0,  0)}
     </Svg>
   );
 }

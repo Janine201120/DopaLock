@@ -4,13 +4,13 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   Keyboard,
   Modal,
+  Pressable,
   ScrollView,
   StyleSheet,
   Switch,
   Text,
   TextInput,
   TouchableOpacity,
-  TouchableWithoutFeedback,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -208,25 +208,36 @@ export function AddTaskSheet({ visible, onClose }: Props) {
 
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <TouchableWithoutFeedback onPress={() => { Keyboard.dismiss(); onClose(); }}>
-        <View style={styles.overlay}>
-          <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-            <View style={styles.sheet}>
-              <View style={styles.handle} />
+      <View style={styles.overlay}>
+        {/* Tap outside to close */}
+        <Pressable style={{ flex: 1 }} onPress={() => { Keyboard.dismiss(); onClose(); }} />
+        <Pressable onPress={Keyboard.dismiss}>
+          <View style={styles.sheet}>
+            <View style={styles.handle} />
 
-              <View style={styles.titleRow}>
-                <View style={[styles.iconPreview, { backgroundColor: selectedIcon.bg }]}>
-                  <Feather
-                    name={selectedIcon.icon as any}
-                    size={22}
-                    color={selectedIcon.color}
-                  />
-                </View>
-                <View>
-                  <Text style={styles.sheetTitle}>New Task</Text>
-                  <Text style={styles.sheetSub}>What will you accomplish?</Text>
-                </View>
+            <View style={styles.titleRow}>
+              <View style={[styles.iconPreview, { backgroundColor: selectedIcon.bg }]}>
+                <Feather
+                  name={selectedIcon.icon as any}
+                  size={22}
+                  color={selectedIcon.color}
+                />
               </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.sheetTitle}>New Task</Text>
+                <Text style={styles.sheetSub}>What will you accomplish?</Text>
+              </View>
+              <TouchableOpacity
+                onPress={onClose}
+                style={{
+                  width: 32, height: 32, borderRadius: 16,
+                  backgroundColor: colors.muted,
+                  alignItems: "center", justifyContent: "center",
+                }}
+              >
+                <Feather name="x" size={16} color={colors.foreground} />
+              </TouchableOpacity>
+            </View>
 
               <TextInput
                 ref={inputRef}
@@ -309,9 +320,8 @@ export function AddTaskSheet({ visible, onClose }: Props) {
                 <Text style={styles.addBtnText}>Add Task</Text>
               </TouchableOpacity>
             </View>
-          </TouchableWithoutFeedback>
+          </Pressable>
         </View>
-      </TouchableWithoutFeedback>
-    </Modal>
+      </Modal>
   );
 }

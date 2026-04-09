@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import {
   Modal,
   Platform,
+  Pressable,
   ScrollView,
   StyleSheet,
   Text,
@@ -513,64 +514,76 @@ export default function BlockedAppsScreen() {
         animationType="slide"
         onRequestClose={() => setShowPicker(false)}
       >
-        <TouchableOpacity
-          style={styles.overlay}
-          activeOpacity={1}
-          onPress={() => setShowPicker(false)}
-        >
-          <TouchableOpacity activeOpacity={1}>
-            <View style={styles.pickerSheet}>
-              <View style={styles.pickerHandle} />
-              <Text style={styles.pickerTitle}>Manage Apps</Text>
-              <Text style={{ fontSize: 13, color: colors.mutedForeground, paddingHorizontal: 20, marginBottom: 12 }}>
-                Tap to add or remove apps from your block list
-              </Text>
-              <ScrollView showsVerticalScrollIndicator={false}>
-                {APP_PRESETS.map((preset) => {
-                  const blocked = isAppBlocked(preset.name);
-                  const blockedEntry = blockedApps.find((a) => a.name === preset.name);
-                  return (
-                    <TouchableOpacity
-                      key={preset.name}
-                      style={[styles.presetItem, blocked && { backgroundColor: colors.primary + "08" }]}
-                      onPress={() => {
-                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                        if (blocked && blockedEntry) {
-                          removeBlockedApp(blockedEntry.id);
-                        } else {
-                          addBlockedApp(preset);
-                        }
-                      }}
-                    >
-                      <AppIcon name={preset.name} size={42} />
-                      <Text style={[styles.presetName, blocked && { color: colors.primary }]}>{preset.name}</Text>
-                      {blocked ? (
-                        <View style={{
-                          flexDirection: "row", alignItems: "center", gap: 4,
-                          backgroundColor: colors.primary + "18",
-                          paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14,
-                        }}>
-                          <Feather name="check" size={13} color={colors.primary} />
-                          <Text style={{ fontSize: 12, color: colors.primary, fontWeight: "700" }}>Added</Text>
-                        </View>
-                      ) : (
-                        <View style={{
-                          flexDirection: "row", alignItems: "center", gap: 4,
-                          backgroundColor: colors.secondary,
-                          paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14,
-                          borderWidth: 1, borderColor: colors.border,
-                        }}>
-                          <Feather name="plus" size={13} color={colors.mutedForeground} />
-                          <Text style={{ fontSize: 12, color: colors.mutedForeground, fontWeight: "700" }}>Add</Text>
-                        </View>
-                      )}
-                    </TouchableOpacity>
-                  );
-                })}
-              </ScrollView>
+        <View style={styles.overlay}>
+          {/* Tap outside to close */}
+          <Pressable style={{ flex: 1 }} onPress={() => setShowPicker(false)} />
+          <View style={styles.pickerSheet}>
+            <View style={styles.pickerHandle} />
+            {/* Header row with close button */}
+            <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 20, marginBottom: 4 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.pickerTitle}>Manage Apps</Text>
+                <Text style={{ fontSize: 13, color: colors.mutedForeground, marginBottom: 4 }}>
+                  Tap to add or remove apps
+                </Text>
+              </View>
+              <TouchableOpacity
+                onPress={() => setShowPicker(false)}
+                style={{
+                  width: 32, height: 32, borderRadius: 16,
+                  backgroundColor: colors.muted,
+                  alignItems: "center", justifyContent: "center",
+                }}
+              >
+                <Feather name="x" size={16} color={colors.foreground} />
+              </TouchableOpacity>
             </View>
-          </TouchableOpacity>
-        </TouchableOpacity>
+            <ScrollView showsVerticalScrollIndicator={false} style={{ maxHeight: 420 }}>
+              {APP_PRESETS.map((preset) => {
+                const blocked = isAppBlocked(preset.name);
+                const blockedEntry = blockedApps.find((a) => a.name === preset.name);
+                return (
+                  <TouchableOpacity
+                    key={preset.name}
+                    style={[styles.presetItem, blocked && { backgroundColor: colors.primary + "08" }]}
+                    onPress={() => {
+                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                      if (blocked && blockedEntry) {
+                        removeBlockedApp(blockedEntry.id);
+                      } else {
+                        addBlockedApp(preset);
+                      }
+                    }}
+                  >
+                    <AppIcon name={preset.name} size={42} />
+                    <Text style={[styles.presetName, blocked && { color: colors.primary }]}>{preset.name}</Text>
+                    {blocked ? (
+                      <View style={{
+                        flexDirection: "row", alignItems: "center", gap: 4,
+                        backgroundColor: colors.primary + "18",
+                        paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14,
+                      }}>
+                        <Feather name="check" size={13} color={colors.primary} />
+                        <Text style={{ fontSize: 12, color: colors.primary, fontWeight: "700" }}>Added</Text>
+                      </View>
+                    ) : (
+                      <View style={{
+                        flexDirection: "row", alignItems: "center", gap: 4,
+                        backgroundColor: colors.secondary,
+                        paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14,
+                        borderWidth: 1, borderColor: colors.border,
+                      }}>
+                        <Feather name="plus" size={13} color={colors.mutedForeground} />
+                        <Text style={{ fontSize: 12, color: colors.mutedForeground, fontWeight: "700" }}>Add</Text>
+                      </View>
+                    )}
+                  </TouchableOpacity>
+                );
+              })}
+              <View style={{ height: 24 }} />
+            </ScrollView>
+          </View>
+        </View>
       </Modal>
     </View>
   );

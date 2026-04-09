@@ -1,0 +1,145 @@
+UPDATE REQUEST – FINAL BUG FIXES & IMPROVEMENTS (STRICT)
+
+Please fix the following issues exactly as described.
+These are important usability problems and must be corrected.
+
+⸻
+
+🎵 1. TIKTOK LOGO (STILL NOT CORRECT)
+
+The TikTok logo still does NOT look like the real one.
+
+Requirements:
+	•	Use the official TikTok logo
+	•	Correct:
+	•	shape (music note)
+	•	colors (black + neon cyan/red accents)
+
+⸻
+
+🚨 NOT ALLOWED:
+	•	❌ simplified icon
+	•	❌ wrong colors
+	•	❌ generic version
+
+It must look identical to the real app icon.
+
+⸻
+
+👥 2. FRIEND CODE LOCATION
+
+Remove the friend code from the Progress screen.
+
+⸻
+
+Correct behavior:
+	•	Friend code must ONLY appear in:
+👉 Settings page
+
+⸻
+
+🌍 3. LANGUAGE DISPLAY
+
+Remove visible language labels from:
+	•	Rewards screen
+
+⸻
+
+Important:
+	•	Language system must still exist
+	•	BUT:
+	•	❌ no visible “English / German” text in UI
+	•	only changeable in Settings
+
+⸻
+
+🎨 4. SHOW ALL THEMES
+
+Display ALL themes so they can be reviewed.
+
+⸻
+
+Requirements:
+	•	Show:
+	•	Floral
+	•	Forest
+	•	Ocean
+	•	Fruit
+	•	Clean Girl
+	•	Seasonal (Christmas, Easter, etc.)
+
+⸻
+
+Each theme must:
+	•	look like a real preview of the app
+	•	show:
+	•	background
+	•	colors
+	•	decorations (flowers, leaves, water)
+
+⸻
+
+🚨 NOT ALLOWED:
+	•	❌ plain color boxes
+	•	❌ icon-only cards
+
+⸻
+
+⚠️ 5. ADD APP – BUG (VERY IMPORTANT)
+
+The “Add App” function is NOT working smoothly.
+
+⸻
+
+Problems:
+	•	When opening “Add App”:
+	•	it feels stuck
+	•	cannot exit properly
+
+⸻
+
+Required fix:
+	•	Must open smoothly
+	•	Must be closable at any time
+
+⸻
+
+Add:
+	•	Close button (top right)
+OR
+	•	swipe down to close
+
+⸻
+
+⚠️ 6. ADD TASK – SAME PROBLEM
+
+The same issue exists when adding tasks.
+
+⸻
+
+Problems:
+	•	Cannot exit properly
+	•	UI feels stuck
+
+⸻
+
+Required fix:
+	•	Smooth opening
+	•	Smooth closing
+	•	Clear exit option
+
+⸻
+
+📌 FINAL NOTE
+
+All of the following must be fixed:
+	•	Real TikTok logo
+	•	Friend code only in Settings
+	•	Remove language labels from UI
+	•	Show all themes properly
+	•	Fix Add App screen (closable, smooth)
+	•	Fix Add Task screen (closable, smooth)
+
+⸻
+
+Do not simplify or skip any of these points.
