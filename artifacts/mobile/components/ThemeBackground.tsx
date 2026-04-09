@@ -189,6 +189,147 @@ function palmLeaf(tx: number, ty: number, bx: number, by: number, bulge: number)
   return `M ${tx} ${ty} Q ${mx} ${my - 12} ${bx} ${by} Q ${mx} ${my + 12} ${tx} ${ty} Z`;
 }
 
+function leafPath(cx: number, cy: number, len: number, w: number, angleDeg: number): string {
+  const rad = (angleDeg * Math.PI) / 180;
+  const cos = Math.cos(rad); const sin = Math.sin(rad);
+  const tx = cx + cos * len; const ty = cy + sin * len;
+  const bx = cx - cos * len; const by = cy - sin * len;
+  const px = -sin * w;       const py =  cos * w;
+  return `M ${bx} ${by} Q ${cx+px} ${cy+py} ${tx} ${ty} Q ${cx-px} ${cy-py} ${bx} ${by} Z`;
+}
+
+function AutumnBackground() {
+  const W = width;
+  const H = height;
+
+  const BRANCH = "#6B3A1F";
+  const LEAF1  = "#C8541A";
+  const LEAF2  = "#D4870E";
+  const LEAF3  = "#E8A020";
+  const LEAF4  = "#9B4510";
+  const SUN_C  = "#F5C878";
+  const SUN_G  = "#FAE0A0";
+  const CLOUD  = "#F0E0C8";
+  const BIRD_C = "#9A8070";
+  const MUG_C  = "#C89060";
+  const MUG_H  = "#C8541A";
+  const BOOK1  = "#C4956A";
+  const BOOK2  = "#D4A060";
+  const BOOK3  = "#B87840";
+  const PUMP_C = "#E07028";
+  const PUMP_D = "#C86018";
+  const ACORN  = "#C48040";
+  const ACORNH = "#8B5A20";
+  const OLIVE  = "#8B9060";
+  const BERRY  = "#C8541A";
+  const STEM   = "#9B6040";
+  const STEAM  = "#D4B090";
+
+  return (
+    <View style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}>
+      <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
+
+        {/* BRANCH — top-left, bleeds off corner */}
+        <G opacity="0.82">
+          <Path d="M -8 -8 Q 22 45 38 130" stroke={BRANCH} strokeWidth="7" strokeLinecap="round" fill="none" />
+          <Path d="M 10 40 Q 48 18 82 28"  stroke={BRANCH} strokeWidth="3.5" strokeLinecap="round" fill="none" />
+          <Path d="M 20 72 Q 55 55 78 68"  stroke={BRANCH} strokeWidth="2.8" strokeLinecap="round" fill="none" />
+          <Path d="M 5 18 Q 38 2 66 12"    stroke={BRANCH} strokeWidth="3" strokeLinecap="round" fill="none" />
+        </G>
+
+        {/* Leaves on branch */}
+        <Path d={leafPath(80, 34, 13, 5.5, 100)} fill={LEAF2} opacity="0.80" />
+        <Path d={leafPath(65, 16, 11, 4.5, 80)}  fill={LEAF1} opacity="0.75" />
+        <Path d={leafPath(56, 78, 12, 5, 115)}   fill={LEAF3} opacity="0.72" />
+        <Path d={leafPath(38, 8,  10, 4, 90)}    fill={LEAF4} opacity="0.68" />
+
+        {/* SUN — upper-right, warm glow */}
+        <Circle cx={W * 0.80} cy={52} r={34} fill={SUN_G} opacity="0.50" />
+        <Circle cx={W * 0.80} cy={52} r={22} fill={SUN_C} opacity="0.72" />
+
+        {/* CLOUDS — soft puffs near sun */}
+        <G opacity="0.62">
+          <Circle cx={W * 0.65} cy={70} r={18} fill={CLOUD} />
+          <Circle cx={W * 0.74} cy={60} r={22} fill={CLOUD} />
+          <Circle cx={W * 0.84} cy={72} r={16} fill={CLOUD} />
+          <Circle cx={W * 0.90} cy={64} r={13} fill={CLOUD} />
+        </G>
+
+        {/* BIRDS — tiny, near sun */}
+        <Path d={`M${W*0.50} 28 Q${W*0.515} 22 ${W*0.53} 28`} stroke={BIRD_C} strokeWidth="1.2" fill="none" strokeLinecap="round" opacity="0.45" />
+        <Path d={`M${W*0.55} 21 Q${W*0.565} 15 ${W*0.58} 21`} stroke={BIRD_C} strokeWidth="1.1" fill="none" strokeLinecap="round" opacity="0.38" />
+        <Path d={`M${W*0.60} 28 Q${W*0.615} 22 ${W*0.63} 28`} stroke={BIRD_C} strokeWidth="1.0" fill="none" strokeLinecap="round" opacity="0.30" />
+
+        {/* Scattered falling leaves */}
+        <Path d={leafPath(W*0.30, 55,  11, 4.5, 25)}       fill={LEAF2} opacity="0.52" />
+        <Path d={leafPath(W*0.70, 155, 12, 5,   50)}       fill={LEAF1} opacity="0.50" />
+        <Path d={leafPath(W*0.18, H*0.42, 13, 5, -15)}    fill={LEAF3} opacity="0.55" />
+        <Path d={leafPath(W*0.88, H*0.46, 10, 4,  65)}    fill={LEAF4} opacity="0.48" />
+        <Path d={leafPath(W*0.62, H*0.60, 11, 4.5, -38)} fill={LEAF2} opacity="0.45" />
+        <Path d={leafPath(W*0.10, H*0.58,  9, 3.5, 80)}  fill={LEAF1} opacity="0.42" />
+        <Path d={leafPath(W*0.78, H*0.72, 12, 5, -20)}   fill={LEAF3} opacity="0.48" />
+        <Path d={leafPath(W*0.42, H*0.68, 10, 4,  15)}   fill={LEAF4} opacity="0.40" />
+
+        {/* COFFEE MUG + BOOKS — right edge, progress card area */}
+        <G transform={`translate(${W - 18}, ${H * 0.30})`} opacity="0.72">
+          <Rect x="-42" y="38" width="50" height="7"  rx="1" fill={BOOK1} />
+          <Rect x="-44" y="29" width="52" height="10" rx="1" fill={BOOK2} />
+          <Rect x="-40" y="20" width="46" height="10" rx="1" fill={BOOK3} />
+          <Path d="M -28 20 L -26 -26 L 10 -26 L 12 20 Q -8 24 -28 20 Z" fill={MUG_C} />
+          <Path d="M 10 -20 Q 22 -20 22 -8 Q 22 4 10 4" stroke={MUG_C} strokeWidth="5" fill="none" strokeLinecap="round" />
+          <Path d="M -9 -10 Q -9 -16 -3 -16 Q 0 -16 0 -12 Q 0 -16 6 -16 Q 12 -16 12 -10 Q 12 -4 0 2 Q -12 -4 -9 -10 Z" fill={MUG_H} opacity="0.82" />
+          <Path d="M -12 -28 Q -9 -36 -12 -44" stroke={STEAM} strokeWidth="1.5" fill="none" strokeLinecap="round" opacity="0.55" />
+          <Path d="M  -3 -30 Q   0 -38  -3 -46" stroke={STEAM} strokeWidth="1.5" fill="none" strokeLinecap="round" opacity="0.50" />
+          <Path d="M   6 -28 Q   9 -36   6 -44" stroke={STEAM} strokeWidth="1.5" fill="none" strokeLinecap="round" opacity="0.45" />
+        </G>
+
+        {/* BOTANICAL VASE + BERRY BRANCHES — bottom-left */}
+        <G transform={`translate(20, ${H * 0.68})`} opacity="0.68">
+          <Path d="M -10 55 Q -14 28 -8 2 Q 0 -5 8 2 Q 14 28 10 55 Z" fill="#D4B090" />
+          <Path d="M -12 50 Q 0 56 12 50" stroke="#B89070" strokeWidth="1.2" fill="none" />
+          <Path d="M 0 2 Q -8 -18 -14 -36" stroke={STEM} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          <Path d="M 0 2 Q  1 -22  2 -40"  stroke={STEM} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          <Path d="M 0 2 Q  9 -16 16 -32" stroke={STEM} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          <Circle cx="-14" cy="-36" r="4"   fill={BERRY} />
+          <Circle cx="-10" cy="-42" r="3.5" fill={BERRY} />
+          <Circle cx="-17" cy="-44" r="3"   fill={BERRY} />
+          <Circle cx="2"   cy="-40" r="4"   fill={BERRY} />
+          <Circle cx="-2"  cy="-46" r="3"   fill={BERRY} />
+          <Circle cx="16"  cy="-32" r="4"   fill={BERRY} />
+          <Circle cx="20"  cy="-38" r="3"   fill={BERRY} />
+        </G>
+
+        {/* PUMPKIN — bottom-left */}
+        <G transform={`translate(76, ${H * 0.76})`} opacity="0.70">
+          <Ellipse cx="0" cy="5" rx="28" ry="24" fill={PUMP_C} />
+          <Path d="M -16 -18 Q -24 5 -16 28"  stroke={PUMP_D} strokeWidth="2" fill="none" opacity="0.55" />
+          <Path d="M   0  -20 Q  -6 5   0  30" stroke={PUMP_D} strokeWidth="2" fill="none" opacity="0.55" />
+          <Path d="M  16  -18 Q  22 5  16  28" stroke={PUMP_D} strokeWidth="2" fill="none" opacity="0.55" />
+          <Path d="M 0 -20 Q 4 -30 2 -38" stroke={BRANCH} strokeWidth="3" strokeLinecap="round" fill="none" />
+        </G>
+
+        {/* ACORN — bottom center */}
+        <G transform={`translate(${W * 0.46}, ${H * 0.82})`} opacity="0.62">
+          <Ellipse cx="0" cy="8" rx="10" ry="10" fill={ACORN} />
+          <Path d="M -10 4 Q 0 -2 10 4 Q 10 -12 0 -16 Q -10 -12 -10 4 Z" fill={ACORNH} />
+          <Path d="M 0 -16 Q 2 -24 1 -30" stroke={BRANCH} strokeWidth="2" strokeLinecap="round" fill="none" />
+        </G>
+
+        {/* OLIVE / SAGE BRANCH — lower-right, bleeding off edge */}
+        <G transform={`translate(${W * 0.72}, ${H * 0.64})`} opacity="0.55">
+          <Path d="M 8 45 Q 4 10 14 -28" stroke={OLIVE} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          <Path d={leafPath(6,  30, 9, 3.5, 40)} fill={OLIVE} />
+          <Path d={leafPath(8,  16, 9, 3.5, 48)} fill={OLIVE} />
+          <Path d={leafPath(10,  2, 9, 3.5, 42)} fill={OLIVE} />
+          <Path d={leafPath(12,-12, 9, 3.5, 50)} fill={OLIVE} />
+          <Path d={leafPath(10,  8, 9, 3.5, 35)} fill={OLIVE} />
+        </G>
+
+      </Svg>
+    </View>
+  );
+}
+
 function SummerBackground() {
   const W = width;
   const H = height;
@@ -303,6 +444,7 @@ export function ThemeBackground() {
   const { themeVariant, themeName } = useTheme();
   if (themeVariant === "floral") return <FloralBackground />;
   if (themeVariant === "forest") return <ForestBackground />;
+  if (themeName === "autumn") return <AutumnBackground />;
   if (themeName === "summer") return <SummerBackground />;
   return null;
 }
