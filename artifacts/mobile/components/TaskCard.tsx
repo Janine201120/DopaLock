@@ -88,14 +88,14 @@ const THEME_CARD_PALETTES: Record<ThemeName, CardColor[]> = {
     { bg: "#fef3e0", color: "#b07830" }, // honey
   ],
   summer: [
-    { bg: "#fef9c3", color: "#a16207" }, // lemon yellow
-    { bg: "#ffedd5", color: "#c2410c" }, // peach
-    { bg: "#dbeafe", color: "#1d4ed8" }, // light blue
-    { bg: "#fff7ed", color: "#ea580c" }, // soft orange
-    { bg: "#fce7f3", color: "#be185d" }, // watermelon
-    { bg: "#d1fae5", color: "#065f46" }, // lime
-    { bg: "#fde68a", color: "#b45309" }, // marigold
-    { bg: "#e0f7fa", color: "#0369a1" }, // pool blue
+    { bg: "#FFE066", color: "#b45309" }, // lemon yellow
+    { bg: "#FFD166", color: "#c2410c" }, // golden orange
+    { bg: "#FFB4A2", color: "#9a3412" }, // coral peach
+    { bg: "#A0E7E5", color: "#0f766e" }, // sky aqua
+    { bg: "#FFE8A3", color: "#a16207" }, // soft gold
+    { bg: "#B7E4C7", color: "#166534" }, // fresh green
+    { bg: "#FFCBA4", color: "#c2410c" }, // apricot
+    { bg: "#87CEEB", color: "#075985" }, // summer sky
   ],
   autumn: [
     { bg: "#fef3c7", color: "#92400e" }, // amber

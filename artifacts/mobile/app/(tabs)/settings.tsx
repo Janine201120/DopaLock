@@ -92,7 +92,7 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
     soft:      { h: "#1e0a3c", c1: "#1e1b4b", c2: "#3b1b8a", c3: "#1a0a40", c4: "#2d1069", ic: "#a78bfa", tx: "#c4b5fd", nb: "#0f0520", ni: "#8b5cf6", lc: "#7c5cbf", dark: true  },
     minimal:   { h: "#18181b", c1: "#27272a", c2: "#3f3f46", c3: "#52525b", c4: "#18181b", ic: "#a1a1aa", tx: "#d4d4d8", nb: "#09090b", ni: "#71717a", lc: "#71717a", dark: true  },
     autumn:    { h: "#fef3c7", c1: "#fed7aa", c2: "#d4a96a", c3: "#fef3c7", c4: "#e8c8a0", ic: "#d97706", tx: "#451a03", nb: "#fffbeb", ni: "#92400e", lc: "#92400e", dark: false },
-    summer:    { h: "#fefce8", c1: "#bae6fd", c2: "#fef08a", c3: "#fed7aa", c4: "#bbf7d0", ic: "#ca8a04", tx: "#78350f", nb: "#fffbeb", ni: "#ca8a04", lc: "#a16207", dark: false },
+    summer:    { h: "#fffbeb", c1: "#FFE066", c2: "#FFB4A2", c3: "#A0E7E5", c4: "#FFD166", ic: "#FFB703", tx: "#78350f", nb: "#fffbeb", ni: "#FFB703", lc: "#ca8a04", dark: false },
     sunset:    { h: "#ffebd4", c1: "#fed7aa", c2: "#fda4af", c3: "#f5d0fe", c4: "#fecaca", ic: "#ea580c", tx: "#7c2d12", nb: "#fff7ed", ni: "#ea580c", lc: "#c2410c", dark: false },
     candy:     { h: "#fae8ff", c1: "#fce7f3", c2: "#d1fae5", c3: "#fef9c3", c4: "#dbeafe", ic: "#ec4899", tx: "#500724", nb: "#fdf4ff", ni: "#ec4899", lc: "#c026d3", dark: false },
     christmas: { h: "#dbeafe", c1: "#bfdbfe", c2: "#d1d5db", c3: "#bbf7d0", c4: "#e5e7eb", ic: "#1d4ed8", tx: "#1e3a8a", nb: "#f0f9ff", ni: "#1d4ed8", lc: "#1e40af", dark: false },
@@ -271,21 +271,54 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
           <Path d="M262 58 L252 70" stroke="#78350f" strokeWidth="1.5" opacity="0.45" />
         </>
       );
-      case "summer": return (
-        <>
-          <Rect x="0" y="0" width="300" height="120" fill="#fef9c3" opacity="0.45" />
-          <SvgCircle cx="270" cy="22" r="26" fill="#fde047" opacity="0.38" />
-          <SvgCircle cx="270" cy="22" r="17" fill="#facc15" opacity="0.56" />
-          <SvgCircle cx="270" cy="22" r="10" fill="#f59e0b" opacity="0.65" />
-          {[0, 40, 80, 120, 160, 200, 240, 280, 320].map((angle, i) => {
-            const rad = (angle * Math.PI) / 180;
-            const x1 = 270 + Math.cos(rad) * 28; const y1 = 22 + Math.sin(rad) * 28;
-            const x2 = 270 + Math.cos(rad) * 40; const y2 = 22 + Math.sin(rad) * 40;
-            return <Path key={i} d={`M${x1} ${y1} L${x2} ${y2}`} stroke="#fbbf24" strokeWidth="3.5" strokeLinecap="round" opacity="0.5" />;
-          })}
-          <Path d="M0 98 Q25 88 50 98 Q75 108 100 98 Q125 88 150 98 Q175 108 200 98 Q225 88 250 98 Q275 108 300 98 L300 120 L0 120 Z" fill="#fde047" opacity="0.28" />
-        </>
-      );
+      case "summer": return (() => {
+        const sunY  = "#FFD60A";
+        const sunO  = "#FFB703";
+        const skyB  = "#8ECAE6";
+        const lem   = "#FDD835";
+        const peach = "#FFB4A2";
+        const rays  = [0, 40, 80, 120, 160, 200, 240, 280, 320];
+        return (
+          <>
+            <Rect x="0" y="0" width="300" height="120" fill="#fffbeb" opacity="0.60" />
+
+            {/* Sun – top-right */}
+            <SvgCircle cx="274" cy="14" r="34" fill={sunO} opacity="0.10" />
+            <SvgCircle cx="274" cy="14" r="24" fill={sunY} opacity="0.78" />
+            <SvgCircle cx="274" cy="14" r="17" fill="#FFE84A" opacity="0.65" />
+            {rays.map((angle, i) => {
+              const rad = (angle * Math.PI) / 180;
+              const x1 = 274 + Math.cos(rad) * 26; const y1 = 14 + Math.sin(rad) * 26;
+              const x2 = 274 + Math.cos(rad) * 40; const y2 = 14 + Math.sin(rad) * 40;
+              return <Path key={i} d={`M${x1} ${y1} L${x2} ${y2}`} stroke={sunO} strokeWidth="3" strokeLinecap="round" opacity="0.60" />;
+            })}
+
+            {/* Lemon slice – bottom-left */}
+            <SvgCircle cx="16" cy="108" r="20" fill={lem} opacity="0.80" />
+            <SvgCircle cx="16" cy="108" r="16" fill="#FFEE40" opacity="0.85" />
+            {[0, 60, 120, 180, 240, 300].map((a, i) => {
+              const rad = (a * Math.PI) / 180;
+              return <Path key={i} d={`M 16 108 L ${16 + Math.cos(rad)*16} ${108 + Math.sin(rad)*16}`} stroke="#FFC107" strokeWidth="1.2" opacity="0.65" />;
+            })}
+            <SvgCircle cx="16" cy="108" r="3.5" fill="#FFC107" opacity="0.80" />
+
+            {/* Cocktail glass – right edge */}
+            <Path d="M287 40 L290 88 L300 88 L303 40 Z" fill={skyB} opacity="0.42" />
+            <Path d="M287 40 L290 88 L300 88 L303 40 Z" stroke={skyB} strokeWidth="1.5" fill="none" opacity="0.78" />
+            <Path d="M290 64 Q295 68 300 64 L300 88 L290 88 Z" fill="#6EC6E6" opacity="0.45" />
+            <Path d="M297 88 L293 28" stroke={peach} strokeWidth="2.5" strokeLinecap="round" opacity="0.85" />
+            <SvgCircle cx="291" cy="42" r="5" fill={lem} opacity="0.90" />
+
+            {/* Wave – bottom */}
+            <Path d="M0 108 Q38 98 75 108 Q113 118 150 108 Q188 98 225 108 Q263 118 300 108 L300 120 L0 120 Z" fill={skyB} opacity="0.28" />
+
+            {/* Small sun hat – upper-left */}
+            <Ellipse cx="22" cy="64" rx="28" ry="7" fill={sunO} opacity="0.55" />
+            <Path d="M4 64 Q6 44 22 44 Q38 44 40 64 Z" fill={sunO} opacity="0.55" />
+            <Path d="M5 57 Q22 53 39 57" stroke={peach} strokeWidth="3" strokeLinecap="round" opacity="0.75" fill="none" />
+          </>
+        );
+      })();
       case "candy": return (
         <>
           <Rect x="0" y="0" width="300" height="120" fill="#fce7f3" opacity="0.45" />

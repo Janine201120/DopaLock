@@ -173,10 +173,124 @@ function ForestBackground() {
   );
 }
 
+function SummerBackground() {
+  const sun    = "#FFD60A";
+  const sunO   = "#FFB703";
+  const sunRay = "#FFC300";
+  const skyB   = "#8ECAE6";
+  const lemon  = "#FDD835";
+  const peach  = "#FFB4A2";
+  const mint   = "#B7E4C7";
+
+  const W = width;
+  const H = height;
+  const SX = W - 55;
+  const SY = 65;
+  const SR = 52;
+
+  const rays = Array.from({ length: 12 }, (_, i) => i * 30);
+
+  return (
+    <View style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}>
+      <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
+
+        {/* ── SUN (top-right, partially clipped) ── */}
+        <Circle cx={SX} cy={SY} r={SR + 34} fill={sunO} opacity="0.08" />
+        <Circle cx={SX} cy={SY} r={SR + 18} fill={sunO} opacity="0.12" />
+        <Circle cx={SX} cy={SY} r={SR}      fill={sun}  opacity="0.78" />
+        <Circle cx={SX} cy={SY} r={SR - 9}  fill="#FFE84A" opacity="0.65" />
+
+        {/* Sun rays */}
+        {rays.map((angle, i) => {
+          const rad = (angle * Math.PI) / 180;
+          const x1 = SX + Math.cos(rad) * (SR + 6);
+          const y1 = SY + Math.sin(rad) * (SR + 6);
+          const x2 = SX + Math.cos(rad) * (SR + 26);
+          const y2 = SY + Math.sin(rad) * (SR + 26);
+          return (
+            <Path key={i} d={`M${x1} ${y1} L${x2} ${y2}`}
+              stroke={sunRay} strokeWidth="4" strokeLinecap="round" opacity="0.62" />
+          );
+        })}
+
+        {/* ── LEMON SLICE (bottom-left corner) ── */}
+        <G transform={`translate(36, ${H - 55})`} opacity="0.82">
+          <Circle cx="0" cy="0" r="36" fill={lemon} />
+          <Circle cx="0" cy="0" r="30" fill="#FFEE40" />
+          {[0, 60, 120, 180, 240, 300].map((a, i) => {
+            const rad = (a * Math.PI) / 180;
+            return <Path key={i} d={`M 0 0 L ${Math.cos(rad)*30} ${Math.sin(rad)*30}`}
+              stroke="#FFC107" strokeWidth="1.5" opacity="0.65" />;
+          })}
+          <Circle cx="0" cy="0" r="5" fill="#FFC107" opacity="0.80" />
+        </G>
+
+        {/* ── COCKTAIL GLASS (right edge, mid-screen) ── */}
+        <G transform={`translate(${W - 22}, ${H * 0.44})`} opacity="0.68">
+          {/* Glass body */}
+          <Path d="M -16 -44 L -10 34 L 10 34 L 16 -44 Z" fill={skyB} opacity="0.45" />
+          <Path d="M -16 -44 L -10 34 L 10 34 L 16 -44 Z"
+            stroke={skyB} strokeWidth="2" fill="none" opacity="0.80" />
+          {/* Liquid fill */}
+          <Path d="M -10 4 Q 0 9 10 4 L 10 34 L -10 34 Z" fill="#6EC6E6" opacity="0.50" />
+          {/* Straw */}
+          <Path d="M 5 34 L -3 -62" stroke={peach} strokeWidth="3.5" strokeLinecap="round" opacity="0.88" />
+          {/* Lemon wedge on rim */}
+          <G transform="translate(-12, -42)">
+            <Circle cx="0" cy="0" r="7" fill={lemon} />
+            <Circle cx="0" cy="0" r="5.5" fill="#FFEE40" />
+            <Path d="M 0 0 L 5.5 0" stroke="#FFC107" strokeWidth="1" opacity="0.7" />
+            <Path d="M 0 0 L 2.75 -4.76" stroke="#FFC107" strokeWidth="1" opacity="0.7" />
+            <Path d="M 0 0 L -2.75 -4.76" stroke="#FFC107" strokeWidth="1" opacity="0.7" />
+          </G>
+        </G>
+
+        {/* ── SUN HAT (upper-left, peeking in) ── */}
+        <G transform="translate(-8, 38)" opacity="0.55">
+          {/* Hat brim */}
+          <Ellipse cx="28" cy="0" rx="46" ry="10" fill={sunO} />
+          <Ellipse cx="28" cy="0" rx="46" ry="10" stroke="#e08600" strokeWidth="1.5" fill="none" opacity="0.6" />
+          {/* Hat crown */}
+          <Path d="M 6 0 Q 8 -36 28 -36 Q 48 -36 50 0 Z" fill={sunO} />
+          <Path d="M 6 0 Q 8 -36 28 -36 Q 48 -36 50 0 Z" stroke="#e08600" strokeWidth="1.5" fill="none" opacity="0.6" />
+          {/* Hat ribbon */}
+          <Path d="M 8 -8 Q 28 -12 48 -8" stroke={peach} strokeWidth="4" strokeLinecap="round" opacity="0.80" fill="none" />
+        </G>
+
+        {/* ── WAVE at bottom ── */}
+        <Path
+          d={`M 0 ${H - 28} Q ${W*0.12} ${H-46} ${W*0.25} ${H-28} Q ${W*0.38} ${H-10} ${W*0.5} ${H-28} Q ${W*0.62} ${H-46} ${W*0.75} ${H-28} Q ${W*0.88} ${H-10} ${W} ${H-28} L ${W} ${H} L 0 ${H} Z`}
+          fill={skyB} opacity="0.22"
+        />
+        <Path
+          d={`M 0 ${H - 14} Q ${W*0.18} ${H-28} ${W*0.36} ${H-14} Q ${W*0.54} ${H} ${W*0.72} ${H-14} Q ${W*0.86} ${H-28} ${W} ${H-14} L ${W} ${H} L 0 ${H} Z`}
+          fill={skyB} opacity="0.16"
+        />
+
+        {/* ── SMALL CLOUD (upper, subtle) ── */}
+        <G transform={`translate(${W*0.28}, 22)`} opacity="0.18">
+          <Circle cx="0"  cy="0"  r="18" fill="white" />
+          <Circle cx="22" cy="-6" r="22" fill="white" />
+          <Circle cx="44" cy="0"  r="18" fill="white" />
+          <Circle cx="-12" cy="4" r="12" fill="white" />
+          <Circle cx="56" cy="4"  r="12" fill="white" />
+        </G>
+
+        {/* Accent mint dots scattered */}
+        <Circle cx={W * 0.18} cy={H * 0.35} r="5"  fill={mint}  opacity="0.30" />
+        <Circle cx={W * 0.08} cy={H * 0.62} r="4"  fill={peach} opacity="0.28" />
+        <Circle cx={W * 0.88} cy={H * 0.72} r="4"  fill={mint}  opacity="0.25" />
+
+      </Svg>
+    </View>
+  );
+}
+
 export function ThemeBackground() {
-  const { themeVariant } = useTheme();
+  const { themeVariant, themeName } = useTheme();
   if (themeVariant === "floral") return <FloralBackground />;
   if (themeVariant === "forest") return <ForestBackground />;
+  if (themeName === "summer") return <SummerBackground />;
   return null;
 }
 
