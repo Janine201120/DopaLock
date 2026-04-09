@@ -1,0 +1,227 @@
+Redesign and expand the Settings / Rewards / Profile system into a fully gamified, motivating experience with themes, streak rewards, social competition, and dynamic reward intervals.
+
+The system should feel like a mix of:
+	•	productivity app
+	•	game
+	•	reward system
+
+⸻
+
+1. Profile Section (Top)
+
+Create a strong, game-like profile card:
+	•	Show:
+	•	User avatar (larger)
+	•	Username
+	•	Current streak (very prominent, e.g. “🔥 3 Day Streak”)
+	•	Current level (e.g. Beginner)
+	•	Add:
+	•	Progress bar to next level
+	•	Soft glow or theme styling
+
+⸻
+
+2. Theme System (Important)
+
+Turn themes into unlockable rewards, not just settings.
+
+⸻
+
+Theme Categories:
+
+Include multiple themes:
+
+Soft / Floral Theme
+	•	pastel pink, lavender
+	•	flowers and soft shapes
+
+Clean / Minimal Theme
+	•	neutral colors
+	•	sharp UI
+
+Nature Themes:
+	•	Forest 🌿
+	•	Ocean 🌊
+	•	Sunset 🌅
+
+Lifestyle Themes:
+	•	Clean Girl aesthetic
+	•	Soft aesthetic
+
+Fun Themes:
+	•	Fruit 🍓
+	•	Candy 🍬
+
+Seasonal Themes:
+	•	Christmas 🎄
+	•	Summer ☀️
+	•	Autumn 🍂
+
+⸻
+
+Theme Behavior:
+	•	Locked themes:
+	•	greyed out
+	•	show unlock condition
+	•	Near unlock:
+	•	“2 days left”
+	•	Unlocked:
+	•	glow effect
+	•	selectable
+
+⸻
+
+3. Reward System (Dynamic Intervals)
+
+Create a reward system with different time intervals:
+
+⸻
+
+Short-term (2–5 days)
+	•	small rewards:
+	•		•	app time
+	•	small boosts
+
+⸻
+
+Medium-term (7–14 days)
+	•	bigger rewards:
+	•	themes
+	•	power-ups
+
+⸻
+
+Long-term (30 days+)
+	•	rare rewards:
+	•	exclusive themes
+	•	strong boosts
+	•	special visual effects
+
+⸻
+
+Important:
+	•	Do NOT make rewards predictable
+	•	Mix reward types randomly
+
+⸻
+
+4. Reward Types
+
+Include:
+
+Functional Rewards:
+	•	Task Skip
+	•	Streak Shield
+	•	Extra App Time
+	•	Second Chance
+
+⸻
+
+Visual Rewards:
+	•	Themes
+	•	UI styles
+
+⸻
+
+Surprise Rewards:
+	•	Random reward after unlock
+
+⸻
+
+5. Reward Reveal System
+
+Do NOT show rewards directly.
+
+Instead:
+	•	Show:
+	•	“Reward unlocked”
+	•	Then reveal:
+	•	animation or popup
+
+⸻
+
+6. Weekly Friend Competition
+
+Add a 7-day competition system
+
+⸻
+
+Features:
+	•	Compare streaks with friends:
+	•	“You: 5 days”
+	•	“Friend: 3 days”
+	•	Show leaderboard
+
+⸻
+
+Weekly Winner:
+	•	Winner receives:
+	•	1 random reward
+
+Examples:
+	•	Task Skip
+	•	Streak Shield
+	•	Extra time
+	•	Theme
+
+⸻
+
+Important:
+	•	Do NOT show reward before winning
+	•	Show:
+	•	“Weekly reward: Surprise Boost”
+
+⸻
+
+Optional:
+	•	Small reward for loser (to avoid frustration)
+
+⸻
+
+7. Boost / Power-Up System
+
+Add a section:
+
+“Your Boosts”
+
+Examples:
+	•	1x Task Skip
+	•	1x Streak Protection
+
+⸻
+
+Rules:
+	•	Limit active boosts
+	•	No stacking too many
+	•	Keep balance
+
+⸻
+
+8. Upcoming Rewards Section
+
+Show future rewards:
+
+Examples:
+	•	“In 2 days: reward”
+	•	“In 5 days: new theme”
+	•	“In 30 days: special reward”
+
+⸻
+
+9. Visual Design
+	•	Rounded cards
+	•	Soft shadows
+	•	Pastel colors (depending on theme)
+	•	Small animations
+	•	Slight glow effects
+
+⸻
+
+10. Goal
+
+Make the system feel:
+	•	rewarding
+	•	motivating
+	•	addictive (in a positive way)
+	•	personal
+	•	exciting

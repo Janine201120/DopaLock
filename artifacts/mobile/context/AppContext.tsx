@@ -41,72 +41,33 @@ export type Friend = {
   avatar: string;
 };
 
-export type Reward = {
-  id: string;
-  title: string;
+export type BoostType = "task_skip" | "streak_shield" | "extra_time" | "second_chance";
+
+export type Boosts = Record<BoostType, number>;
+
+export type RewardTier = "short" | "medium" | "long" | "rare";
+
+export type RewardKind =
+  | { type: "boost"; boost: BoostType; amount: number }
+  | { type: "theme"; theme: ThemeName }
+  | { type: "title"; title: string }
+  | { type: "surprise" };
+
+export type ScheduledReward = {
+  day: number;
+  tier: RewardTier;
+  kind: RewardKind;
+  label: string;
   description: string;
-  streakRequired: number;
-  type: "title" | "theme" | "bonus";
-  value: string;
   claimed: boolean;
+  revealed: boolean;
 };
 
-const ALL_REWARDS: Reward[] = [
-  {
-    id: "reward-1",
-    title: "Focused",
-    description: "3-day streak achieved",
-    streakRequired: 3,
-    type: "title",
-    value: "Focused",
-    claimed: false,
-  },
-  {
-    id: "reward-2",
-    title: "Floral Theme",
-    description: "7-day streak — unlock a beautiful floral style",
-    streakRequired: 7,
-    type: "theme",
-    value: "floral",
-    claimed: false,
-  },
-  {
-    id: "reward-3",
-    title: "Consistent",
-    description: "10-day streak achieved",
-    streakRequired: 10,
-    type: "title",
-    value: "Consistent",
-    claimed: false,
-  },
-  {
-    id: "reward-4",
-    title: "Minimal Theme",
-    description: "14-day streak — unlock a sleek dark style",
-    streakRequired: 14,
-    type: "theme",
-    value: "minimal",
-    claimed: false,
-  },
-  {
-    id: "reward-5",
-    title: "Discipline Mode",
-    description: "21-day streak achieved",
-    streakRequired: 21,
-    type: "title",
-    value: "Discipline Mode",
-    claimed: false,
-  },
-  {
-    id: "reward-6",
-    title: "Unstoppable",
-    description: "30-day streak — you are unstoppable",
-    streakRequired: 30,
-    type: "title",
-    value: "Unstoppable",
-    claimed: false,
-  },
-];
+export type WeeklyCompetition = {
+  weekStartDate: string;
+  pendingReward: boolean;
+  lastWinner: "you" | "friend" | null;
+};
 
 type AppContextType = {
   tasks: Task[];
@@ -114,11 +75,13 @@ type AppContextType = {
   streak: number;
   history: DayStats[];
   friends: Friend[];
-  rewards: Reward[];
-  newReward: Reward | null;
+  scheduledRewards: ScheduledReward[];
+  newReward: ScheduledReward | null;
   userTitle: string;
   allTasksCompleted: boolean;
   totalTasksEver: number;
+  boosts: Boosts;
+  weeklyCompetition: WeeklyCompetition;
   addTask: (title: string, requiresPhoto: boolean) => void;
   removeTask: (id: string) => void;
   completeTask: (id: string, photoUri?: string) => void;
@@ -128,6 +91,9 @@ type AppContextType = {
   addFriend: (name: string, streak: number) => void;
   removeFriend: (id: string) => void;
   dismissReward: () => void;
+  claimReward: (day: number) => void;
+  useBoost: (type: BoostType) => void;
+  claimWeeklyReward: () => void;
 };
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -139,13 +105,16 @@ const STORAGE_KEYS = {
   HISTORY: "@focuslock:history",
   LAST_RESET: "@focuslock:last_reset",
   FRIENDS: "@focuslock:friends",
-  REWARDS: "@focuslock:rewards",
+  SCHEDULED_REWARDS: "@focuslock:scheduled_rewards",
   TOTAL_TASKS: "@focuslock:total_tasks",
+  BOOSTS: "@focuslock:boosts",
+  WEEKLY: "@focuslock:weekly",
+  USER_TITLE: "@focuslock:user_title",
 };
 
 const DEFAULT_BLOCKED_APPS: BlockedApp[] = [
   { id: "1", name: "Instagram", icon: "instagram", color: "#E1306C" },
-  { id: "2", name: "TikTok", icon: "music", color: "#000000" },
+  { id: "2", name: "TikTok", icon: "music", color: "#010101" },
   { id: "3", name: "Twitter", icon: "twitter", color: "#1DA1F2" },
   { id: "4", name: "YouTube", icon: "youtube", color: "#FF0000" },
 ];
@@ -174,6 +143,19 @@ const DEFAULT_TASKS: Task[] = [
   },
 ];
 
+const DEFAULT_BOOSTS: Boosts = {
+  task_skip: 0,
+  streak_shield: 0,
+  extra_time: 0,
+  second_chance: 0,
+};
+
+const DEFAULT_WEEKLY: WeeklyCompetition = {
+  weekStartDate: new Date().toISOString().split("T")[0],
+  pendingReward: false,
+  lastWinner: null,
+};
+
 function generateId(): string {
   return Date.now().toString() + Math.random().toString(36).substr(2, 9);
 }
@@ -182,11 +164,164 @@ function getTodayString(): string {
   return new Date().toISOString().split("T")[0];
 }
 
-function getUserTitle(streak: number, rewards: Reward[]): string {
-  const titleRewards = rewards
-    .filter((r) => r.type === "title" && r.claimed && streak >= r.streakRequired)
-    .sort((a, b) => b.streakRequired - a.streakRequired);
-  return titleRewards[0]?.value ?? "Beginner";
+const THEME_UNLOCK_DAYS: Record<ThemeName, number> = {
+  default: 0,
+  fruit: 2,
+  cleangirl: 3,
+  forest: 5,
+  floral: 7,
+  ocean: 10,
+  soft: 12,
+  autumn: 15,
+  summer: 18,
+  sunset: 20,
+  candy: 25,
+  christmas: 30,
+  minimal: 14,
+};
+
+function generateScheduledRewards(): ScheduledReward[] {
+  const milestones: Array<{ day: number; tier: RewardTier }> = [
+    { day: 2, tier: "short" },
+    { day: 4, tier: "short" },
+    { day: 7, tier: "medium" },
+    { day: 10, tier: "medium" },
+    { day: 12, tier: "medium" },
+    { day: 14, tier: "medium" },
+    { day: 18, tier: "long" },
+    { day: 20, tier: "long" },
+    { day: 25, tier: "long" },
+    { day: 30, tier: "rare" },
+    { day: 45, tier: "rare" },
+    { day: 60, tier: "rare" },
+  ];
+
+  const shortPool: RewardKind[] = [
+    { type: "boost", boost: "task_skip", amount: 1 },
+    { type: "boost", boost: "extra_time", amount: 30 },
+    { type: "boost", boost: "second_chance", amount: 1 },
+    { type: "theme", theme: "fruit" },
+    { type: "theme", theme: "cleangirl" },
+  ];
+
+  const mediumPool: RewardKind[] = [
+    { type: "boost", boost: "streak_shield", amount: 1 },
+    { type: "boost", boost: "task_skip", amount: 2 },
+    { type: "boost", boost: "extra_time", amount: 60 },
+    { type: "theme", theme: "floral" },
+    { type: "theme", theme: "forest" },
+    { type: "theme", theme: "ocean" },
+    { type: "theme", theme: "soft" },
+    { type: "theme", theme: "minimal" },
+  ];
+
+  const longPool: RewardKind[] = [
+    { type: "boost", boost: "streak_shield", amount: 2 },
+    { type: "boost", boost: "task_skip", amount: 3 },
+    { type: "title", title: "Consistent" },
+    { type: "theme", theme: "autumn" },
+    { type: "theme", theme: "summer" },
+    { type: "theme", theme: "sunset" },
+  ];
+
+  const rarePool: RewardKind[] = [
+    { type: "boost", boost: "streak_shield", amount: 3 },
+    { type: "title", title: "Unstoppable" },
+    { type: "theme", theme: "candy" },
+    { type: "theme", theme: "christmas" },
+    { type: "surprise" },
+  ];
+
+  const poolMap: Record<RewardTier, RewardKind[]> = {
+    short: shortPool,
+    medium: mediumPool,
+    long: longPool,
+    rare: rarePool,
+  };
+
+  const usedThemes = new Set<ThemeName>();
+
+  function pickKind(pool: RewardKind[]): RewardKind {
+    const shuffled = [...pool].sort(() => Math.random() - 0.5);
+    for (const k of shuffled) {
+      if (k.type === "theme" && usedThemes.has(k.theme)) continue;
+      if (k.type === "theme") usedThemes.add(k.theme);
+      return k;
+    }
+    return { type: "surprise" };
+  }
+
+  function kindToLabel(k: RewardKind, tier: RewardTier): { label: string; description: string } {
+    if (k.type === "boost") {
+      const names: Record<BoostType, string> = {
+        task_skip: "Task Skip",
+        streak_shield: "Streak Shield",
+        extra_time: "Extra Time",
+        second_chance: "Second Chance",
+      };
+      return {
+        label: names[k.boost],
+        description: k.boost === "extra_time"
+          ? `+${k.amount} minutes of extra app time`
+          : `${k.amount}× ${names[k.boost]}`,
+      };
+    }
+    if (k.type === "theme") {
+      const themeNames: Record<ThemeName, string> = {
+        default: "Classic", floral: "Soft & Floral", minimal: "Minimal Dark",
+        forest: "Forest", ocean: "Ocean", sunset: "Sunset",
+        cleangirl: "Clean Girl", soft: "Soft Aesthetic", fruit: "Fruit",
+        candy: "Candy", christmas: "Christmas", summer: "Summer", autumn: "Autumn",
+      };
+      return {
+        label: `${themeNames[k.theme]} Theme`,
+        description: "A brand new look for your app",
+      };
+    }
+    if (k.type === "title") {
+      return {
+        label: `"${k.title}" Title`,
+        description: "Show off your dedication",
+      };
+    }
+    const surpriseLabels = [
+      "Surprise Boost", "Mystery Reward", "Bonus Unlock", "Random Gift",
+    ];
+    return {
+      label: surpriseLabels[Math.floor(Math.random() * surpriseLabels.length)],
+      description: "Something unexpected awaits you",
+    };
+  }
+
+  return milestones.map(({ day, tier }) => {
+    const kind = pickKind(poolMap[tier]);
+    const { label, description } = kindToLabel(kind, tier);
+    return { day, tier, kind, label, description, claimed: false, revealed: false };
+  });
+}
+
+function applyRewardKind(
+  kind: RewardKind,
+  boosts: Boosts,
+  currentUnlockedThemes: ThemeName[],
+  setUnlockedThemes: (t: ThemeName[]) => void,
+): { newBoosts: Boosts; newTitle?: string } {
+  if (kind.type === "boost") {
+    const newBoosts = { ...boosts, [kind.boost]: boosts[kind.boost] + kind.amount };
+    return { newBoosts };
+  }
+  if (kind.type === "theme") {
+    if (!currentUnlockedThemes.includes(kind.theme)) {
+      setUnlockedThemes([...currentUnlockedThemes, kind.theme]);
+    }
+    return { newBoosts: boosts };
+  }
+  if (kind.type === "title") {
+    return { newBoosts: boosts, newTitle: kind.title };
+  }
+  const surpriseBoosts: BoostType[] = ["task_skip", "streak_shield", "extra_time", "second_chance"];
+  const boost = surpriseBoosts[Math.floor(Math.random() * surpriseBoosts.length)];
+  return { newBoosts: { ...boosts, [boost]: boosts[boost] + 1 } };
 }
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
@@ -196,55 +331,38 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [streak, setStreak] = useState(0);
   const [history, setHistory] = useState<DayStats[]>([]);
   const [friends, setFriends] = useState<Friend[]>([]);
-  const [rewards, setRewards] = useState<Reward[]>(ALL_REWARDS);
-  const [newReward, setNewReward] = useState<Reward | null>(null);
+  const [scheduledRewards, setScheduledRewards] = useState<ScheduledReward[]>([]);
+  const [newReward, setNewReward] = useState<ScheduledReward | null>(null);
   const [totalTasksEver, setTotalTasksEver] = useState(0);
+  const [boosts, setBoosts] = useState<Boosts>(DEFAULT_BOOSTS);
+  const [weeklyCompetition, setWeeklyCompetition] = useState<WeeklyCompetition>(DEFAULT_WEEKLY);
+  const [userTitle, setUserTitle] = useState("Beginner");
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     loadData();
   }, []);
 
-  const checkAndUnlockRewards = useCallback(
-    (currentStreak: number, currentRewards: Reward[]) => {
-      let changed = false;
-      const updated = currentRewards.map((r) => {
-        if (!r.claimed && currentStreak >= r.streakRequired) {
-          changed = true;
-          return { ...r, claimed: true };
-        }
-        return r;
-      });
-
-      if (changed) {
-        const newlyUnlocked = updated.find(
-          (r, i) => r.claimed && !currentRewards[i].claimed,
+  const checkForNewRewards = useCallback(
+    (currentStreak: number, rewards: ScheduledReward[]) => {
+      const eligible = rewards.find((r) => currentStreak >= r.day && !r.claimed && !r.revealed);
+      if (eligible) {
+        const updated = rewards.map((r) =>
+          r.day === eligible.day ? { ...r, revealed: true } : r,
         );
-        if (newlyUnlocked) setNewReward(newlyUnlocked);
-
-        const themeRewards = updated
-          .filter((r) => r.type === "theme" && r.claimed)
-          .map((r) => r.value as ThemeName);
-        const newUnlocked: ThemeName[] = ["default", ...themeRewards];
-        setUnlockedThemes(newUnlocked);
-        setRewards(updated);
-        AsyncStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(updated));
+        setScheduledRewards(updated);
+        setNewReward(eligible);
+        AsyncStorage.setItem(STORAGE_KEYS.SCHEDULED_REWARDS, JSON.stringify(updated));
       }
     },
-    [setUnlockedThemes],
+    [],
   );
 
   const loadData = async () => {
     try {
       const [
-        storedTasks,
-        storedApps,
-        storedStreak,
-        storedHistory,
-        lastReset,
-        storedFriends,
-        storedRewards,
-        storedTotal,
+        storedTasks, storedApps, storedStreak, storedHistory, lastReset,
+        storedFriends, storedRewards, storedTotal, storedBoosts, storedWeekly, storedTitle,
       ] = await Promise.all([
         AsyncStorage.getItem(STORAGE_KEYS.TASKS),
         AsyncStorage.getItem(STORAGE_KEYS.BLOCKED_APPS),
@@ -252,8 +370,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         AsyncStorage.getItem(STORAGE_KEYS.HISTORY),
         AsyncStorage.getItem(STORAGE_KEYS.LAST_RESET),
         AsyncStorage.getItem(STORAGE_KEYS.FRIENDS),
-        AsyncStorage.getItem(STORAGE_KEYS.REWARDS),
+        AsyncStorage.getItem(STORAGE_KEYS.SCHEDULED_REWARDS),
         AsyncStorage.getItem(STORAGE_KEYS.TOTAL_TASKS),
+        AsyncStorage.getItem(STORAGE_KEYS.BOOSTS),
+        AsyncStorage.getItem(STORAGE_KEYS.WEEKLY),
+        AsyncStorage.getItem(STORAGE_KEYS.USER_TITLE),
       ]);
 
       const today = getTodayString();
@@ -262,12 +383,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const parsedStreak: number = storedStreak ? JSON.parse(storedStreak) : 0;
       const parsedHistory: DayStats[] = storedHistory ? JSON.parse(storedHistory) : [];
       const parsedFriends: Friend[] = storedFriends ? JSON.parse(storedFriends) : [];
-      const parsedRewards: Reward[] = storedRewards ? JSON.parse(storedRewards) : ALL_REWARDS;
+      const parsedRewards: ScheduledReward[] = storedRewards
+        ? JSON.parse(storedRewards)
+        : generateScheduledRewards();
       const parsedTotal: number = storedTotal ? JSON.parse(storedTotal) : 0;
+      const parsedBoosts: Boosts = storedBoosts ? JSON.parse(storedBoosts) : DEFAULT_BOOSTS;
+      const parsedWeekly: WeeklyCompetition = storedWeekly
+        ? JSON.parse(storedWeekly)
+        : DEFAULT_WEEKLY;
+      const parsedTitle: string = storedTitle ?? "Beginner";
 
       let finalStreak = parsedStreak;
       let finalHistory = parsedHistory;
       let finalTasks = parsedTasks;
+      let finalWeekly = parsedWeekly;
 
       if (lastReset && lastReset !== today) {
         const allDone = parsedTasks.length > 0 && parsedTasks.every((t) => t.completed);
@@ -277,7 +406,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           totalTasks: parsedTasks.length,
           unlocked: allDone,
         };
-        finalHistory = [dayEntry, ...parsedHistory].slice(0, 30);
+        finalHistory = [dayEntry, ...parsedHistory].slice(0, 60);
         finalStreak = allDone ? parsedStreak + 1 : 0;
         finalTasks = parsedTasks.map((t) => ({
           ...t,
@@ -286,25 +415,56 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           completedAt: undefined,
         }));
 
+        // Check weekly competition
+        const weekStart = new Date(parsedWeekly.weekStartDate);
+        const todayDate = new Date(today);
+        const daysSinceWeekStart = Math.floor(
+          (todayDate.getTime() - weekStart.getTime()) / (1000 * 60 * 60 * 24),
+        );
+        if (daysSinceWeekStart >= 7) {
+          const maxFriendStreak = parsedFriends.length > 0
+            ? Math.max(...parsedFriends.map((f) => f.streak))
+            : -1;
+          const won = finalStreak > maxFriendStreak;
+          finalWeekly = {
+            weekStartDate: today,
+            pendingReward: won,
+            lastWinner: won ? "you" : "friend",
+          };
+        }
+
         await Promise.all([
           AsyncStorage.setItem(STORAGE_KEYS.TASKS, JSON.stringify(finalTasks)),
           AsyncStorage.setItem(STORAGE_KEYS.STREAK, JSON.stringify(finalStreak)),
           AsyncStorage.setItem(STORAGE_KEYS.HISTORY, JSON.stringify(finalHistory)),
           AsyncStorage.setItem(STORAGE_KEYS.LAST_RESET, today),
+          AsyncStorage.setItem(STORAGE_KEYS.WEEKLY, JSON.stringify(finalWeekly)),
         ]);
-
-        checkAndUnlockRewards(finalStreak, parsedRewards);
       } else {
         if (!lastReset) await AsyncStorage.setItem(STORAGE_KEYS.LAST_RESET, today);
+        if (!storedRewards)
+          await AsyncStorage.setItem(STORAGE_KEYS.SCHEDULED_REWARDS, JSON.stringify(parsedRewards));
       }
+
+      // Unlock themes based on THEME_UNLOCK_DAYS
+      const themeUnlocks: ThemeName[] = ["default"];
+      for (const [theme, days] of Object.entries(THEME_UNLOCK_DAYS) as [ThemeName, number][]) {
+        if (theme !== "default" && finalStreak >= days) themeUnlocks.push(theme);
+      }
+      setUnlockedThemes(themeUnlocks);
 
       setTasks(finalTasks);
       setBlockedApps(parsedApps);
       setStreak(finalStreak);
       setHistory(finalHistory);
       setFriends(parsedFriends);
-      setRewards(parsedRewards);
+      setScheduledRewards(parsedRewards);
       setTotalTasksEver(parsedTotal);
+      setBoosts(parsedBoosts);
+      setWeeklyCompetition(finalWeekly);
+      setUserTitle(parsedTitle);
+
+      checkForNewRewards(finalStreak, parsedRewards);
     } catch (_e) {
       setTasks(DEFAULT_TASKS);
       setBlockedApps(DEFAULT_BLOCKED_APPS);
@@ -408,8 +568,75 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const dismissReward = useCallback(() => setNewReward(null), []);
 
+  const claimReward = useCallback(
+    async (day: number) => {
+      const reward = scheduledRewards.find((r) => r.day === day);
+      if (!reward || reward.claimed) return;
+
+      const { newBoosts, newTitle } = applyRewardKind(
+        reward.kind,
+        boosts,
+        unlockedThemes,
+        setUnlockedThemes,
+      );
+
+      const updatedRewards = scheduledRewards.map((r) =>
+        r.day === day ? { ...r, claimed: true } : r,
+      );
+
+      setBoosts(newBoosts);
+      setScheduledRewards(updatedRewards);
+      if (newTitle) {
+        setUserTitle(newTitle);
+        await AsyncStorage.setItem(STORAGE_KEYS.USER_TITLE, newTitle);
+      }
+
+      await Promise.all([
+        AsyncStorage.setItem(STORAGE_KEYS.BOOSTS, JSON.stringify(newBoosts)),
+        AsyncStorage.setItem(STORAGE_KEYS.SCHEDULED_REWARDS, JSON.stringify(updatedRewards)),
+      ]);
+
+      setNewReward(null);
+
+      // Check for next reward
+      const remaining = updatedRewards.filter((r) => !r.claimed && !r.revealed);
+      const nextEligible = remaining.find((r) => streak >= r.day);
+      if (nextEligible) {
+        const withNext = updatedRewards.map((r) =>
+          r.day === nextEligible.day ? { ...r, revealed: true } : r,
+        );
+        setScheduledRewards(withNext);
+        setTimeout(() => setNewReward(nextEligible), 500);
+        await AsyncStorage.setItem(STORAGE_KEYS.SCHEDULED_REWARDS, JSON.stringify(withNext));
+      }
+    },
+    [scheduledRewards, boosts, unlockedThemes, setUnlockedThemes, streak],
+  );
+
+  const useBoost = useCallback(
+    async (type: BoostType) => {
+      if (boosts[type] <= 0) return;
+      const newBoosts = { ...boosts, [type]: boosts[type] - 1 };
+      setBoosts(newBoosts);
+      await AsyncStorage.setItem(STORAGE_KEYS.BOOSTS, JSON.stringify(newBoosts));
+    },
+    [boosts],
+  );
+
+  const claimWeeklyReward = useCallback(async () => {
+    const boostTypes: BoostType[] = ["task_skip", "streak_shield", "extra_time", "second_chance"];
+    const randomBoost = boostTypes[Math.floor(Math.random() * boostTypes.length)];
+    const newBoosts = { ...boosts, [randomBoost]: boosts[randomBoost] + 1 };
+    const newWeekly = { ...weeklyCompetition, pendingReward: false };
+    setBoosts(newBoosts);
+    setWeeklyCompetition(newWeekly);
+    await Promise.all([
+      AsyncStorage.setItem(STORAGE_KEYS.BOOSTS, JSON.stringify(newBoosts)),
+      AsyncStorage.setItem(STORAGE_KEYS.WEEKLY, JSON.stringify(newWeekly)),
+    ]);
+  }, [boosts, weeklyCompetition]);
+
   const allTasksCompleted = tasks.length > 0 && tasks.every((t) => t.completed);
-  const userTitle = getUserTitle(streak, rewards);
 
   if (!isLoaded) return null;
 
@@ -421,11 +648,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         streak,
         history,
         friends,
-        rewards,
+        scheduledRewards,
         newReward,
         userTitle,
         allTasksCompleted,
         totalTasksEver,
+        boosts,
+        weeklyCompetition,
         addTask,
         removeTask,
         completeTask,
@@ -435,6 +664,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         addFriend,
         removeFriend,
         dismissReward,
+        claimReward,
+        useBoost,
+        claimWeeklyReward,
       }}
     >
       {children}

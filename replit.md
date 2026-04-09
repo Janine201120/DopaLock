@@ -31,11 +31,16 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - Day streak system with automatic daily reset
 - Level system: Beginner → Consistent (7d) → Discipline Mode (21d) → Unstoppable (60d)
 - Reward system: milestones at 3/7/10/14/21/30 days unlock titles and themes
-- Theme system: Classic (always), Soft & Floral (unlocked at 7d), Minimal Dark (unlocked at 14d)
+- **13 themes** across 5 categories: Standard, Lifestyle, Nature, Fun, Seasonal — all unlockable by streak
+- **Level system** with XP progress bar: Beginner → Consistent → Discipline Mode → Unstoppable
+- **Dynamic reward intervals**: short (2-5d), medium (7-14d), long (18-25d), rare (30d+) with randomized reward pool
+- **4 boost types**: Task Skip, Streak Shield, Extra Time, Second Chance — earned as rewards
+- **Reward reveal system**: mystery gift box → tap to reveal → claim animation
+- **Weekly 7-day competition**: compare streak with friends, win surprise boost reward
+- **Upcoming rewards section**: shows next 3 rewards with days-remaining countdown
 - 30-day dot calendar showing daily success/failure
 - Friends leaderboard (manually entered, local data)
 - Motivational toast messages when tasks are completed
-- Animated reward popups with haptics when milestones hit
 - Unlock screen when all tasks are complete
 
 **State:** All state managed locally via AsyncStorage (no backend needed for MVP)

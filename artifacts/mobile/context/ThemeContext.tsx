@@ -6,7 +6,7 @@ import colors, { type ThemeName } from "@/constants/colors";
 type ThemeContextType = {
   themeName: ThemeName;
   setTheme: (name: ThemeName) => void;
-  palette: typeof colors.light & { radius: number };
+  palette: (typeof colors.themes)[ThemeName] & { radius: number };
   unlockedThemes: ThemeName[];
   setUnlockedThemes: (t: ThemeName[]) => void;
 };

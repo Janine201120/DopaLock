@@ -41,7 +41,7 @@ export default function TasksScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { tasks, streak, allTasksCompleted, newReward, dismissReward } = useAppContext();
+  const { tasks, streak, allTasksCompleted, newReward, claimReward } = useAppContext();
   const [showAddTask, setShowAddTask] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -214,7 +214,7 @@ export default function TasksScreen() {
   return (
     <View style={styles.container}>
       <MotivationToast message={toastMessage} onDone={() => setToastMessage(null)} />
-      <RewardPopup reward={newReward} onDismiss={dismissReward} />
+      <RewardPopup reward={newReward} onClaim={(day) => claimReward(day)} />
 
       <View style={styles.header}>
         <Text style={styles.dateText}>{today}</Text>
