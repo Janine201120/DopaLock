@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "FocusLock",
-    "slug": "mobile",
+    "name": "DataLock",
+    "slug": "datalock",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "mobile",
+    "scheme": "datalock",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "splash": {
@@ -14,11 +14,14 @@
       "backgroundColor": "#f8fafc"
     },
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.datalock.app"
     },
-    "android": {},
+    "android": {
+      "package": "com.datalock.app"
+    },
     "web": {
-      "favicon": "./assets/images/icon.png"
+      "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
       [
