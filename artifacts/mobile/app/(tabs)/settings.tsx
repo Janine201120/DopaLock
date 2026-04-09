@@ -84,10 +84,10 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
   type TC = { h: string; c1: string; c2: string; c3: string; c4: string; ic: string; tx: string; nb: string; ni: string; lc: string; dark: boolean };
   const T: Record<string, TC> = {
     floral:    { h: "#fce7f3", c1: "#fce4f3", c2: "#fdf5c0", c3: "#ead8f8", c4: "#d4f0e8", ic: "#9b8ec4", tx: "#5c3a5a", nb: "#ede8df", ni: "#9b8ec4", lc: "#9b8d9b", dark: false },
-    forest:    { h: "#1a2e1e", c1: "#2F4F3A", c2: "#3B5D46", c3: "#4E6F58", c4: "#6B8F71", ic: "#3E7A5E", tx: "#cce8d4", nb: "#1E2F23", ni: "#3E7A5E", lc: "#7aaa8a", dark: true  },
+    forest:    { h: "#1a2e1e", c1: "#2F4F3A", c2: "#6B5E4A", c3: "#4E6F58", c4: "#8A7F6B", ic: "#3E7A5E", tx: "#cce8d4", nb: "#1E2F23", ni: "#3E7A5E", lc: "#7aaa8a", dark: true  },
     default:   { h: "#dcfce7", c1: "#dcfce7", c2: "#fce7f3", c3: "#fef9c3", c4: "#e0f7fa", ic: "#16a34a", tx: "#14532d", nb: "#f0fdf4", ni: "#16a34a", lc: "#52a07a", dark: false },
     fruit:     { h: "#ffe4e6", c1: "#fee2e2", c2: "#ffedd5", c3: "#dcfce7", c4: "#fce7f3", ic: "#dc2626", tx: "#7f1d1d", nb: "#fff1f2", ni: "#dc2626", lc: "#b91c1c", dark: false },
-    cleangirl: { h: "#fef9c3", c1: "#fef3c7", c2: "#fde68a", c3: "#fef9c3", c4: "#fffbeb", ic: "#b45309", tx: "#713f12", nb: "#fefce8", ni: "#b45309", lc: "#92650a", dark: false },
+    cleangirl: { h: "#f8f0e4", c1: "#fdf8f0", c2: "#f0e4d0", c3: "#fef9c3", c4: "#e8dece", ic: "#b45309", tx: "#713f12", nb: "#fefce8", ni: "#b45309", lc: "#92650a", dark: false },
     ocean:     { h: "#e0f2fe", c1: "#bae6fd", c2: "#7dd3fc", c3: "#dbeafe", c4: "#e0f2fe", ic: "#0284c7", tx: "#0c4a6e", nb: "#f0f9ff", ni: "#0284c7", lc: "#0369a1", dark: false },
     soft:      { h: "#1e0a3c", c1: "#1e1b4b", c2: "#3b1b8a", c3: "#1a0a40", c4: "#2d1069", ic: "#a78bfa", tx: "#c4b5fd", nb: "#0f0520", ni: "#8b5cf6", lc: "#7c5cbf", dark: true  },
     minimal:   { h: "#18181b", c1: "#27272a", c2: "#3f3f46", c3: "#52525b", c4: "#18181b", ic: "#a1a1aa", tx: "#d4d4d8", nb: "#09090b", ni: "#71717a", lc: "#71717a", dark: true  },
