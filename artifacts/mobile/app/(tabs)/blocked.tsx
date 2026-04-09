@@ -160,29 +160,6 @@ function AppCell({
         <Text style={styles.pctText}>{pct}%</Text>
       </View>
 
-      {/* Remove button */}
-      <TouchableOpacity
-        onPress={() => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-          removeBlockedApp(app.id);
-        }}
-        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-        style={{
-          position: "absolute",
-          top: 8,
-          right: 8,
-          width: 22,
-          height: 22,
-          borderRadius: 11,
-          backgroundColor: "rgba(0,0,0,0.12)",
-          alignItems: "center",
-          justifyContent: "center",
-          zIndex: 10,
-        }}
-      >
-        <Feather name="x" size={12} color="#fff" />
-      </TouchableOpacity>
-
       {/* App icon + ring */}
       <View style={styles.ringContainer}>
         <Svg width={ringSize} height={ringSize} style={{ position: "absolute" }}>
@@ -240,7 +217,7 @@ export default function BlockedAppsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
-  const { blockedApps, addBlockedApp, tasks, allTasksCompleted } = useAppContext();
+  const { blockedApps, addBlockedApp, removeBlockedApp, tasks, allTasksCompleted } = useAppContext();
   const [showPicker, setShowPicker] = useState(false);
 
   const webTopPad = Platform.OS === "web" ? 67 : 0;
@@ -251,9 +228,7 @@ export default function BlockedAppsScreen() {
   const progress = total === 0 ? 0 : completedCount / total;
   const tasksLeft = total - completedCount;
 
-  const availablePresets = APP_PRESETS.filter(
-    (p) => !blockedApps.find((a) => a.name === p.name),
-  );
+  const isAppBlocked = (name: string) => blockedApps.some((a) => a.name === name);
 
   const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: colors.background },
@@ -546,36 +521,52 @@ export default function BlockedAppsScreen() {
           <TouchableOpacity activeOpacity={1}>
             <View style={styles.pickerSheet}>
               <View style={styles.pickerHandle} />
-              <Text style={styles.pickerTitle}>Choose an App</Text>
+              <Text style={styles.pickerTitle}>Manage Apps</Text>
+              <Text style={{ fontSize: 13, color: colors.mutedForeground, paddingHorizontal: 20, marginBottom: 12 }}>
+                Tap to add or remove apps from your block list
+              </Text>
               <ScrollView showsVerticalScrollIndicator={false}>
-                {availablePresets.map((preset) => (
-                  <TouchableOpacity
-                    key={preset.name}
-                    style={styles.presetItem}
-                    onPress={() => {
-                      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                      addBlockedApp(preset);
-                      setShowPicker(false);
-                    }}
-                  >
-                    <View style={[styles.presetIcon, { backgroundColor: preset.color + "20" }]}>
-                      <Feather
-                        name={preset.icon as keyof typeof Feather.glyphMap}
-                        size={20}
-                        color={preset.color}
-                      />
-                    </View>
-                    <Text style={styles.presetName}>{preset.name}</Text>
-                    <Feather name="plus-circle" size={22} color={colors.primary} />
-                  </TouchableOpacity>
-                ))}
-                {availablePresets.length === 0 && (
-                  <View style={{ padding: 24, alignItems: "center" }}>
-                    <Text style={{ color: colors.mutedForeground }}>
-                      All preset apps are already added
-                    </Text>
-                  </View>
-                )}
+                {APP_PRESETS.map((preset) => {
+                  const blocked = isAppBlocked(preset.name);
+                  const blockedEntry = blockedApps.find((a) => a.name === preset.name);
+                  return (
+                    <TouchableOpacity
+                      key={preset.name}
+                      style={[styles.presetItem, blocked && { backgroundColor: colors.primary + "08" }]}
+                      onPress={() => {
+                        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                        if (blocked && blockedEntry) {
+                          removeBlockedApp(blockedEntry.id);
+                        } else {
+                          addBlockedApp(preset);
+                        }
+                      }}
+                    >
+                      <AppIcon name={preset.name} size={42} />
+                      <Text style={[styles.presetName, blocked && { color: colors.primary }]}>{preset.name}</Text>
+                      {blocked ? (
+                        <View style={{
+                          flexDirection: "row", alignItems: "center", gap: 4,
+                          backgroundColor: colors.primary + "18",
+                          paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14,
+                        }}>
+                          <Feather name="check" size={13} color={colors.primary} />
+                          <Text style={{ fontSize: 12, color: colors.primary, fontWeight: "700" }}>Added</Text>
+                        </View>
+                      ) : (
+                        <View style={{
+                          flexDirection: "row", alignItems: "center", gap: 4,
+                          backgroundColor: colors.secondary,
+                          paddingHorizontal: 10, paddingVertical: 5, borderRadius: 14,
+                          borderWidth: 1, borderColor: colors.border,
+                        }}>
+                          <Feather name="plus" size={13} color={colors.mutedForeground} />
+                          <Text style={{ fontSize: 12, color: colors.mutedForeground, fontWeight: "700" }}>Add</Text>
+                        </View>
+                      )}
+                    </TouchableOpacity>
+                  );
+                })}
               </ScrollView>
             </View>
           </TouchableOpacity>

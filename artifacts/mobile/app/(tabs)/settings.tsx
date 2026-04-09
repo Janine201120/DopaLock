@@ -1,6 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import * as ImagePicker from "expo-image-picker";
+import { useRouter } from "expo-router";
 import React, { useState } from "react";
 import {
   Animated,
@@ -214,6 +215,7 @@ function rewardRowDesc(tier: string): string {
 export default function RewardsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const { t, language, setLanguage } = useLanguage();
   const { themeName, setTheme, unlockedThemes } = useTheme();
   const {
@@ -723,9 +725,20 @@ export default function RewardsScreen() {
             </View>
             <Text style={styles.title}>Rewards</Text>
           </View>
-          <TouchableOpacity style={styles.bellBtn}>
-            <Feather name="bell" size={18} color={colors.mutedForeground} />
-          </TouchableOpacity>
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <TouchableOpacity style={styles.bellBtn}>
+              <Feather name="bell" size={18} color={colors.mutedForeground} />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.bellBtn}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                router.push("/app-settings");
+              }}
+            >
+              <Feather name="settings" size={18} color={colors.mutedForeground} />
+            </TouchableOpacity>
+          </View>
         </View>
 
         {/* ── Profile card ───────────────────────── */}

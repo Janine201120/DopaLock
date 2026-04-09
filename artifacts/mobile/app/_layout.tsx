@@ -28,6 +28,7 @@ function RootLayoutNav() {
       <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
       <Stack.Screen name="task/[id]" options={{ headerShown: false }} />
       <Stack.Screen name="unlocked" options={{ headerShown: false }} />
+      <Stack.Screen name="app-settings" options={{ headerShown: false, presentation: "modal" }} />
     </Stack>
   );
 }
