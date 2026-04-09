@@ -202,127 +202,187 @@ function AutumnBackground() {
   const W = width;
   const H = height;
 
-  const BRANCH = "#6B3A1F";
-  const LEAF1  = "#C8541A";
-  const LEAF2  = "#D4870E";
-  const LEAF3  = "#E8A020";
-  const LEAF4  = "#9B4510";
-  const SUN_C  = "#F5C878";
-  const SUN_G  = "#FAE0A0";
-  const CLOUD  = "#F0E0C8";
-  const BIRD_C = "#9A8070";
-  const MUG_C  = "#C89060";
-  const MUG_H  = "#C8541A";
-  const BOOK1  = "#C4956A";
-  const BOOK2  = "#D4A060";
-  const BOOK3  = "#B87840";
-  const PUMP_C = "#E07028";
-  const PUMP_D = "#C86018";
-  const ACORN  = "#C48040";
-  const ACORNH = "#8B5A20";
-  const OLIVE  = "#8B9060";
-  const BERRY  = "#C8541A";
-  const STEM   = "#9B6040";
-  const STEAM  = "#D4B090";
+  const BR   = "#7B4A28"; // branch brown
+  const LR   = "#C8541A"; // rust orange
+  const LA   = "#D4890E"; // amber
+  const LG   = "#E8A820"; // golden
+  const LD   = "#A04020"; // dark rust
+  const LT   = "#C4A060"; // tan/golden-tan (big oak leaf)
+  const SUN  = "#F5C870";
+  const SUNG = "#FAE0A0";
+  const CLD  = "#F2E2CE"; // cloud peach
+  const BRD  = "#A09080";
+  const MUG  = "#EDE0C8"; // cream mug
+  const MUGH = "#C8541A"; // heart rust
+  const MUGR = "#C89868"; // mug rim/outline
+  const B1   = "#C89060"; // book tan
+  const B2   = "#D4A870";
+  const B3   = "#A87848";
+  const STM  = "#D8C0A0"; // steam
+  const PMP  = "#E07828"; // pumpkin
+  const PMPD = "#C06818"; // rib dark
+  const PMPS = "#5A8030"; // stem green
+  const ACN  = "#C88040"; // acorn nut
+  const ACNH = "#7A4820"; // acorn hat
+  const OLV  = "#8A9060"; // olive branch
+  const BRY  = "#C8541A"; // berries
+  const STK  = "#9A6038"; // vase stem
+  const VSE  = "#D8C0A0"; // vase
+
+  // Leaf helper: pointed ellipse
+  const lp = leafPath;
+
+  // Vein helper: line from base to tip of a leaf
+  function vein(cx: number, cy: number, len: number, a: number): string {
+    const rad = (a * Math.PI) / 180;
+    return `M ${cx - Math.cos(rad)*len} ${cy - Math.sin(rad)*len} L ${cx + Math.cos(rad)*len} ${cy + Math.sin(rad)*len}`;
+  }
 
   return (
     <View style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}>
       <Svg width={W} height={H} style={StyleSheet.absoluteFill}>
 
-        {/* BRANCH — top-left, bleeds off corner */}
-        <G opacity="0.82">
-          <Path d="M -8 -8 Q 22 45 38 130" stroke={BRANCH} strokeWidth="7" strokeLinecap="round" fill="none" />
-          <Path d="M 10 40 Q 48 18 82 28"  stroke={BRANCH} strokeWidth="3.5" strokeLinecap="round" fill="none" />
-          <Path d="M 20 72 Q 55 55 78 68"  stroke={BRANCH} strokeWidth="2.8" strokeLinecap="round" fill="none" />
-          <Path d="M 5 18 Q 38 2 66 12"    stroke={BRANCH} strokeWidth="3" strokeLinecap="round" fill="none" />
+        {/* Warm beige background tint */}
+        <Rect x="0" y="0" width={W} height={H} fill="#FDF5E8" opacity="0.55" />
+
+        {/* ── BRANCH top-left ── */}
+        <G opacity="0.88">
+          <Path d={`M -10 -10 Q 25 55 42 145`}      stroke={BR} strokeWidth="8" strokeLinecap="round" fill="none" />
+          <Path d={`M 12 44 Q 56 20 92 30`}          stroke={BR} strokeWidth="4"   strokeLinecap="round" fill="none" />
+          <Path d={`M 24 80 Q 62 60 84 72`}          stroke={BR} strokeWidth="3.2" strokeLinecap="round" fill="none" />
+          <Path d={`M 6 20 Q 44 2 72 14`}            stroke={BR} strokeWidth="3.5" strokeLinecap="round" fill="none" />
         </G>
 
-        {/* Leaves on branch */}
-        <Path d={leafPath(80, 34, 13, 5.5, 100)} fill={LEAF2} opacity="0.80" />
-        <Path d={leafPath(65, 16, 11, 4.5, 80)}  fill={LEAF1} opacity="0.75" />
-        <Path d={leafPath(56, 78, 12, 5, 115)}   fill={LEAF3} opacity="0.72" />
-        <Path d={leafPath(38, 8,  10, 4, 90)}    fill={LEAF4} opacity="0.68" />
-
-        {/* SUN — upper-right, warm glow */}
-        <Circle cx={W * 0.80} cy={52} r={34} fill={SUN_G} opacity="0.50" />
-        <Circle cx={W * 0.80} cy={52} r={22} fill={SUN_C} opacity="0.72" />
-
-        {/* CLOUDS — soft puffs near sun */}
-        <G opacity="0.62">
-          <Circle cx={W * 0.65} cy={70} r={18} fill={CLOUD} />
-          <Circle cx={W * 0.74} cy={60} r={22} fill={CLOUD} />
-          <Circle cx={W * 0.84} cy={72} r={16} fill={CLOUD} />
-          <Circle cx={W * 0.90} cy={64} r={13} fill={CLOUD} />
+        {/* Leaves hanging from branch tips */}
+        <G>
+          <Path d={lp(88, 36, 14, 6,  98)} fill={LA} opacity="0.85" />
+          <Path d={vein(88, 36, 14, 98)} stroke={LD} strokeWidth="0.8" fill="none" opacity="0.45" />
+          <Path d={lp(68, 14, 12, 5,  78)} fill={LR} opacity="0.80" />
+          <Path d={vein(68, 14, 12, 78)} stroke={LD} strokeWidth="0.8" fill="none" opacity="0.45" />
+          <Path d={lp(58, 84, 13, 5.5,112)} fill={LG} opacity="0.78" />
+          <Path d={vein(58, 84, 13, 112)} stroke={LD} strokeWidth="0.8" fill="none" opacity="0.40" />
+          <Path d={lp(38,  8, 11, 4.5, 88)} fill={LD} opacity="0.72" />
         </G>
 
-        {/* BIRDS — tiny, near sun */}
-        <Path d={`M${W*0.50} 28 Q${W*0.515} 22 ${W*0.53} 28`} stroke={BIRD_C} strokeWidth="1.2" fill="none" strokeLinecap="round" opacity="0.45" />
-        <Path d={`M${W*0.55} 21 Q${W*0.565} 15 ${W*0.58} 21`} stroke={BIRD_C} strokeWidth="1.1" fill="none" strokeLinecap="round" opacity="0.38" />
-        <Path d={`M${W*0.60} 28 Q${W*0.615} 22 ${W*0.63} 28`} stroke={BIRD_C} strokeWidth="1.0" fill="none" strokeLinecap="round" opacity="0.30" />
-
-        {/* Scattered falling leaves */}
-        <Path d={leafPath(W*0.30, 55,  11, 4.5, 25)}       fill={LEAF2} opacity="0.52" />
-        <Path d={leafPath(W*0.70, 155, 12, 5,   50)}       fill={LEAF1} opacity="0.50" />
-        <Path d={leafPath(W*0.18, H*0.42, 13, 5, -15)}    fill={LEAF3} opacity="0.55" />
-        <Path d={leafPath(W*0.88, H*0.46, 10, 4,  65)}    fill={LEAF4} opacity="0.48" />
-        <Path d={leafPath(W*0.62, H*0.60, 11, 4.5, -38)} fill={LEAF2} opacity="0.45" />
-        <Path d={leafPath(W*0.10, H*0.58,  9, 3.5, 80)}  fill={LEAF1} opacity="0.42" />
-        <Path d={leafPath(W*0.78, H*0.72, 12, 5, -20)}   fill={LEAF3} opacity="0.48" />
-        <Path d={leafPath(W*0.42, H*0.68, 10, 4,  15)}   fill={LEAF4} opacity="0.40" />
-
-        {/* COFFEE MUG + BOOKS — right edge, progress card area */}
-        <G transform={`translate(${W - 18}, ${H * 0.30})`} opacity="0.72">
-          <Rect x="-42" y="38" width="50" height="7"  rx="1" fill={BOOK1} />
-          <Rect x="-44" y="29" width="52" height="10" rx="1" fill={BOOK2} />
-          <Rect x="-40" y="20" width="46" height="10" rx="1" fill={BOOK3} />
-          <Path d="M -28 20 L -26 -26 L 10 -26 L 12 20 Q -8 24 -28 20 Z" fill={MUG_C} />
-          <Path d="M 10 -20 Q 22 -20 22 -8 Q 22 4 10 4" stroke={MUG_C} strokeWidth="5" fill="none" strokeLinecap="round" />
-          <Path d="M -9 -10 Q -9 -16 -3 -16 Q 0 -16 0 -12 Q 0 -16 6 -16 Q 12 -16 12 -10 Q 12 -4 0 2 Q -12 -4 -9 -10 Z" fill={MUG_H} opacity="0.82" />
-          <Path d="M -12 -28 Q -9 -36 -12 -44" stroke={STEAM} strokeWidth="1.5" fill="none" strokeLinecap="round" opacity="0.55" />
-          <Path d="M  -3 -30 Q   0 -38  -3 -46" stroke={STEAM} strokeWidth="1.5" fill="none" strokeLinecap="round" opacity="0.50" />
-          <Path d="M   6 -28 Q   9 -36   6 -44" stroke={STEAM} strokeWidth="1.5" fill="none" strokeLinecap="round" opacity="0.45" />
+        {/* ── SUN + CLOUDS top-right ── */}
+        <Circle cx={W*0.80} cy={50} r={38} fill={SUNG} opacity="0.45" />
+        <Circle cx={W*0.80} cy={50} r={26} fill={SUN}  opacity="0.70" />
+        <G opacity="0.65">
+          <Circle cx={W*0.62} cy={72} r={20} fill={CLD} />
+          <Circle cx={W*0.72} cy={60} r={26} fill={CLD} />
+          <Circle cx={W*0.84} cy={74} r={20} fill={CLD} />
+          <Circle cx={W*0.93} cy={65} r={16} fill={CLD} />
         </G>
 
-        {/* BOTANICAL VASE + BERRY BRANCHES — bottom-left */}
-        <G transform={`translate(20, ${H * 0.68})`} opacity="0.68">
-          <Path d="M -10 55 Q -14 28 -8 2 Q 0 -5 8 2 Q 14 28 10 55 Z" fill="#D4B090" />
-          <Path d="M -12 50 Q 0 56 12 50" stroke="#B89070" strokeWidth="1.2" fill="none" />
-          <Path d="M 0 2 Q -8 -18 -14 -36" stroke={STEM} strokeWidth="1.5" fill="none" strokeLinecap="round" />
-          <Path d="M 0 2 Q  1 -22  2 -40"  stroke={STEM} strokeWidth="1.5" fill="none" strokeLinecap="round" />
-          <Path d="M 0 2 Q  9 -16 16 -32" stroke={STEM} strokeWidth="1.5" fill="none" strokeLinecap="round" />
-          <Circle cx="-14" cy="-36" r="4"   fill={BERRY} />
-          <Circle cx="-10" cy="-42" r="3.5" fill={BERRY} />
-          <Circle cx="-17" cy="-44" r="3"   fill={BERRY} />
-          <Circle cx="2"   cy="-40" r="4"   fill={BERRY} />
-          <Circle cx="-2"  cy="-46" r="3"   fill={BERRY} />
-          <Circle cx="16"  cy="-32" r="4"   fill={BERRY} />
-          <Circle cx="20"  cy="-38" r="3"   fill={BERRY} />
+        {/* Birds near sun */}
+        <Path d={`M${W*0.50} 28 Q${W*0.515} 21 ${W*0.53} 28`} stroke={BRD} strokeWidth="1.3" fill="none" strokeLinecap="round" opacity="0.44" />
+        <Path d={`M${W*0.55} 20 Q${W*0.565} 13 ${W*0.58} 20`} stroke={BRD} strokeWidth="1.2" fill="none" strokeLinecap="round" opacity="0.36" />
+        <Path d={`M${W*0.60} 27 Q${W*0.615} 20 ${W*0.63} 27`} stroke={BRD} strokeWidth="1.0" fill="none" strokeLinecap="round" opacity="0.28" />
+
+        {/* ── SCATTERED FALLING LEAVES (12 leaves across screen) ── */}
+        {/* Upper section */}
+        <Path d={lp(W*0.32,  52, 12, 5,   28)} fill={LA} opacity="0.58" />
+        <Path d={lp(W*0.50,  32,  9, 3.8,-58)} fill={LR} opacity="0.52" />
+        <Path d={lp(W*0.72, 148, 13, 5.5, 52)} fill={LA} opacity="0.55" />
+        {/* Mid section */}
+        <Path d={lp( 18, H*0.40, 14, 6,  -18)} fill={LG} opacity="0.62" />
+        <Path d={lp(W*0.88, H*0.43, 11, 4.5, 66)} fill={LD} opacity="0.52" />
+        <Path d={lp(W*0.55, H*0.52, 10, 4,  -42)} fill={LR} opacity="0.48" />
+        {/* Lower section */}
+        <Path d={lp( 14, H*0.60, 10, 4,   82)} fill={LA} opacity="0.48" />
+        <Path d={lp(W*0.62, H*0.62, 12, 5, -35)} fill={LD} opacity="0.50" />
+        <Path d={lp(W*0.38, H*0.70, 11, 4.5, 16)} fill={LR} opacity="0.45" />
+        <Path d={lp(W*0.80, H*0.72, 13, 5.5,-22)} fill={LG} opacity="0.52" />
+        <Path d={lp(W*0.18, H*0.78, 10, 4, 105)} fill={LD} opacity="0.45" />
+        <Path d={lp(W*0.88, H*0.84, 11, 4.5,-10)} fill={LR} opacity="0.48" />
+
+        {/* ── LARGE OAK-ISH LEAF — left side, mid-screen ── */}
+        <G transform={`translate(28, ${H * 0.40})`} opacity="0.72">
+          <Path d="M 0 -32 C 12 -24 20 -14 16 -4 C 26 -8 28 0 20 6 C 26 10 22 20 12 22 Q 6 28 0 30 Q -6 28 -12 22 C -22 20 -26 10 -20 6 C -28 0 -26 -8 -16 -4 C -20 -14 -12 -24 0 -32 Z"
+            fill={LT} />
+          <Path d="M 0 -32 L 0 30" stroke={LD} strokeWidth="1" fill="none" opacity="0.38" />
+          <Path d="M 0 8 L 14 -4"   stroke={LD} strokeWidth="0.8" fill="none" opacity="0.32" />
+          <Path d="M 0 8 L -14 -4"  stroke={LD} strokeWidth="0.8" fill="none" opacity="0.32" />
         </G>
 
-        {/* PUMPKIN — bottom-left */}
-        <G transform={`translate(76, ${H * 0.76})`} opacity="0.70">
-          <Ellipse cx="0" cy="5" rx="28" ry="24" fill={PUMP_C} />
-          <Path d="M -16 -18 Q -24 5 -16 28"  stroke={PUMP_D} strokeWidth="2" fill="none" opacity="0.55" />
-          <Path d="M   0  -20 Q  -6 5   0  30" stroke={PUMP_D} strokeWidth="2" fill="none" opacity="0.55" />
-          <Path d="M  16  -18 Q  22 5  16  28" stroke={PUMP_D} strokeWidth="2" fill="none" opacity="0.55" />
-          <Path d="M 0 -20 Q 4 -30 2 -38" stroke={BRANCH} strokeWidth="3" strokeLinecap="round" fill="none" />
+        {/* ── MUG + BOOKS — right side, by progress card ── */}
+        <G transform={`translate(${W - 28}, ${H * 0.33})`} opacity="0.80">
+          {/* Book stack — 2 books */}
+          <Rect x="-54" y="50" width="62" height="9"  rx="2" fill={B1} />
+          <Rect x="-56" y="39" width="64" height="12" rx="2" fill={B2} />
+          <Rect x="-52" y="28" width="58" height="12" rx="2" fill={B3} />
+          {/* Mug body */}
+          <Path d="M -36 28 L -34 -28 L 14 -28 L 16 28 Q -10 33 -36 28 Z" fill={MUG} />
+          <Path d="M -36 28 L -34 -28 L 14 -28 L 16 28 Q -10 33 -36 28 Z" stroke={MUGR} strokeWidth="1.5" fill="none" opacity="0.55" />
+          {/* Mug rim top */}
+          <Ellipse cx="-10" cy="-28" rx="25" ry="5" fill={MUG} />
+          <Ellipse cx="-10" cy="-28" rx="25" ry="5" stroke={MUGR} strokeWidth="1.2" fill="none" opacity="0.55" />
+          {/* Handle */}
+          <Path d="M 14 -18 Q 30 -18 30 -4 Q 30 10 14 10" stroke={MUGR} strokeWidth="5" fill="none" strokeLinecap="round" />
+          {/* Heart */}
+          <Path d="M -13 -8 Q -13 -15 -7 -15 Q -4 -15 -4 -11 Q -4 -15 2 -15 Q 8 -15 8 -8 Q 8 -2 -4 6 Q -16 -2 -13 -8 Z" fill={MUGH} opacity="0.80" />
+          {/* Steam */}
+          <Path d="M -18 -30 Q -15 -40 -18 -50" stroke={STM} strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.60" />
+          <Path d="M  -7 -32 Q  -4 -42  -7 -52" stroke={STM} strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.52" />
+          <Path d="M   4 -30 Q   7 -40   4 -50" stroke={STM} strokeWidth="1.8" fill="none" strokeLinecap="round" opacity="0.44" />
         </G>
 
-        {/* ACORN — bottom center */}
-        <G transform={`translate(${W * 0.46}, ${H * 0.82})`} opacity="0.62">
-          <Ellipse cx="0" cy="8" rx="10" ry="10" fill={ACORN} />
-          <Path d="M -10 4 Q 0 -2 10 4 Q 10 -12 0 -16 Q -10 -12 -10 4 Z" fill={ACORNH} />
-          <Path d="M 0 -16 Q 2 -24 1 -30" stroke={BRANCH} strokeWidth="2" strokeLinecap="round" fill="none" />
+        {/* ── VASE + BERRY BRANCHES — bottom-left ── */}
+        <G transform={`translate(28, ${H * 0.68})`} opacity="0.72">
+          <Path d="M -12 62 Q -16 32 -9 4 Q 0 -4 9 4 Q 16 32 12 62 Z" fill={VSE} />
+          <Path d="M -13 56 Q 0 63 13 56" stroke="#C0A080" strokeWidth="1.2" fill="none" />
+          <Path d="M 0 4 Q -9 -18 -16 -40" stroke={STK} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          <Path d="M 0 4 Q 1 -24 2 -44"    stroke={STK} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          <Path d="M 0 4 Q 10 -18 18 -36"  stroke={STK} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          <Circle cx="-16" cy="-40" r="5" fill={BRY} />
+          <Circle cx="-11" cy="-46" r="4" fill={BRY} />
+          <Circle cx="-19" cy="-48" r="3.5" fill={BRY} />
+          <Circle cx=" 2"  cy="-44" r="5" fill={BRY} />
+          <Circle cx="-2"  cy="-50" r="4" fill={BRY} />
+          <Circle cx="18"  cy="-36" r="5" fill={BRY} />
+          <Circle cx="22"  cy="-42" r="3.5" fill={BRY} />
         </G>
 
-        {/* OLIVE / SAGE BRANCH — lower-right, bleeding off edge */}
-        <G transform={`translate(${W * 0.72}, ${H * 0.64})`} opacity="0.55">
-          <Path d="M 8 45 Q 4 10 14 -28" stroke={OLIVE} strokeWidth="1.5" fill="none" strokeLinecap="round" />
-          <Path d={leafPath(6,  30, 9, 3.5, 40)} fill={OLIVE} />
-          <Path d={leafPath(8,  16, 9, 3.5, 48)} fill={OLIVE} />
-          <Path d={leafPath(10,  2, 9, 3.5, 42)} fill={OLIVE} />
-          <Path d={leafPath(12,-12, 9, 3.5, 50)} fill={OLIVE} />
-          <Path d={leafPath(10,  8, 9, 3.5, 35)} fill={OLIVE} />
+        {/* ── PUMPKIN — bottom-left ── */}
+        <G transform={`translate(92, ${H * 0.76})`} opacity="0.75">
+          {/* 3 overlapping lobes = pumpkin shape */}
+          <Ellipse cx="-14" cy=" 2" rx="20" ry="25" fill={PMP} />
+          <Ellipse cx="  0" cy=" 0" rx="22" ry="27" fill={PMP} />
+          <Ellipse cx=" 14" cy=" 2" rx="20" ry="25" fill={PMP} />
+          {/* Rib lines */}
+          <Path d="M -14 -22 Q -20  0 -14 26" stroke={PMPD} strokeWidth="1.8" fill="none" opacity="0.60" />
+          <Path d="M   0 -26 Q  -6  0   0 30"  stroke={PMPD} strokeWidth="1.8" fill="none" opacity="0.60" />
+          <Path d="M  14 -22 Q  20  0  14 26"  stroke={PMPD} strokeWidth="1.8" fill="none" opacity="0.60" />
+          {/* Stem */}
+          <Path d="M 0 -26 Q 5 -36 3 -46" stroke={PMPS} strokeWidth="4.5" strokeLinecap="round" fill="none" />
+          {/* Tiny leaf on stem */}
+          <Path d={lp(7, -38, 8, 3, -35)} fill={PMPS} opacity="0.75" />
+        </G>
+
+        {/* ── KNIT HINT — bottom-left corner ── */}
+        <G transform={`translate(0, ${H * 0.84})`} opacity="0.28">
+          {[0,8,16,24,32].map((dy, i) => (
+            <Path key={i}
+              d={`M 0 ${dy} Q 18 ${dy-8} 36 ${dy} Q 54 ${dy+8} 72 ${dy} Q 90 ${dy-8} 108 ${dy}`}
+              stroke="#C4A070" strokeWidth="2" fill="none" strokeLinecap="round" />
+          ))}
+        </G>
+
+        {/* ── ACORN — bottom center ── */}
+        <G transform={`translate(${W * 0.46}, ${H * 0.83})`} opacity="0.68">
+          <Ellipse cx="0" cy="9" rx="12" ry="12" fill={ACN} />
+          <Path d="M -12 5 Q 0 -2 12 5 Q 12 -14 0 -18 Q -12 -14 -12 5 Z" fill={ACNH} />
+          <Path d="M 0 -18 Q 2 -27 1 -34" stroke={BR} strokeWidth="2.5" strokeLinecap="round" fill="none" />
+        </G>
+
+        {/* ── SAGE BRANCH — lower-right ── */}
+        <G transform={`translate(${W * 0.73}, ${H * 0.63})`} opacity="0.58">
+          <Path d="M 6 52 Q 2 18 12 -22" stroke={OLV} strokeWidth="1.5" fill="none" strokeLinecap="round" />
+          <Path d={lp( 6, 38, 10, 4,  42)} fill={OLV} />
+          <Path d={lp( 8, 24, 10, 4,  50)} fill={OLV} />
+          <Path d={lp(10,  9, 10, 4,  44)} fill={OLV} />
+          <Path d={lp(11, -5, 10, 4,  52)} fill={OLV} />
+          <Path d={lp( 7, 31,  9, 3.5,32)} fill={OLV} />
         </G>
 
       </Svg>

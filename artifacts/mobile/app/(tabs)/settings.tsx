@@ -271,56 +271,60 @@ function MiniThemePreview({ preview, id }: { preview: [string, string, string]; 
             <Rect x="0" y="0" width="300" height="120" fill="#FDF5E8" opacity="0.90" />
 
             {/* Branch — top-left */}
-            <Path d="M -4 -4 Q 12 22 18 62"  stroke="#6B3A1F" strokeWidth="5" strokeLinecap="round" fill="none" opacity="0.80" />
-            <Path d="M 6 20 Q 26 10 44 16"   stroke="#6B3A1F" strokeWidth="2.5" strokeLinecap="round" fill="none" opacity="0.75" />
-            <Path d="M 10 36 Q 28 28 40 34"  stroke="#6B3A1F" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.72" />
+            <Path d="M -4 -4 Q 14 24 20 65"  stroke="#7B4A28" strokeWidth="5.5" strokeLinecap="round" fill="none" opacity="0.85" />
+            <Path d="M 7 22 Q 30 10 50 18"   stroke="#7B4A28" strokeWidth="2.8" strokeLinecap="round" fill="none" opacity="0.80" />
+            <Path d="M 12 40 Q 32 30 46 38"  stroke="#7B4A28" strokeWidth="2.2" strokeLinecap="round" fill="none" opacity="0.75" />
 
-            {/* Leaves on branch */}
-            <Path d={lf(42, 20, 9, 4, 95)}  fill="#D4870E" opacity="0.78" />
-            <Path d={lf(30, 8,  8, 3.5, 78)} fill="#C8541A" opacity="0.72" />
-            <Path d={lf(28, 38, 8, 3.5, 108)} fill="#E8A020" opacity="0.70" />
+            {/* Leaves on branch tips */}
+            <Path d={lf(48, 22, 10, 4.5, 95)} fill="#D4890E" opacity="0.85" />
+            <Path d={lf(34,  8,  9, 3.8, 76)} fill="#C8541A" opacity="0.80" />
+            <Path d={lf(32, 44,  9, 4,  110)} fill="#E8A820" opacity="0.78" />
 
             {/* Scattered leaves */}
-            <Path d={lf(120, 18, 8, 3.5, 28)}  fill="#D4870E" opacity="0.52" />
-            <Path d={lf(180, 44, 9, 3.8, -22)} fill="#C8541A" opacity="0.48" />
-            <Path d={lf(240, 22, 7, 3, 55)}    fill="#E8A020" opacity="0.45" />
-            <Path d={lf(80, 78, 8, 3.5, -40)}  fill="#9B4510" opacity="0.50" />
-            <Path d={lf(210, 90, 8, 3.2, 15)}  fill="#D4870E" opacity="0.45" />
+            <Path d={lf(110, 14, 8, 3.5,  28)} fill="#D4890E" opacity="0.55" />
+            <Path d={lf(165, 36, 9, 3.8, -24)} fill="#C8541A" opacity="0.52" />
+            <Path d={lf(220, 18, 7, 3,    52)} fill="#E8A820" opacity="0.48" />
+            <Path d={lf( 70, 72, 8, 3.5, -38)} fill="#A04020" opacity="0.52" />
+            <Path d={lf(200, 82, 8, 3.2,  16)} fill="#D4890E" opacity="0.48" />
+            <Path d={lf(260, 60, 8, 3.5, -18)} fill="#A04020" opacity="0.45" />
 
-            {/* Sun + cloud — top-right */}
-            <SvgCircle cx="268" cy="22" r="22" fill="#FAE0A0" opacity="0.48" />
-            <SvgCircle cx="268" cy="22" r="14" fill="#F5C878" opacity="0.70" />
-            <SvgCircle cx="248" cy="32" r="12" fill="#F0E0C8" opacity="0.60" />
-            <SvgCircle cx="258" cy="26" r="15" fill="#F0E0C8" opacity="0.58" />
-            <SvgCircle cx="272" cy="34" r="11" fill="#F0E0C8" opacity="0.55" />
+            {/* Sun + clouds — top-right */}
+            <SvgCircle cx="270" cy="20" r="24" fill="#FAE0A0" opacity="0.48" />
+            <SvgCircle cx="270" cy="20" r="16" fill="#F5C870" opacity="0.72" />
+            <SvgCircle cx="246" cy="32" r="14" fill="#F2E2CE" opacity="0.62" />
+            <SvgCircle cx="258" cy="24" r="17" fill="#F2E2CE" opacity="0.60" />
+            <SvgCircle cx="276" cy="34" r="12" fill="#F2E2CE" opacity="0.58" />
 
-            {/* Mug + books — right edge */}
-            <Rect x="272" y="68" width="32" height="5"  rx="1" fill="#C4956A" opacity="0.70" />
-            <Rect x="270" y="62" width="34" height="7"  rx="1" fill="#D4A060" opacity="0.70" />
-            <Rect x="273" y="56" width="30" height="7"  rx="1" fill="#B87840" opacity="0.70" />
-            <Path d="M 274 56 L 275 36 L 296 36 L 297 56 Q 285 58 274 56 Z" fill="#C89060" opacity="0.72" />
-            <Path d="M 296 40 Q 303 40 303 46 Q 303 52 296 52" stroke="#C89060" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.72" />
-            <Path d="M 282 46 Q 282 42 285 42 Q 286 42 286 44 Q 286 42 289 42 Q 292 42 292 46 Q 292 50 286 53 Q 280 50 282 46 Z" fill="#C8541A" opacity="0.75" />
-            <Path d="M 281 34 Q 283 29 281 24" stroke="#D4B090" strokeWidth="1.2" fill="none" strokeLinecap="round" opacity="0.55" />
-            <Path d="M 286 33 Q 288 28 286 23" stroke="#D4B090" strokeWidth="1.2" fill="none" strokeLinecap="round" opacity="0.50" />
+            {/* Mug — right edge, half visible */}
+            <Rect x="270" y="76" width="34" height="6"  rx="1.5" fill="#C89060" opacity="0.72" />
+            <Rect x="268" y="68" width="36" height="9"  rx="1.5" fill="#D4A870" opacity="0.72" />
+            <Rect x="271" y="60" width="32" height="9"  rx="1.5" fill="#A87848" opacity="0.72" />
+            <Path d="M 270 60 L 271 38 L 298 38 L 299 60 Q 284 63 270 60 Z" fill="#EDE0C8" opacity="0.82" />
+            <Path d="M 270 60 L 271 38 L 298 38 L 299 60 Q 284 63 270 60 Z" stroke="#C89868" strokeWidth="1.2" fill="none" opacity="0.55" />
+            <Path d="M 298 43 Q 305 43 305 49 Q 305 55 298 55" stroke="#C89868" strokeWidth="3.5" fill="none" strokeLinecap="round" opacity="0.75" />
+            <Path d="M 279 50 Q 279 46 282 46 Q 283 46 283 48 Q 283 46 286 46 Q 289 46 289 50 Q 289 54 283 57 Q 277 54 279 50 Z" fill="#C8541A" opacity="0.80" />
+            <Path d="M 279 36 Q 281 31 279 26" stroke="#D8C0A0" strokeWidth="1.2" fill="none" strokeLinecap="round" opacity="0.58" />
+            <Path d="M 285 35 Q 287 30 285 25" stroke="#D8C0A0" strokeWidth="1.2" fill="none" strokeLinecap="round" opacity="0.50" />
 
             {/* Pumpkin — bottom-left */}
-            <Ellipse cx="22" cy="108" rx="18" ry="14" fill="#E07028" opacity="0.68" />
-            <Path d="M 8 96 Q 3 108 8 118"  stroke="#C86018" strokeWidth="1.5" fill="none" opacity="0.55" />
-            <Path d="M 22 94 Q 18 108 22 120" stroke="#C86018" strokeWidth="1.5" fill="none" opacity="0.55" />
-            <Path d="M 36 96 Q 41 108 36 118" stroke="#C86018" strokeWidth="1.5" fill="none" opacity="0.55" />
-            <Path d="M 22 94 Q 24 88 22 84" stroke="#6B3A1F" strokeWidth="2" strokeLinecap="round" fill="none" opacity="0.72" />
+            <Ellipse cx="16" cy="110" rx="12" ry="11" fill="#E07828" opacity="0.72" />
+            <Ellipse cx="28" cy="108" rx="14" ry="13" fill="#E07828" opacity="0.75" />
+            <Ellipse cx="40" cy="110" rx="12" ry="11" fill="#E07828" opacity="0.72" />
+            <Path d="M 16 98 Q 12 108 16 120" stroke="#C06818" strokeWidth="1.4" fill="none" opacity="0.58" />
+            <Path d="M 28 96 Q 24 108 28 120" stroke="#C06818" strokeWidth="1.4" fill="none" opacity="0.58" />
+            <Path d="M 40 98 Q 44 108 40 120" stroke="#C06818" strokeWidth="1.4" fill="none" opacity="0.58" />
+            <Path d="M 28 96 Q 30 90 28 86" stroke="#5A8030" strokeWidth="3" strokeLinecap="round" fill="none" opacity="0.75" />
 
             {/* Acorn — bottom center */}
-            <SvgCircle cx="158" cy="112" r="7" fill="#C48040" opacity="0.62" />
-            <Path d="M 151 108 Q 158 104 165 108 Q 165 98 158 96 Q 151 98 151 108 Z" fill="#8B5A20" opacity="0.65" />
-            <Path d="M 158 96 Q 159 90 158 86" stroke="#6B3A1F" strokeWidth="1.5" strokeLinecap="round" fill="none" opacity="0.60" />
+            <SvgCircle cx="155" cy="113" r="8" fill="#C88040" opacity="0.68" />
+            <Path d="M 147 109 Q 155 104 163 109 Q 163 97 155 95 Q 147 97 147 109 Z" fill="#7A4820" opacity="0.72" />
+            <Path d="M 155 95 Q 156 89 155 84" stroke="#7B4A28" strokeWidth="1.8" strokeLinecap="round" fill="none" opacity="0.65" />
 
             {/* Sage branch — right lower */}
-            <Path d="M 248 120 Q 244 96 252 76" stroke="#8B9060" strokeWidth="1.2" fill="none" strokeLinecap="round" opacity="0.52" />
-            <Path d={lf(249, 106, 7, 2.8, 42)} fill="#8B9060" opacity="0.52" />
-            <Path d={lf(250, 94,  7, 2.8, 48)} fill="#8B9060" opacity="0.48" />
-            <Path d={lf(251, 82,  7, 2.8, 44)} fill="#8B9060" opacity="0.44" />
+            <Path d="M 244 120 Q 240 98 250 76" stroke="#8A9060" strokeWidth="1.4" fill="none" strokeLinecap="round" opacity="0.55" />
+            <Path d={lf(243, 108, 8, 3.2, 44)} fill="#8A9060" opacity="0.55" />
+            <Path d={lf(245,  95, 8, 3.2, 50)} fill="#8A9060" opacity="0.50" />
+            <Path d={lf(247,  82, 8, 3.2, 46)} fill="#8A9060" opacity="0.45" />
           </>
         );
       }
